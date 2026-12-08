@@ -1,0 +1,156 @@
+"use client";
+
+import { ArrowRight } from "@phosphor-icons/react";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import Link from "next/link";
+import { useState } from "react";
+import { Counter } from "@/components/ui/Counter";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { ProjectMedia } from "@/components/work/ProjectMedia";
+import { useReduced } from "@/lib/hooks";
+import { projectHref } from "@/lib/links";
+import { ease, tLayout } from "@/lib/motion";
+import { getMedia, projects, type Project, type Tag } from "@/lib/projects";
+
+const filters: ("All" | Tag)[] = ["All", "Product", "Web", "Branding"];
+
+export function WorkList() {
+  const reduced = useReduced();
+  const [filter, setFilter] = useState<(typeof filters)[number]>("All");
+  const visible = projects.filter((p) => filter === "All" || p.tags.includes(filter));
+
+  return (
+    <section aria-labelledby="work-title" id="work" className="mx-auto max-w-6xl px-6 py-24">
+      <SectionHeading
+        id="work-title"
+        title="Selected work"
+        intro="Products and brands I designed, and what changed because of them."
+      >
+        <div
+          role="group"
+          aria-label="Filter projects"
+          className="flex flex-wrap gap-1 rounded-full border border-surface-3 bg-surface-1 p-1"
+        >
+          <LayoutGroup id="filters">
+            {filters.map((f) => {
+              const on = f === filter;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  aria-pressed={on}
+                  onClick={() => setFilter(f)}
+                  className={`title-4 relative inline-flex min-h-11 items-center rounded-full px-4 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    on ? "text-black" : "text-muted hover:text-fg"
+                  }`}
+                >
+                  {on && (
+                    <motion.span
+                      layoutId="filter-pill"
+                      className="absolute inset-0 rounded-full bg-white"
+                      transition={reduced ? { duration: 0 } : tLayout}
+                    />
+                  )}
+                  <span className="relative">{f}</span>
+                </button>
+              );
+            })}
+          </LayoutGroup>
+        </div>
+      </SectionHeading>
+
+      <p className="sr-only" aria-live="polite">
+        Showing {visible.length} {visible.length === 1 ? "project" : "projects"}
+      </p>
+
+      <motion.ul layout={!reduced} transition={tLayout} className="mt-12 flex flex-col gap-6">
+        <AnimatePresence mode="popLayout" initial={false}>
+          {visible.map((p, i) => (
+            <motion.li
+              key={p.slug}
+              layout={!reduced}
+              initial={{ opacity: 0, y: reduced ? 0 : 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "0px 0px -10% 0px" }}
+              exit={{ opacity: 0, scale: reduced ? 1 : 0.98, transition: { duration: 0.25, ease } }}
+              transition={{ duration: 0.7, ease }}
+            >
+              <WorkCard project={p} priority={i === 0} />
+            </motion.li>
+          ))}
+        </AnimatePresence>
+      </motion.ul>
+    </section>
+  );
+}
+
+function WorkCard({ project: p, priority }: { project: Project; priority: boolean }) {
+  return (
+    <Link
+      href={projectHref(p.slug)}
+      className="group grid gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-3 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2 focus-visible:bg-surface-2 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-8"
+    >
+      {/* Media */}
+      <div data-cursor="View" className="relative aspect-[16/10] overflow-hidden rounded-xl">
+        <ProjectMedia
+          shots={getMedia(p)}
+          color={p.color}
+          priority={priority}
+          sizes="(min-width: 1152px) 640px, (min-width: 768px) 58vw, 100vw"
+        />
+      </div>
+
+      {/* Story */}
+      <div className="flex flex-col px-3 pb-3 md:py-3 md:pr-6 md:pl-0">
+        <div className="flex flex-wrap items-center gap-2">
+          <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: p.color }} />
+          <span className="title-4">{p.name}</span>
+          <span className="caption-2 text-muted">
+            {p.role} · {p.years}
+          </span>
+        </div>
+
+        <h3 className="heading-6 sm:heading-5 mt-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover:translate-x-1">
+          {p.headline}
+        </h3>
+        <p className="body-6 mt-3 text-muted">{p.summary}</p>
+
+        {p.highlights.length > 0 && (
+          <dl className="mt-6 grid grid-cols-3 gap-2">
+            {p.highlights.map((m) => (
+              <div key={m.label} className="flex flex-col-reverse rounded-xl bg-black/40 p-3">
+                <dt className="caption-5 mt-1 text-muted">{m.label}</dt>
+                <dd className="title-1 tabular-nums">
+                  <Counter value={m.value} prefix={m.prefix} suffix={m.suffix} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+
+        <ul className="mt-6 flex flex-wrap gap-2" aria-label="Status and platforms">
+          {p.status && (
+            <li className="caption-4 inline-flex items-center gap-1 rounded-full border border-surface-3 px-2 py-0.5">
+              <span aria-hidden className="size-1.5 rounded-full bg-white" />
+              {p.status}
+            </li>
+          )}
+          {p.platforms.map((pl) => (
+            <li key={pl} className="caption-4 rounded-full bg-surface-3 px-2 py-1">
+              {pl}
+            </li>
+          ))}
+        </ul>
+
+        <span className="button-sm mt-auto inline-flex items-center gap-2 pt-6">
+          Read case study
+          <ArrowRight
+            size={16}
+            aria-hidden
+            className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
+          />
+        </span>
+      </div>
+    </Link>
+  );
+}

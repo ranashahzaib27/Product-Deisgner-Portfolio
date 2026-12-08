@@ -1,0 +1,362 @@
+import Image from "next/image";
+import Link from "next/link";
+import { ViewTransition } from "react";
+import { ArrowLeft, ArrowRight, ArrowUpRight, Quotes } from "@phosphor-icons/react/ssr";
+import { Counter } from "@/components/ui/Counter";
+import { Fill } from "@/components/ui/Fill";
+import { Reveal } from "@/components/ui/Reveal";
+import { getNextProject, type Block, type Project } from "@/lib/projects";
+import { DubbixTiers } from "./DubbixTiers";
+import { Hotspots } from "./Hotspots";
+import { ProgressNav } from "./ProgressNav";
+
+export function CaseStudy({ project: p }: { project: Project }) {
+  const light = p.onColor === "light";
+  const next = getNextProject(p.slug);
+
+  return (
+    <article className="mx-auto max-w-6xl px-6 pt-24 pb-24">
+      <Link
+        href="/#work"
+        className="body-5 inline-flex min-h-11 items-center gap-2 rounded-full text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg"
+      >
+        <ArrowLeft size={16} aria-hidden />
+        All work
+      </Link>
+
+      {/* Shared element: the hero card morphs into this band */}
+      <ViewTransition name={`project-${p.slug}`} share="morph" default="none">
+        <header
+          className="mt-4 rounded-3xl p-3 sm:p-4"
+          style={{ backgroundColor: p.color, color: light ? "#FFFFFF" : "#000000" }}
+        >
+          <div className="px-3 pt-6 pb-8 sm:px-6 sm:pt-10">
+            <p className="body-5">
+              {p.discipline} · {p.years}
+            </p>
+            <h1 className="heading-3 sm:heading-2 lg:heading-1 mt-3">{p.name}</h1>
+            <p className="body-3 sm:title-2 mt-4 max-w-[680px]">{p.subtitle}</p>
+          </div>
+          <div className="relative aspect-[16/10] overflow-hidden rounded-xl sm:rounded-lg">
+            <Image
+              src={p.cover.src}
+              alt={p.cover.alt}
+              fill
+              priority
+              placeholder="blur"
+              sizes="(min-width: 1152px) 1120px, 100vw"
+              className="object-cover"
+            />
+          </div>
+        </header>
+      </ViewTransition>
+
+      <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {p.meta.map((m) => (
+          <div key={m.label} className="rounded-2xl border border-surface-3 p-4">
+            <dt className="caption-2 text-muted">{m.label}</dt>
+            <dd className="body-5 mt-1">
+              <Fill text={m.value} />
+            </dd>
+          </div>
+        ))}
+      </dl>
+
+      {/* At a glance: the whole story in ten seconds */}
+      <section aria-labelledby="glance-title" className="mt-12 rounded-3xl border border-surface-3 p-6 sm:p-8">
+        <div className="flex flex-wrap items-center gap-2">
+          <h2 id="glance-title" className="title-2">
+            At a glance
+          </h2>
+          {p.status && (
+            <span className="caption-4 inline-flex items-center gap-1 rounded-full border border-surface-3 px-2 py-0.5">
+              <span aria-hidden className="size-1.5 rounded-full bg-white" />
+              {p.status}
+            </span>
+          )}
+          <ul className="flex flex-wrap gap-2 sm:ml-auto" aria-label="Platforms">
+            {p.platforms.map((pl) => (
+              <li key={pl} className="caption-4 rounded-full bg-surface-3 px-2 py-1">
+                {pl}
+              </li>
+            ))}
+          </ul>
+        </div>
+        <dl className="mt-6 grid gap-6 md:grid-cols-3">
+          {[
+            { k: "The problem", v: p.glance.problem },
+            { k: "What I did", v: p.glance.did },
+            { k: "The outcome", v: p.glance.outcome },
+          ].map((g) => (
+            <div key={g.k}>
+              <dt className="caption-1 text-muted">{g.k}</dt>
+              <dd className="body-3 mt-2">{g.v}</dd>
+            </div>
+          ))}
+        </dl>
+        {p.highlights.length > 0 && (
+          <dl className="mt-8 grid grid-cols-3 gap-3">
+            {p.highlights.map((m) => (
+              <div key={m.label} className="flex flex-col-reverse rounded-2xl bg-surface-1 p-4">
+                <dt className="caption-2 mt-1 text-muted">{m.label}</dt>
+                <dd className="heading-5 sm:heading-4 tabular-nums" style={{ color: p.color === "#F2F2F2" ? "#FFFFFF" : p.color }}>
+                  <Counter value={m.value} prefix={m.prefix} suffix={m.suffix} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </section>
+
+      <div className="mt-24 grid gap-12 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-16">
+        <ProgressNav sections={p.sections.map((s) => ({ id: s.id, label: s.nav }))} color={p.color} />
+
+        <div className="min-w-0 space-y-16 sm:space-y-24">
+          {p.sections.map((s) => (
+            <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="focus-visible:outline-none">
+              <Reveal>
+                <h2 id={`${s.id}-title`} className="heading-4 sm:heading-3">
+                  {s.title}
+                </h2>
+              </Reveal>
+              <div className="mt-8 space-y-12">
+                {s.blocks.map((b, i) => (
+                  <Reveal key={i}>
+                    <BlockView block={b} project={p} />
+                  </Reveal>
+                ))}
+              </div>
+            </section>
+          ))}
+
+          {p.link && (
+            <Reveal>
+              <a
+                href={p.link.href}
+                target="_blank"
+                rel="noreferrer"
+                className="title-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-3 px-4 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3"
+              >
+                Visit {p.link.label}
+                <ArrowUpRight size={16} aria-hidden />
+                <span className="sr-only">(opens in a new tab)</span>
+              </a>
+            </Reveal>
+          )}
+        </div>
+      </div>
+
+      <Reveal className="mt-24">
+        <Link
+          href={`/work/${next.slug}`}
+          data-cursor="View"
+          className="group flex items-center justify-between gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-6 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2 sm:p-10"
+        >
+          <div>
+            <p className="body-5 text-muted">Next project</p>
+            <p className="heading-4 sm:heading-2 mt-2 flex items-center gap-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-2">
+              <span aria-hidden className="size-4 shrink-0 rounded-full" style={{ backgroundColor: next.color }} />
+              {next.name}
+            </p>
+            <p className="body-6 mt-2 text-muted">{next.summary}</p>
+          </div>
+          <span
+            aria-hidden
+            className="inline-flex size-14 shrink-0 items-center justify-center rounded-full bg-white text-black transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
+          >
+            <ArrowRight size={22} />
+          </span>
+        </Link>
+      </Reveal>
+    </article>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+
+function BlockView({ block: b, project: p }: { block: Block; project: Project }) {
+  switch (b.kind) {
+    case "text":
+      return (
+        <div className="max-w-[680px] space-y-4">
+          {b.body.map((t, i) => (
+            <p key={i} className={i === 0 ? "body-3 sm:title-2 text-fg" : "body-3 text-muted"}>
+              <Fill text={t} />
+            </p>
+          ))}
+        </div>
+      );
+
+    case "items":
+      return (
+        <div>
+          {b.title && <h3 className="heading-6 mb-6">{b.title}</h3>}
+          <ul
+            className={`grid gap-3 sm:grid-cols-2 ${b.columns === 3 ? "xl:grid-cols-3" : ""}`}
+          >
+            {b.items.map((it) => (
+              <li key={it.title} className="rounded-3xl border border-surface-3 bg-surface-1 p-6">
+                <h4 className="title-2">{it.title}</h4>
+                <p className="body-6 mt-2 text-muted">{it.body}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+
+    case "steps":
+      return (
+        <div>
+          {b.title && <h3 className="heading-6 mb-6">{b.title}</h3>}
+          <ol className="space-y-3">
+            {b.items.map((it, i) => (
+              <li key={it.title} className="flex gap-4 rounded-3xl border border-surface-3 p-6 sm:gap-6">
+                <span
+                  aria-hidden
+                  className="title-3 inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-white text-black tabular-nums"
+                >
+                  {i + 1}
+                </span>
+                <div>
+                  <h4 className="title-2">
+                    <span className="sr-only">Step {i + 1}: </span>
+                    {it.title}
+                  </h4>
+                  <p className="body-3 mt-1 max-w-[680px] text-muted">{it.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+      );
+
+    case "list":
+      return (
+        <div className="max-w-[680px]">
+          {b.title && <h3 className="heading-6 mb-4">{b.title}</h3>}
+          <ul className="space-y-3">
+            {b.items.map((t) => (
+              <li key={t} className="body-3 flex gap-3 text-muted">
+                <span aria-hidden className="mt-2 size-2 shrink-0 rounded-full bg-white" />
+                {t}
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+
+    case "metrics":
+      return (
+        <div>
+          {b.title && <h3 className="heading-6 mb-6">{b.title}</h3>}
+          <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {b.items.map((m) => (
+              <div key={m.label} className="flex flex-col-reverse justify-end rounded-2xl bg-surface-1 p-4 sm:p-6">
+                <dt className="body-6 mt-2 text-muted">{m.label}</dt>
+                <dd className="heading-4 sm:heading-3" style={{ color: p.color }}>
+                  <Counter value={m.value} prefix={m.prefix} suffix={m.suffix} />
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      );
+
+    case "quotes":
+      return (
+        <div>
+          {b.title && <h3 className="heading-6 mb-6">{b.title}</h3>}
+          <ul className="grid gap-3 md:grid-cols-3">
+            {b.items.map((q) => (
+              <li key={q}>
+                <figure className="flex h-full flex-col rounded-3xl border border-surface-3 p-6">
+                  <Quotes size={24} weight="fill" aria-hidden />
+                  <blockquote className="title-2 mt-4">{q}</blockquote>
+                  <figcaption className="caption-2 mt-auto pt-6 text-muted">{p.name} client</figcaption>
+                </figure>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+
+    case "shot":
+      if (b.shot.notes?.length)
+        return (
+          <figure>
+            <div className="relative">
+              <div className="overflow-hidden rounded-3xl bg-surface-1">
+                <Image
+                  src={b.shot.src}
+                  alt={b.shot.alt}
+                  placeholder="blur"
+                  sizes="(min-width: 1152px) 880px, 100vw"
+                  className="h-auto w-full"
+                />
+              </div>
+              <Hotspots notes={b.shot.notes} color={p.color === "#F2F2F2" ? "#FFFFFF" : p.color} />
+            </div>
+            <figcaption className="caption-2 mt-3 flex items-center gap-2 text-muted">
+              <span aria-hidden className="caption-3 inline-flex size-5 items-center justify-center rounded-full bg-white text-black">
+                1
+              </span>
+              Select a numbered dot to see the design decision behind it.
+            </figcaption>
+          </figure>
+        );
+      if (b.shot.natural)
+        return (
+          <figure className="overflow-hidden rounded-3xl bg-surface-1">
+            <Image
+              src={b.shot.src}
+              alt={b.shot.alt}
+              placeholder="blur"
+              sizes="(min-width: 1152px) 880px, 100vw"
+              className="h-auto w-full"
+            />
+          </figure>
+        );
+      return (
+        <figure className="relative aspect-[16/10] overflow-hidden rounded-3xl bg-surface-1">
+          <Image
+            src={b.shot.src}
+            alt={b.shot.alt}
+            fill
+            placeholder="blur"
+            sizes="(min-width: 1152px) 880px, 100vw"
+            className="object-cover"
+          />
+        </figure>
+      );
+
+    case "pair":
+      return (
+        <div className="grid gap-3 sm:grid-cols-2">
+          {b.shots.map((s) => (
+            <figure key={s.alt} className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface-1">
+              <Image src={s.src} alt={s.alt} fill placeholder="blur" sizes="(min-width: 1152px) 440px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+            </figure>
+          ))}
+        </div>
+      );
+
+    case "swatches":
+      return (
+        <div>
+          <h3 className="heading-6 mb-6">Palette</h3>
+          <ul className="grid grid-cols-3 gap-3">
+            {b.items.map((s) => (
+              <li key={s.hex} className="rounded-3xl border border-surface-3 p-2">
+                <span aria-hidden className="block aspect-square rounded-2xl sm:aspect-[4/3]" style={{ backgroundColor: s.hex }} />
+                <p className="title-4 mt-3 px-2">{s.name}</p>
+                <p className="caption-2 px-2 pb-2 text-muted">{s.hex}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+
+    case "tiers":
+      return <DubbixTiers color={p.color} />;
+  }
+}

@@ -1,0 +1,1169 @@
+import type { StaticImageData } from "next/image";
+
+import dubbixCover from "@/assets/images/dubbix-cover.webp";
+import dubbix1 from "@/assets/images/dubbix-1.webp";
+import dubbix2 from "@/assets/images/dubbix-2.webp";
+import dubbix3 from "@/assets/images/dubbix-3.webp";
+import qordenateCover from "@/assets/images/qordenate-cover.webp";
+import qordenate1 from "@/assets/images/qordenate-1.webp";
+import qordenate2 from "@/assets/images/qordenate-2.webp";
+import qordenate3 from "@/assets/images/qordenate-3.webp";
+import qordenate4 from "@/assets/images/qordenate-4.webp";
+import qsapCover from "@/assets/images/qsap-cover.webp";
+import qsap1 from "@/assets/images/qsap-1.webp";
+import qsap2 from "@/assets/images/qsap-2.webp";
+import qsap3 from "@/assets/images/qsap-3.webp";
+import qsap4 from "@/assets/images/qsap-4.webp";
+import qsapPersona from "@/assets/images/qsap-persona.webp";
+import qsapMap from "@/assets/images/qsap-map.webp";
+import hofCover from "@/assets/images/hof-cover.webp";
+import hof1 from "@/assets/images/hof-1.webp";
+import hof2 from "@/assets/images/hof-2.webp";
+import hof3 from "@/assets/images/hof-3.webp";
+import hof4 from "@/assets/images/hof-4.webp";
+import hof5 from "@/assets/images/hof-5.webp";
+import marketproCover from "@/assets/images/marketpro-cover.webp";
+import marketpro1 from "@/assets/images/marketpro-1.webp";
+import marketpro2 from "@/assets/images/marketpro-2.webp";
+import marketpro3 from "@/assets/images/marketpro-3.webp";
+import marketpro4 from "@/assets/images/marketpro-4.webp";
+import iranzameenCover from "@/assets/images/iranzameen-cover.webp";
+import iranzameen1 from "@/assets/images/iranzameen-1.webp";
+import iranzameen2 from "@/assets/images/iranzameen-2.webp";
+import iranzameen3 from "@/assets/images/iranzameen-3.webp";
+import iranzameen4 from "@/assets/images/iranzameen-4.webp";
+
+export type Tag = "Product" | "Web" | "Branding";
+
+export type Metric = {
+  value: number;
+  prefix?: string;
+  suffix?: string;
+  label: string;
+};
+
+export type Item = { title: string; body: string };
+
+/** A design note pinned to a screenshot. x and y are percentages of the image. */
+export type Note = { x: number; y: number; title: string; body: string };
+
+/**
+ * natural: show the whole image at its own aspect ratio (diagrams, research).
+ * notes: numbered hotspots that explain design decisions on the screen.
+ */
+export type Shot = { src: StaticImageData; alt: string; natural?: boolean; notes?: Note[] };
+
+/** A block inside a case study section. Sections render their blocks in order. */
+export type Block =
+  | { kind: "text"; body: string[] }
+  | { kind: "items"; title?: string; items: Item[]; columns?: 2 | 3 }
+  | { kind: "steps"; title?: string; items: Item[] }
+  | { kind: "list"; title?: string; items: string[] }
+  | { kind: "metrics"; title?: string; items: Metric[] }
+  | { kind: "quotes"; title?: string; items: string[] }
+  | { kind: "shot"; shot: Shot }
+  | { kind: "pair"; shots: [Shot, Shot] }
+  | { kind: "swatches"; items: { hex: string; name: string }[] }
+  | { kind: "tiers" };
+
+export type Section = {
+  id: string;
+  /** Short label for the side progress nav */
+  nav: string;
+  title: string;
+  blocks: Block[];
+};
+
+export type Project = {
+  slug: string;
+  name: string;
+  years: string;
+  discipline: string;
+  tags: Tag[];
+  color: string;
+  /** Text colour that passes AA on the project colour */
+  onColor: "light" | "dark";
+  summary: string;
+  subtitle: string;
+  cover: Shot;
+  meta: { label: string; value: string }[];
+  sections: Section[];
+  link?: { label: string; href: string };
+  /** Outcome led headline for the work list */
+  headline: string;
+  /** Short role label shown on cards */
+  role: string;
+  /** Only set when there is evidence the work is live */
+  status?: "Live";
+  platforms: string[];
+  /** The three line summary at the top of the case study */
+  glance: { problem: string; did: string; outcome: string };
+  /** Up to three key numbers, shown on cards and at the top of the case study */
+  highlights: Metric[];
+};
+
+/* ------------------------------------------------------------------ */
+
+const dubbix: Project = {
+  slug: "dubbix",
+  headline: "Cut video production from weeks to minutes with AI dubbing in 100+ languages",
+  role: "UX and UI designer",
+  status: "Live",
+  platforms: ["iOS", "Android", "Huawei", "Web"],
+  glance: {
+    problem: "Making and localising video needed crews, costly tools and weeks of work, which kept global reach out of most creators' hands.",
+    did: "Designed a two tier product from research to final UI: Dubbix App for creators on mobile and Dubbix Studio for teams on the web.",
+    outcome: "Production time down 95%, five or more tools replaced by one platform, and support for 100+ languages.",
+  },
+  highlights: [
+    { value: 95, suffix: "%", label: "less production time" },
+    { value: 5, suffix: "+", label: "tools replaced" },
+    { value: 100, suffix: "+", label: "languages" },
+  ],
+  name: "Dubbix",
+  years: "2024",
+  discipline: "UX and UI design",
+  tags: ["Product"],
+  color: "#3D5AFE",
+  onColor: "light",
+  summary: "AI video dubbing in 100+ languages, for creators on mobile and teams on the web.",
+  subtitle: "An AI video dubbing and creative production platform",
+  cover: { src: dubbixCover, alt: "Dubbix Studio open on a laptop in a dark room" },
+  meta: [
+    { label: "Role", value: "UX designer, UI designer" },
+    { label: "Service", value: "iOS and Android apps, web app" },
+    { label: "Industry", value: "Artificial intelligence, video production" },
+    { label: "Year", value: "2024" },
+  ],
+  sections: [
+    {
+      id: "overview",
+      nav: "Overview",
+      title: "Overview and goal",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Dubbix sets out to make high quality video production and global distribution available to anyone. It removes the four barriers that usually stand in the way: cost, time, technical skill and language.",
+          ],
+        },
+        { kind: "shot", shot: { src: dubbix1, alt: "Dubbix app logo on a phone resting on a concrete ledge" } },
+      ],
+    },
+    {
+      id: "challenge",
+      nav: "Challenge",
+      title: "The challenge",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Creators, brands and studios face real barriers when they make video for a global audience. Traditional production needs expensive equipment, crews, several separate tools and slow localization.",
+          ],
+        },
+        {
+          kind: "items",
+          title: "User pain points",
+          columns: 3,
+          items: [
+            { title: "High production costs", body: "Cameras, actors, studios and post production teams put quality video out of reach for most creators." },
+            { title: "Slow processes", body: "Manual dubbing and localization takes weeks or even months." },
+            { title: "Fragmented workflows", body: "Teams juggle separate platforms for dubbing, editing, translation and distribution." },
+            { title: "Localization barriers", body: "Reaching many markets and languages needs large budgets and specialist expertise." },
+            { title: "Limited access to quality", body: "Cinematic production is out of reach for small teams and solo creators." },
+            { title: "No unified solution", body: "No single platform covers ads, podcasts and long form content." },
+          ],
+        },
+        {
+          kind: "list",
+          title: "Who it is for",
+          items: [
+            "Global brands expanding into new markets",
+            "Marketing agencies and content creators",
+            "Educational platforms and businesses",
+            "Podcast creators and storytellers",
+            "Enterprise teams running multilingual campaigns",
+          ],
+        },
+      ],
+    },
+    {
+      id: "solution",
+      nav: "Solution",
+      title: "Two products, one platform",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Creators and teams need very different things, so Dubbix is split into two tiers. The app gives individuals the essential AI tools on their phone. Studio gives teams a complete production platform on the web.",
+          ],
+        },
+        { kind: "tiers" },
+      ],
+    },
+    {
+      id: "decisions",
+      nav: "Decisions",
+      title: "Key design decisions",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Two tier architecture", body: "Separating casual users from enterprise needs lets each product be tuned to its audience." },
+            { title: "Prompt driven creation", body: "Text to video removes the technical barrier for people who have never edited a film." },
+            { title: "Multilingual by design", body: "Localization is core functionality, not an add on." },
+            { title: "Secure and confidential", body: "End to end encryption and secure workflows protect sensitive enterprise projects." },
+            { title: "Platform optimized", body: "Output is formatted for each destination, from social media to broadcast." },
+            { title: "Speed focused UX", body: "Every flow is built for fast iteration and a shorter path to launch." },
+          ],
+        },
+        {
+          kind: "pair",
+          shots: [
+            { src: dubbix2, alt: "Dubbix app splash screen on a phone" },
+            { src: dubbix3, alt: "Dubbix logo on a phone against a dark wall" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "process",
+      nav: "Process",
+      title: "Design process",
+      blocks: [
+        {
+          kind: "items",
+          title: "Research and discovery",
+          columns: 2,
+          items: [
+            { title: "Workflow analysis", body: "Mapped the gaps from first idea through to global distribution." },
+            { title: "Competitive research", body: "Reviewed dubbing, text to speech and video generation tools for openings and pain points." },
+            { title: "User needs", body: "Enterprise teams asked for collaboration, API integration and secure production." },
+            { title: "Traditional versus AI", body: "Compared film and ad production with what AI can do today to set the scope." },
+          ],
+        },
+        {
+          kind: "list",
+          title: "Strategic decisions",
+          items: [
+            "Unified creative intelligence with AI driven efficiency",
+            "Multilingual support as a core feature",
+            "Speed measured in minutes instead of weeks, without losing cinematic quality",
+            "Separate experiences for casual and enterprise users",
+          ],
+        },
+        {
+          kind: "steps",
+          title: "Design and development workflow",
+          items: [
+            { title: "Creative intelligence", body: "AI assisted scriptwriting keeps the narrative aligned with the audience." },
+            { title: "AI driven ideation", body: "A prompt enhancer refines scripts, visuals and pacing for global markets." },
+            { title: "Careful execution", body: "Frame by frame crafting for cinematic quality and smooth flow." },
+            { title: "Optimized delivery", body: "Output adapts from social media formats to broadcast." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "impact",
+      nav: "Impact",
+      title: "Impact",
+      blocks: [
+        {
+          kind: "metrics",
+          items: [
+            { value: 95, suffix: "%", label: "less production time, from weeks to minutes" },
+            { value: 5, suffix: "+", label: "tools replaced by a single platform" },
+            { value: 100, suffix: "+", label: "languages supported" },
+            { value: 3, label: "mobile platforms: iOS, Android and Huawei" },
+          ],
+        },
+        {
+          kind: "items",
+          title: "Business results",
+          columns: 3,
+          items: [
+            { title: "Speed", body: "Production time cut from weeks to minutes." },
+            { title: "Cost efficiency", body: "No cameras, actors, studios or post production teams needed." },
+            { title: "Unified platform", body: "One suite replaced hopping between tools." },
+            { title: "Global reach", body: "Multilingual support across 100+ languages." },
+            { title: "Enterprise scale", body: "Collaboration and API integration make it ready for large teams." },
+            { title: "Quality and precision", body: "Natural sounding AI voices that keep emotion at scale." },
+          ],
+        },
+        {
+          kind: "items",
+          title: "User outcomes",
+          columns: 2,
+          items: [
+            { title: "Creators", body: "Ads, podcasts and films from a single prompt, with no technical expertise." },
+            { title: "Brands", body: "Localized campaigns across markets without reshoots." },
+            { title: "Agencies", body: "Cinematic quality on tight budgets and timelines." },
+            { title: "Educational platforms", body: "Video at global scale with multilingual support." },
+            { title: "Teams", body: "Shared workspaces and API automation for collaboration." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "outcome",
+      nav: "Outcome",
+      title: "Goal achieved",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Dubbix makes cinematic quality content available to anyone with an idea, whatever their budget or skill, and puts it in front of a global audience through multilingual AI.",
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/* ------------------------------------------------------------------ */
+
+const qordenate: Project = {
+  slug: "qordenate",
+  headline: "Made multilingual meetings work in real time, with 97% translation accuracy",
+  role: "Product designer, web designer",
+  status: "Live",
+  platforms: ["Web", "Desktop", "Mobile"],
+  glance: {
+    problem: "Meeting tools were built English first, so non native speakers spent meetings translating in their heads and nuance got lost.",
+    did: "Designed the meeting experience, live translation controls, host dashboard and web interface.",
+    outcome: "95% fewer clarification requests after meetings, 97% translation accuracy and meetings of 300+ people across 33+ languages.",
+  },
+  highlights: [
+    { value: 95, suffix: "%", label: "fewer clarification requests" },
+    { value: 97, suffix: "%", label: "translation accuracy" },
+    { value: 300, suffix: "+", label: "people per meeting" },
+  ],
+  name: "Qordenate",
+  years: "2024 to 2025",
+  discipline: "Product and web design",
+  tags: ["Product", "Web"],
+  color: "#0E7C7B",
+  onColor: "light",
+  summary: "Secure multilingual video meetings with live translation, one click joining and role based controls.",
+  subtitle: "A video meeting platform where everyone takes part in their own language",
+  cover: { src: qordenateCover, alt: "A Qordenate video meeting with a grid of participants on a laptop" },
+  meta: [
+    { label: "Role", value: "Product designer, web designer" },
+    { label: "Service", value: "App design, web design" },
+    { label: "Industry", value: "Multilingual platform, communications" },
+    { label: "Year", value: "2024 to 2025" },
+  ],
+  sections: [
+    {
+      id: "overview",
+      nav: "Overview",
+      title: "Overview and goal",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Qordenate is a video meeting platform with real time AI translation built into its foundation, not added on top.",
+            "I designed the meeting experience, the host controls and the web interface.",
+          ],
+        },
+        { kind: "shot", shot: { src: qordenate1, alt: "Qordenate running on a phone, laptop and tablet on a wooden desk" } },
+      ],
+    },
+    {
+      id: "problem",
+      nav: "Problem",
+      title: "Problem and solution",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Most meeting tools were built English first, with translation added later. Nuance, code switching and dialects get lost, and non native speakers spend the meeting translating in their heads.",
+            "Teams that work across languages need every participant to speak and be understood in their own language, in real time and at enterprise scale, without giving up security or usability.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "process",
+      nav: "Process",
+      title: "Design process",
+      blocks: [
+        {
+          kind: "steps",
+          items: [
+            {
+              title: "Flows and core interactions",
+              body: "I designed the join flow, live translation controls and host dashboard around one constraint: choosing a language should feel invisible, not like a settings menu. Each participant sets their own language, and the interface makes that clear without slowing down joining.",
+            },
+            {
+              title: "Visual and system design",
+              body: "Built on the Qorden AI design system and extended with live caption overlays, per participant language indicators and the host control panel.",
+            },
+            {
+              title: "Security driven constraints",
+              body: "The design accounts for ISO 27001 and 27018 certification and point to point encryption. Role based access and admin controls had to stay transparent and auditable.",
+            },
+          ],
+        },
+        {
+          kind: "pair",
+          shots: [
+            { src: qordenate2, alt: "Qordenate join screen on a laptop with a phone on a stand" },
+            { src: qordenate3, alt: "Qordenate meeting grid on a phone" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "decisions",
+      nav: "Decisions",
+      title: "Key decisions and tradeoffs",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            {
+              title: "Voice translation and captions",
+              body: "Not one or the other. Live translated audio with voice cloning keeps the speaker's tone and pace, with universal captions alongside.",
+            },
+            {
+              title: "Accessibility as a core feature",
+              body: "VoiceBridge lets people who cannot speak type their contribution, which is spoken aloud in each listener's language. It lives in the main meeting interface, not a separate mode.",
+            },
+            {
+              title: "Permissions at scale",
+              body: "Role based access for hosts and speakers, for up to 300 participants. The dashboard stays simple on a two person call and still works for a 300 person webinar.",
+            },
+          ],
+        },
+        { kind: "shot", shot: { src: qordenate4, alt: "A hand holding a phone with a Qordenate meeting in progress" } },
+      ],
+    },
+    {
+      id: "impact",
+      nav: "Impact",
+      title: "Impact",
+      blocks: [
+        {
+          kind: "text",
+          body: ["Real world deployments show:"],
+        },
+        {
+          kind: "metrics",
+          items: [
+            { value: 95, suffix: "%", label: "fewer clarification requests after meetings in government and public sector use" },
+            { value: 90, suffix: "%", label: "of users report better comprehension and contribution in multilingual meetings" },
+            { value: 97, suffix: "%", label: "translation accuracy, including code switching" },
+            { value: 300, suffix: "+", label: "participants per meeting across 33+ languages" },
+          ],
+        },
+        {
+          kind: "list",
+          title: "Recognition",
+          items: ["Part of the NVIDIA Inception Program", "Featured on Product Hunt"],
+        },
+      ],
+    },
+  ],
+};
+
+/* ------------------------------------------------------------------ */
+
+const qsap: Project = {
+  slug: "qsap",
+  headline: "Turned thousands of recorded calls into scores, red flags and coaching for QA teams",
+  role: "Product design",
+  platforms: ["Web app"],
+  glance: {
+    problem: "QA teams reviewed calls by hand, so issues surfaced late and insight stayed buried in thousands of recordings.",
+    did: "Designed the web app end to end: persona research, product structure, and 88 screens across about 30 flows.",
+    outcome: "One workspace for QA analysts, team leads and managers, working across Arabic, English and Urdu.",
+  },
+  highlights: [
+    { value: 88, label: "screens designed" },
+    { value: 30, prefix: "~", label: "flows, call review to admin" },
+    { value: 3, label: "languages supported" },
+  ],
+  name: "Qorden QSAP",
+  years: "2024",
+  discipline: "Product design",
+  tags: ["Product"],
+  color: "#323C6B",
+  onColor: "light",
+  summary: "Speech analytics for contact centres: transcripts, QA scores, red flags and coaching in Arabic, English and Urdu.",
+  subtitle: "A speech analytics platform that turns recorded calls into scores, red flags and coaching",
+  cover: { src: qsapCover, alt: "Qorden QSAP Moments Board with compliance and Arabic call red flags, on a MacBook against a blue background" },
+  meta: [
+    { label: "Role", value: "{{your role}}" },
+    { label: "Service", value: "Web app design" },
+    { label: "Industry", value: "Artificial intelligence, contact centres" },
+    { label: "Year", value: "2024" },
+  ],
+  sections: [
+    {
+      id: "overview",
+      nav: "Overview",
+      title: "Overview and goal",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Qorden QSAP is a speech analytics platform for contact centres. It turns recorded calls into searchable transcripts, quality scores, red flags and coaching, for teams working in Arabic, English and Urdu.",
+            "I designed the web app end to end: 88 desktop screens across about 30 flows, from the call list to admin, notifications and error states.",
+          ],
+        },
+        {
+          kind: "shot",
+          shot: {
+            src: qsap1,
+            alt: "A call transcription screen with highlighted keywords, an audio timeline and agent scores, in a browser window",
+            notes: [
+              { x: 40, y: 33, title: "One call, three views", body: "Transcript, call summary and dictionary corrections sit in tabs, so reviewers never leave the call they are working on." },
+              { x: 28.5, y: 47, title: "Colour carries meaning", body: "Highlighted phrases use the same colours as the markers on the audio timeline, so a moment can be found by reading or by listening." },
+              { x: 38, y: 91, title: "Moments on the timeline", body: "Coloured markers show where each flagged moment happens across the length of the call." },
+              { x: 77, y: 48, title: "Agent score at a glance", body: "Sentiment, call score and confidence, each compared with the previous week, beside the transcript." },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "challenge",
+      nav: "Challenge",
+      title: "The challenge",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Quality teams in contact centres review calls by hand. It is slow, the useful signal is buried in thousands of recordings, and problems surface long after the call has ended.",
+            "One product also had to serve very different jobs: analysts reviewing a single call, team leads coaching agents, and managers reading trends across teams.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "research",
+      nav: "Research",
+      title: "Who we designed for",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "The primary persona is Natalie, a QA team manager with 15+ years in the call centre industry. She leads 33 QA analysts and is responsible for call quality, agent performance and compliance with company and regulatory standards.",
+          ],
+        },
+        { kind: "shot", shot: { src: qsapPersona, natural: true, alt: "User persona for Natalie, a QA team manager, with background, goals, pain points, personality and technical skills" } },
+        {
+          kind: "list",
+          title: "Her goals",
+          items: [
+            "Improve how closely agents follow the best practices in their scripts",
+            "Keep customer satisfaction and agent performance high",
+            "Use analytics to understand customer conversations in depth",
+            "Bring new tools into existing workflows without disruption",
+          ],
+        },
+        {
+          kind: "list",
+          title: "Her pain points",
+          items: [
+            "Manual QA processes that take too much time",
+            "Hard to pull actionable insight from large volumes of call data",
+            "Training and coaching agents effectively is difficult",
+            "Issues need real time analytics so they can be fixed immediately",
+          ],
+        },
+      ],
+    },
+    {
+      id: "product",
+      nav: "Product",
+      title: "What the platform does",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Calls and transcription", body: "Every call with its agent, score and time, and a transcript that highlights keywords and marks moments on the audio timeline." },
+            { title: "Call summary and agent score", body: "A written summary with highlights, plus sentiment, call score and confidence compared with the previous week." },
+            { title: "Moments board", body: "Compliance and red flag moments such as abusive speech and Arabic profanity, grouped and counted across calls." },
+            { title: "QA scorecard", body: "Compliance, CSAT, red flags and script adherence per agent, with training assigned straight from the row." },
+            { title: "Coaching playbooks", body: "Playbooks per company, team and language, with checklists, events and actions." },
+            { title: "Analyzer and dashboards", body: "Keyword clouds for English, Arabic and Urdu, phrase search, and BI dashboards for call volume, conversion, NPS and CSAT." },
+          ],
+        },
+        { kind: "shot", shot: { src: qsap2, alt: "Three screens in sequence: the call list, a call transcription and its call summary" } },
+      ],
+    },
+    {
+      id: "decisions",
+      nav: "Decisions",
+      title: "Key design decisions",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "One metrics strip everywhere", body: "Calls, moments and QA open with the same row of numbers: moments, total calls, red flags, success, average score and performance. People learn it once." },
+            { title: "Colour carries meaning", body: "Keyword highlights in the transcript match the markers on the audio timeline, so a red flag can be found by reading or by listening." },
+            { title: "From insight to action", body: "Scores sit next to the action they lead to: view the transcription from the call list, assign training from the scorecard." },
+            { title: "Built for three languages", body: "Arabic, English and Urdu run through filters, keyword clouds and playbooks rather than living in separate views." },
+            { title: "Admin as part of the product", body: "Companies, roles, permissions, users, categories, templates and a correction dictionary follow the same patterns as the main screens." },
+            { title: "Every state designed", body: "Empty, not found, lost connection, server error and 404 states, so the product never leaves people on a blank screen." },
+          ],
+        },
+        {
+          kind: "shot",
+          shot: {
+            src: qsap3,
+            alt: "A BI dashboard with call volume, conversion, NPS and CSAT, team bar charts and a sentiment donut",
+            notes: [
+              { x: 37, y: 29, title: "Scope first", body: "Language, agent and date range are set before any chart is read, so every number on the page answers the same question." },
+              { x: 17.5, y: 38.5, title: "Numbers managers ask for", body: "Call volume, conversion, NPS and CSAT sit together in one row at the top." },
+              { x: 80, y: 72, title: "Sentiment in one shape", body: "A single donut shows the positive and negative split across all calls." },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "process",
+      nav: "Process",
+      title: "Design process",
+      blocks: [
+        {
+          kind: "steps",
+          items: [
+            { title: "Product structure", body: "Mapped every module and how they connect, from calls and moments to QA, BI dashboards and the side navigation tools, before designing screens." },
+            { title: "Core flows", body: "Designed the review loop first: call list, transcription, summary and scorecard, then moments and coaching." },
+            { title: "System and states", body: "Turned repeated patterns into shared components, then covered filters, dialogs, notifications, empty and error states." },
+          ],
+        },
+        { kind: "shot", shot: { src: qsapMap, natural: true, alt: "Product user story map: Qorden branches into moments board, calls, QA scorecard, BI dashboards, moments and side navigation, with links between related modules" } },
+        { kind: "shot", shot: { src: qsap4, alt: "Coaching playbooks list with company, team, language, events and checklists" } },
+      ],
+    },
+    {
+      id: "impact",
+      nav: "Impact",
+      title: "Impact",
+      blocks: [
+        {
+          kind: "text",
+          body: ["{{Results or outcomes you can share, for example adoption, time saved reviewing calls, or client feedback}}"],
+        },
+      ],
+    },
+  ],
+};
+
+/* ------------------------------------------------------------------ */
+
+const hofcrm: Project = {
+  slug: "hofcrm",
+  headline: "Designed a CRM that surfaces at risk immigration cases before their deadlines breach",
+  role: "Product design",
+  platforms: ["Web app", "Light and dark themes"],
+  glance: {
+    problem: "Immigration case teams juggle contacts, visa cases, documents and deadlines in separate places, so a stalled case is easy to miss until it breaches.",
+    did: "Designed the CRM end to end: 79 light mode screens across 13 product areas, from the daily workspace to documents, compliance and analytics, plus a full dark theme.",
+    outcome: "Agents start each day from one workspace of actions, follow ups and calendar, and managers see SLA risk before a case breaches.",
+  },
+  highlights: [
+    { value: 79, label: "screens designed" },
+    { value: 13, label: "product areas" },
+    { value: 2, label: "themes, light and dark" },
+  ],
+  name: "HOF Global CRM",
+  years: "2026",
+  discipline: "Product design",
+  tags: ["Product"],
+  color: "#6A48F0",
+  onColor: "light",
+  summary: "A CRM for an immigration consultancy: clients, visa cases, documents, deadlines and conversations in one workspace.",
+  subtitle: "A CRM for an immigration consultancy, from first call to approved visa",
+  cover: { src: hofCover, alt: "HOF Global CRM workspace with action items, follow ups, calendar and daily progress, on a MacBook against a light lavender background" },
+  meta: [
+    { label: "Role", value: "{{your role}}" },
+    { label: "Service", value: "CRM web app design" },
+    { label: "Industry", value: "Immigration, consulting" },
+    { label: "Year", value: "2026" },
+  ],
+  sections: [
+    {
+      id: "overview",
+      nav: "Overview",
+      title: "Overview and goal",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "HOF Global helps people move abroad on routes such as US H-1B, Canada PR, Australia 189, UK Skilled Worker and EB-2 NIW. Every client is a case with stages, documents and deadlines, handled by agents who are also on the phone, on WhatsApp and in meetings all day.",
+            "I designed the CRM the team works in: one place for clients, cases, documents, deadlines and conversations.",
+          ],
+        },
+        { kind: "shot", shot: { src: hof5, alt: "Documents screen showing totals for pending review, verified, missing and expiring soon, with each client's documents, status, AI verification and compliance" } },
+      ],
+    },
+    {
+      id: "challenge",
+      nav: "Challenge",
+      title: "The challenge",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "A visa case moves through form filling, document collection, filing and dispatch, and each stage has an internal time window. When work lives across spreadsheets, inboxes and chat, a stalled case is only noticed once it has already breached.",
+            "{{The business problem in your words, for example what the team used before and what kept going wrong}}",
+          ],
+        },
+        {
+          kind: "list",
+          title: "What the team needed",
+          items: [
+            "A clear start to every day: what is urgent, who to follow up and what is on the calendar",
+            "Every client's calls, notes, emails, WhatsApp messages and meetings in one timeline",
+            "Document checks with a status for every file, so nothing missing slips through",
+            "An early warning for cases close to breaching their stage window",
+            "Security that protects client data on shared desks without slowing agents down",
+          ],
+        },
+      ],
+    },
+    {
+      id: "product",
+      nav: "Product",
+      title: "What the CRM does",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "My Workspace", body: "Action items, suggested follow ups with overdue times, today's calendar, talk time and attendance on one screen." },
+            { title: "Contacts and activity", body: "A full timeline per client across calls, notes, emails, tasks, WhatsApp and meetings, with personal, professional and immigration details." },
+            { title: "Leads and deals", body: "Lead stages from new to qualified, and deals with owner, priority and company, built for large record counts." },
+            { title: "Documents", body: "Every file tracked as verified, pending, missing or expiring, with AI verification and compliance status beside it." },
+            { title: "Deal risk monitor", body: "Cases grouped as breached, at risk or on track against each stage's SLA window." },
+            { title: "Calendar, chat and analytics", body: "Scheduling, client chat and performance analytics with reports for managers." },
+          ],
+        },
+        { kind: "shot", shot: { src: hof2, alt: "Three screens in sequence: the contacts list, a client profile and the documents view" } },
+      ],
+    },
+    {
+      id: "decisions",
+      nav: "Decisions",
+      title: "Key design decisions",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Start the day from one screen", body: "The workspace answers three questions first: what is urgent, who needs a follow up, and what is next on the calendar." },
+            { title: "Risk before it breaches", body: "Each case shows its stage window as a progress bar, so an agent sees time running out instead of finding out afterwards." },
+            { title: "Status on every document", body: "Verified, pending, missing and expiring use the same chips everywhere, so a gap stands out in a long list." },
+            { title: "Security that fits the work", body: "After inactivity the session pauses and asks about the agent's own last case, a check only the right person can answer quickly." },
+            { title: "One timeline per client", body: "Calls, notes, emails, tasks and WhatsApp messages read as one history instead of separate tools." },
+            { title: "Light and dark from the start", body: "Every screen was designed in both themes for agents who spend the whole day in the CRM." },
+          ],
+        },
+        {
+          kind: "shot",
+          shot: {
+            src: hof1,
+            alt: "Deal risk monitor with counts of breached, at risk and on track cases and a table of cases with their SLA progress",
+            notes: [
+              { x: 27, y: 24, title: "Say why it matters", body: "A banner explains the screen in one sentence: these cases are near or past their internal stage window." },
+              { x: 33.4, y: 34.3, title: "Three counts, one decision", body: "Breached, at risk and on track tell a manager where to look before reading a single row." },
+              { x: 62.9, y: 54.6, title: "Time as a progress bar", body: "Each case shows hours used against its SLA window, so slipping cases are visible at a glance." },
+            ],
+          },
+        },
+        {
+          kind: "shot",
+          shot: {
+            src: hof4,
+            alt: "Quick security check dialog asking which stage the agent's last client case is in, with a countdown",
+            notes: [
+              { x: 49.8, y: 34.4, title: "A check only the agent can pass", body: "After a few minutes of inactivity the session pauses and asks for the stage of the agent's last client case." },
+              { x: 45.5, y: 66.8, title: "Quick by design", body: "A visible countdown keeps the check short, so security never turns into a long interruption." },
+              { x: 49.8, y: 78.8, title: "A way out", body: "Take a break instead links the check to the break schedule already in the sidebar." },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "process",
+      nav: "Process",
+      title: "Design process",
+      blocks: [
+        {
+          kind: "steps",
+          items: [
+            { title: "Map the product", body: "Organised the CRM into 13 areas behind one consistent sidebar: workspace, contacts, leads, deals, calendar, chat, documents, compliance, analytics, reports and settings." },
+            { title: "Design the daily loop", body: "Designed what agents touch every hour first: the workspace, contacts and their activity timeline, then deals, documents and risk monitoring." },
+            { title: "System, states and themes", body: "Built shared status components and section patterns, covered empty and edge states, then carried every screen into a dark theme." },
+          ],
+        },
+        { kind: "shot", shot: { src: hof3, alt: "Analytics overview with total contacts, active deals, conversion rate, revenue, activity charts and top performing agents" } },
+      ],
+    },
+    {
+      id: "impact",
+      nav: "Impact",
+      title: "Impact",
+      blocks: [
+        {
+          kind: "text",
+          body: ["{{Results or outcomes you can share, for example adoption by the team, faster case handling, fewer missed deadlines or client feedback}}"],
+        },
+      ],
+    },
+  ],
+};
+
+/* ------------------------------------------------------------------ */
+
+const marketpro: Project = {
+  slug: "marketpro",
+  headline: "Rebranded a marketing agency and drove 320% more contact form submissions",
+  role: "UI and UX designer, brand designer",
+  status: "Live",
+  platforms: ["Website", "Brand"],
+  glance: {
+    problem: "The agency's work was strong, but its website looked generic, hid its results and could not attract high value clients.",
+    did: "Led the rebrand and website: a new message, a bold black and white identity and a results first structure.",
+    outcome: "320% more contact form submissions, 5\u00d7 more qualified leads and a 40% faster sales cycle.",
+  },
+  highlights: [
+    { value: 320, suffix: "%", label: "more contact form submissions" },
+    { value: 5, suffix: "\u00d7", label: "more qualified leads" },
+    { value: 90, suffix: "%", label: "lower bounce rate" },
+  ],
+  name: "Market Pro",
+  years: "2023 to 2024",
+  discipline: "UI, UX and brand",
+  tags: ["Web", "Branding"],
+  color: "#F2F2F2",
+  onColor: "dark",
+  summary: "A results first rebrand that turned a generic agency site into a lead engine.",
+  subtitle: "A results first rebrand for a marketing agency",
+  cover: { src: marketproCover, alt: "The new Market Pro website on a laptop half buried in sand" },
+  meta: [
+    { label: "Role", value: "UI and UX designer, brand designer" },
+    { label: "Service", value: "Branding, UI and UX design" },
+    { label: "Industry", value: "Marketing agency, technology" },
+    { label: "Year", value: "2023 to 2024" },
+  ],
+  link: { label: "marketpro.ai", href: "https://marketpro.ai" },
+  sections: [
+    {
+      id: "overview",
+      nav: "Overview",
+      title: "Overview and goal",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Market Pro is a marketing agency focused on brand growth and measurable results. Its work was strong, but its website did not show it.",
+          ],
+        },
+        {
+          kind: "list",
+          title: "What was wrong with the old website",
+          items: [
+            "It looked generic, like every other agency",
+            "A soft purple gradient felt dated",
+            "Stock photos stood in for the real team",
+            "The tagline was easy to forget",
+            "Success stories and results were buried at the bottom",
+            "It was hard to tell apart from competitors",
+          ],
+        },
+        {
+          kind: "list",
+          title: "Why it mattered",
+          items: [
+            "It could not attract high value clients",
+            "Visitors left quickly",
+            "It hid what the team could really do",
+            "The brand looked cheap, not premium",
+          ],
+        },
+      ],
+    },
+    {
+      id: "solution",
+      nav: "Solution",
+      title: "Problem and solution",
+      blocks: [
+        {
+          kind: "steps",
+          items: [
+            { title: "Complete visual redesign", body: "Soft purple became bold black and white, with big type, real team photos and clean, modern layouts." },
+            { title: "A new brand message", body: "The old tagline was replaced with “Turn your branding into Mojo” and a bold promise: “If it didn't bring 5× ROI, we failed you.”" },
+            { title: "Results first content", body: "Big numbers sit at the top, case studies appear right away on the homepage, and every service carries specific results." },
+            { title: "Simpler structure", body: "Services grouped into four categories, trust badges up front, easy to scan case study cards, clearer navigation and calls to action." },
+            { title: "Confident tone", body: "Generic descriptions became challenging questions, and the agency now positions itself as selective: “We choose what we work on.”" },
+          ],
+        },
+        {
+          kind: "shot",
+          shot: {
+            src: marketpro1,
+            alt: "Market Pro homepage hero and services in black and white",
+            notes: [
+              { x: 15, y: 42, title: "A new brand message", body: "The forgettable tagline became \u201cTurn your branding into Mojo\u201d, set big and bold at the top of the page." },
+              { x: 82, y: 16, title: "Confident tone", body: "Generic service descriptions became challenging questions that speak to a real client problem." },
+              { x: 75, y: 66, title: "Bold black and white", body: "Soft purple gradients gave way to black and white and big type, so the brand stands apart from other agencies." },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "process",
+      nav: "Process",
+      title: "Design process",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Research", body: "Reviewed 20+ competitor websites and found most agencies look the same. Talked to existing clients, who chose Market Pro for results, not fancy words." },
+            { title: "Key insights", body: "Clients wanted proof and numbers right away. That was the opening to be completely different and bold." },
+            { title: "Strategy", body: "Built the Mojo concept around energy, confidence and results. Show results before services, use real photos and real numbers." },
+          ],
+        },
+        {
+          kind: "pair",
+          shots: [
+            { src: marketpro2, alt: "Market Pro creative services page" },
+            { src: marketpro3, alt: "Market Pro team, stats and partners sections" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "impact",
+      nav: "Impact",
+      title: "Impact",
+      blocks: [
+        {
+          kind: "metrics",
+          title: "Website performance",
+          items: [
+            { value: 320, suffix: "%", label: "more contact form submissions" },
+            { value: 250, suffix: "%", label: "more time on site" },
+            { value: 90, suffix: "%", label: "lower bounce rate" },
+            { value: 180, suffix: "%", label: "more case study views" },
+          ],
+        },
+        {
+          kind: "metrics",
+          title: "Business growth",
+          items: [
+            { value: 5, suffix: "×", label: "more qualified leads" },
+            { value: 60, suffix: "%", label: "larger project values" },
+            { value: 40, suffix: "%", label: "faster sales cycle" },
+            { value: 3, suffix: "×", label: "more enterprise inquiries" },
+          ],
+        },
+        {
+          kind: "list",
+          title: "Brand recognition",
+          items: [
+            "Became a Google Partner",
+            "Featured as a top agency by DesignRush",
+            "280% more social media engagement",
+          ],
+        },
+        {
+          kind: "quotes",
+          title: "Client feedback",
+          items: [
+            "Finally matches the quality work you deliver.",
+            "Your confidence convinced us immediately.",
+            "Knew you were different from first scroll.",
+          ],
+        },
+        { kind: "shot", shot: { src: marketpro4, alt: "Market Pro case studies and partner logos" } },
+      ],
+    },
+    {
+      id: "outcome",
+      nav: "Outcome",
+      title: "Outcome",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "A forgettable agency website became a bold, results driven brand that attracts premium clients and stands out from the crowd.",
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/* ------------------------------------------------------------------ */
+
+const iranzameen: Project = {
+  slug: "iranzameen",
+  headline: "Brought Persian cuisine to the shelf with packaging that pairs heritage motifs and modern type",
+  role: "Package designer, graphic designer",
+  platforms: ["Packaging", "Brand", "Print"],
+  glance: {
+    problem: "Persian cuisine needed packaging that felt authentic and premium, and still stood out on a crowded shelf.",
+    did: "Designed the identity and packaging system: patterns, palette and type, carried through menu, stationery and print.",
+    outcome: "One cohesive identity across packaging, menu, stationery and promotional print.",
+  },
+  highlights: [],
+  name: "Iran Zameen",
+  years: "2023",
+  discipline: "Packaging and graphic design",
+  tags: ["Branding"],
+  color: "#0F4C5C",
+  onColor: "light",
+  summary: "Persian cuisine packaging that pairs traditional motifs with modern type.",
+  subtitle: "Persian cuisine packaging with traditional motifs and modern type",
+  cover: { src: iranzameenCover, alt: "Iran Zameen wordmark with the line flavour of persia on teal" },
+  meta: [
+    { label: "Role", value: "Package designer, graphic designer" },
+    { label: "Service", value: "Branding, package design" },
+    { label: "Industry", value: "Restaurant, food" },
+    { label: "Year", value: "2023" },
+  ],
+  sections: [
+    {
+      id: "overview",
+      nav: "Overview",
+      title: "Overview and goal",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Iran Zameen is a branding and packaging project that celebrates Persian cuisine through modern design. Persian inspired patterns, bold expressive colours and clean typography bring tradition to life in a way that stands out on the shelf and on screen.",
+          ],
+        },
+        { kind: "shot", shot: { src: iranzameen1, alt: "Iran Zameen menu cover and an open menu spread with dishes" } },
+      ],
+    },
+    {
+      id: "problem",
+      nav: "Problem",
+      title: "Problem and solution",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "The mission was to redefine how Persian cuisine is experienced through design. Blending traditional motifs with modern aesthetics, and rethinking conventional packaging, lifts the brand and makes each product visually and emotionally engaging.",
+          ],
+        },
+        {
+          kind: "swatches",
+          items: [
+            { hex: "#0F4C5C", name: "Deep teal" },
+            { hex: "#E9B44C", name: "Saffron" },
+            { hex: "#A23B2A", name: "Pomegranate" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "process",
+      nav: "Process",
+      title: "Design process",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Distinct designs", body: "Packaging that brings Persian cuisine to life, combining traditional motifs with modern aesthetics for an original look." },
+            { title: "Functional form", body: "Each design balances beauty and practicality, so the packaging is appealing and easy to use." },
+            { title: "Brand identity", body: "Cohesive branding, considered colour and elegant typography communicate heritage and premium quality." },
+          ],
+        },
+        {
+          kind: "pair",
+          shots: [
+            { src: iranzameen2, alt: "Iran Zameen stationery with letterhead, business cards and a phone" },
+            { src: iranzameen3, alt: "Iran Zameen promotional flyer with a discount offer" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "impact",
+      nav: "Impact",
+      title: "Impact",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "The work shows how brands can rethink packaging by blending tradition with modern design: packaging that catches the eye, strengthens recognition and builds loyalty in a competitive market.",
+          ],
+        },
+        { kind: "shot", shot: { src: iranzameen4, alt: "Iran Zameen roll up banner in a restaurant interior" } },
+      ],
+    },
+  ],
+};
+
+/* ------------------------------------------------------------------ */
+
+export const projects: Project[] = [dubbix, qordenate, qsap, hofcrm, marketpro, iranzameen];
+
+/** The hero deck is designed for four cards. */
+export const featured: Project[] = [dubbix, qordenate, marketpro, iranzameen];
+
+export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
+
+/** The cover plus every cropped screenshot in the case study, for card media. */
+export const getMedia = (p: Project, max = 4): Shot[] => {
+  const shots: Shot[] = [p.cover];
+  for (const sec of p.sections)
+    for (const b of sec.blocks) {
+      if (b.kind === "shot" && !b.shot.natural) shots.push(b.shot);
+      if (b.kind === "pair") shots.push(...b.shots);
+    }
+  return shots.slice(0, max);
+};
+
+export const getNextProject = (slug: string) => {
+  const i = projects.findIndex((p) => p.slug === slug);
+  return projects[(i + 1) % projects.length];
+};
+
+export const dubbixTiers = {
+  app: {
+    label: "Dubbix App",
+    audience: "For creators, on iOS, Android and Huawei",
+    intro: "The essential AI tools in your pocket, with instant results and flexible plans.",
+    features: [
+      { title: "Video dubbing", body: "With lip sync and voice cloning" },
+      { title: "Speech to speech", body: "Instant voice translation" },
+      { title: "Text to speech", body: "Natural voices that carry emotion" },
+      { title: "AI avatars", body: "Talking head videos without a camera" },
+      { title: "Accent shift", body: "Adjust delivery for each market" },
+      { title: "AV summarizer", body: "Automatic transcription and summaries" },
+    ],
+  },
+  studio: {
+    label: "Dubbix Studio",
+    audience: "For teams, on the web",
+    intro: "End to end production with a shared workspace, API access and enterprise security.",
+    features: [
+      { title: "Studio ads", body: "Product videos, UGC scripts and explainers in minutes" },
+      { title: "Studio podcasts", body: "Studio quality episodes with voice cloning and soundscapes" },
+      { title: "Studio movies", body: "Cinematic scenes from text prompts or reference images" },
+      { title: "Team collaboration", body: "A complete video suite with shared workspaces" },
+      { title: "API access", body: "Automate production inside existing workflows" },
+      { title: "Prompt enhancer", body: "Refines ideas into content that lands globally" },
+    ],
+  },
+} as const;
