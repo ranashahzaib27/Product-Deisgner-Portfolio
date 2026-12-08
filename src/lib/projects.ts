@@ -5,10 +5,13 @@ import dubbix1 from "@/assets/images/dubbix-1.webp";
 import dubbix2 from "@/assets/images/dubbix-2.webp";
 import dubbix3 from "@/assets/images/dubbix-3.webp";
 import qordenateCover from "@/assets/images/qordenate-cover.webp";
-import qordenate1 from "@/assets/images/qordenate-1.webp";
-import qordenate2 from "@/assets/images/qordenate-2.webp";
-import qordenate3 from "@/assets/images/qordenate-3.webp";
-import qordenate4 from "@/assets/images/qordenate-4.webp";
+import qordenateHub from "@/assets/images/qordenate-hub.webp";
+import qordenateTranslate from "@/assets/images/qordenate-translate.webp";
+import qordenateCaptions from "@/assets/images/qordenate-captions.webp";
+import qordenateChat from "@/assets/images/qordenate-chat.webp";
+import qordenateVoicebridge from "@/assets/images/qordenate-voicebridge.webp";
+import qordenateRecap from "@/assets/images/qordenate-recap.webp";
+import qordenatePodcast from "@/assets/images/qordenate-podcast.webp";
 import qsapCover from "@/assets/images/qsap-cover.webp";
 import qsap1 from "@/assets/images/qsap-1.webp";
 import qsap2 from "@/assets/images/qsap-2.webp";
@@ -326,19 +329,19 @@ const dubbix: Project = {
 
 const qordenate: Project = {
   slug: "qordenate",
-  headline: "Made multilingual meetings work in real time, with 97% translation accuracy",
+  headline: "Designed meetings where everyone takes part in their own language, for up to 300 people",
   role: "Product designer, web designer",
   status: "Live",
   platforms: ["Web", "Desktop", "Mobile"],
   glance: {
-    problem: "Meeting tools were built English first, so non native speakers spent meetings translating in their heads and nuance got lost.",
-    did: "Designed the meeting experience, live translation controls, host dashboard and web interface.",
-    outcome: "95% fewer clarification requests after meetings, 97% translation accuracy and meetings of 300+ people across 33+ languages.",
+    problem: "Meeting tools were built English first and added translation later, so people spent meetings translating in their heads and nuance got lost.",
+    did: "Designed the meeting experience and web interface for a platform where translation is the foundation: live voice, captions, chat, VoiceBridge, webinars, recaps and a podcast studio.",
+    outcome: "Up to 97% translation accuracy across 33+ languages, 9 live languages in one meeting and up to 300 participants, used by teams in 30+ countries.",
   },
   highlights: [
-    { value: 95, suffix: "%", label: "fewer clarification requests" },
-    { value: 97, suffix: "%", label: "translation accuracy" },
-    { value: 300, suffix: "+", label: "people per meeting" },
+    { value: 300, suffix: "+", label: "participants per meeting" },
+    { value: 97, prefix: "≈", suffix: "%", label: "translation accuracy" },
+    { value: 33, suffix: "+", label: "languages supported" },
   ],
   name: "Qordenate",
   years: "2024 to 2025",
@@ -346,72 +349,116 @@ const qordenate: Project = {
   tags: ["Product", "Web"],
   color: "#0E7C7B",
   onColor: "light",
-  summary: "Secure multilingual video meetings with live translation, one click joining and role based controls.",
-  subtitle: "A video meeting platform where everyone takes part in their own language",
-  cover: { src: qordenateCover, alt: "A Qordenate video meeting with a grid of participants on a laptop" },
+  summary: "A video meeting platform with real time AI translation built in from the ground up, for teams who do not all speak the same language.",
+  subtitle: "A meeting where everyone is actually in the meeting",
+  cover: { src: qordenateCover, alt: "The Qordenate home screen on a laptop with a translated video call, Join, New Meet, Live Translate, Podcasts and Webinar" },
   meta: [
     { label: "Role", value: "Product designer, web designer" },
     { label: "Service", value: "App design, web design" },
-    { label: "Industry", value: "Multilingual platform, communications" },
+    { label: "Industry", value: "Multilingual communication, AI" },
     { label: "Year", value: "2024 to 2025" },
   ],
+  link: { label: "qorden.ai/qordenate", href: "https://qorden.ai/qordenate/" },
   sections: [
     {
       id: "overview",
       nav: "Overview",
-      title: "Overview and goal",
+      title: "Overview",
       blocks: [
         {
           kind: "text",
           body: [
-            "Qordenate is a video meeting platform with real time AI translation built into its foundation, not added on top.",
-            "I designed the meeting experience, the host controls and the web interface.",
+            "Qordenate is a video meeting platform with real time AI translation built in from the ground up. Every participant joins in their language and follows in theirs. The meeting runs and nothing gets lost.",
+            "The product has grown from a translated call into a full multilingual workspace: live voice translation with voice cloning, universal captions, multilingual chat, VoiceBridge, webinars, smart recaps and a podcast studio. I designed the meeting experience and the web interface around it.",
           ],
         },
-        { kind: "shot", shot: { src: qordenate1, alt: "Qordenate running on a phone, laptop and tablet on a wooden desk" } },
+        {
+          kind: "shot",
+          shot: {
+            src: qordenateHub,
+            alt: "Qordenate home with a translated video tile, AI Preferences, Join, New Meet, Live Translate, Schedule, Podcasts and Webinar tiles, and a Text to Speech notice",
+            notes: [
+              { x: 30, y: 17.5, title: "Translation you can see", body: "A quiet label on each video tile tells you who is being translated and from which language, without covering the speaker." },
+              { x: 87, y: 14.5, title: "Language set once", body: "AI Preferences holds each person's language and voice settings, so joining a meeting never starts with a settings menu." },
+              { x: 21, y: 61, title: "Everything one step away", body: "Join, New Meet, Live Translate, Schedule, Podcasts and Webinar sit on one home screen as equal tiles, so every mode is a single choice." },
+              { x: 13.7, y: 77, title: "VoiceBridge in the flow", body: "When someone types instead of speaking, everyone sees it arrive as speech in the meeting, not in a separate tool." },
+            ],
+          },
+        },
       ],
     },
     {
       id: "problem",
       nav: "Problem",
-      title: "Problem and solution",
+      title: "The problem",
       blocks: [
         {
           kind: "text",
           body: [
-            "Most meeting tools were built English first, with translation added later. Nuance, code switching and dialects get lost, and non native speakers spend the meeting translating in their heads.",
-            "Teams that work across languages need every participant to speak and be understood in their own language, in real time and at enterprise scale, without giving up security or usability.",
+            "Twelve participants. Four first languages. Two people contribute at full depth. The others follow at around 70% and spend half their energy translating.",
+            "Every meeting platform people had used before was built for English first, with translation layered on later as a setting or an add on. The result loses nuance, misses code switching and fails at scale. Qorden AI built it the other way around, with language models trained at the foundation before any product sat on top. The design had to make that difference felt in every screen.",
+          ],
+        },
+        {
+          kind: "items",
+          columns: 2,
+          items: [
+            {
+              title: "Every other platform",
+              body: "Meeting platform first, a translation layer added later, on English first infrastructure. Translation that loses nuance, misses code switching and fails at scale.",
+            },
+            {
+              title: "Qordenate",
+              body: "A language native AI engine with 33+ languages underneath the meeting. Up to 97% accuracy with code switching, dialects and mixed languages.",
+            },
           ],
         },
       ],
     },
     {
-      id: "process",
-      nav: "Process",
-      title: "Design process",
+      id: "features",
+      nav: "Features",
+      title: "Eight features, one meeting",
       blocks: [
         {
-          kind: "steps",
+          kind: "text",
+          body: [
+            "None of these are features added to a standard meeting platform. Each one sits on the same language engine, so the design rule was simple: whatever a person does in the meeting, they do it in their own language.",
+          ],
+        },
+        {
+          kind: "items",
+          columns: 2,
           items: [
-            {
-              title: "Flows and core interactions",
-              body: "I designed the join flow, live translation controls and host dashboard around one constraint: choosing a language should feel invisible, not like a settings menu. Each participant sets their own language, and the interface makes that clear without slowing down joining.",
-            },
-            {
-              title: "Visual and system design",
-              body: "Built on the Qorden AI design system and extended with live caption overlays, per participant language indicators and the host control panel.",
-            },
-            {
-              title: "Security driven constraints",
-              body: "The design accounts for ISO 27001 and 27018 certification and point to point encryption. Role based access and admin controls had to stay transparent and auditable.",
-            },
+            { title: "Live voice translation", body: "Every word you say, heard in their language. Every word they say, heard in yours, as it happens. You stop translating in your head and start talking to each other." },
+            { title: "Voice clone", body: "Translation keeps the speaker's tone, pace and vocal character, so it sounds like the person speaking and decisions carry the same weight in every language." },
+            { title: "Universal captions", body: "Live translated captions in each participant's language for the whole meeting. Everyone understands the first time, with no repeats and no clarification calls after." },
+            { title: "Multilingual chat", body: "You type in your language and they read in theirs. Side conversations, links and notes arrive in the language of the reader, not the writer." },
+            { title: "VoiceBridge", body: "Participants who cannot speak, or have speech differences, type their contribution and it is spoken aloud in each listener's language, inside the main meeting interface." },
+            { title: "Webinar", body: "Broadcast live from the browser in up to 6 languages at once, with translated audio and captions. No interpreters and no dubbing after the event." },
+            { title: "Smart recap", body: "An AI summary arrives after every session with the key decisions and actions, so nobody takes notes or chases a recording." },
+            { title: "Podcast studio", body: "Broadcast quality audio and video from the browser, with layouts, backgrounds and branding. No studio, no extra software, no sound engineer." },
           ],
         },
         {
           kind: "pair",
           shots: [
-            { src: qordenate2, alt: "Qordenate join screen on a laptop with a phone on a stand" },
-            { src: qordenate3, alt: "Qordenate meeting grid on a phone" },
+            { src: qordenateTranslate, alt: "Participants speaking in French and other languages, with a language list of Arabic, French, Portuguese, Hindi, Italian, Spanish, English, Russian and Japanese" },
+            { src: qordenateCaptions, alt: "A live captions panel showing the same sentence in Arabic, German and French" },
+          ],
+        },
+        {
+          kind: "pair",
+          shots: [
+            { src: qordenateChat, alt: "Private chat messages translated between Arabic and English" },
+            { src: qordenateVoicebridge, alt: "The VoiceBridge panel inviting a participant, in Spanish, to tap the microphone or type to translate" },
+          ],
+        },
+        {
+          kind: "pair",
+          shots: [
+            { src: qordenateRecap, alt: "A meeting summary card in Arabic and English" },
+            { src: qordenatePodcast, alt: "A podcast recording in the browser with two guests on screen" },
           ],
         },
       ],
@@ -419,27 +466,80 @@ const qordenate: Project = {
     {
       id: "decisions",
       nav: "Decisions",
-      title: "Key decisions and tradeoffs",
+      title: "Key decisions",
       blocks: [
         {
           kind: "items",
           columns: 3,
           items: [
             {
-              title: "Voice translation and captions",
-              body: "Not one or the other. Live translated audio with voice cloning keeps the speaker's tone and pace, with universal captions alongside.",
+              title: "Language belongs to the person",
+              body: "Each participant sets their own language, independently of everyone else, and it follows them through voice, captions, chat and recap. Up to 9 live languages can run in one meeting.",
             },
             {
-              title: "Accessibility as a core feature",
-              body: "VoiceBridge lets people who cannot speak type their contribution, which is spoken aloud in each listener's language. It lives in the main meeting interface, not a separate mode.",
+              title: "Hear it and read it",
+              body: "Not voice or captions, but both. Translated audio keeps people looking at faces, captions catch what the ear misses, and chat closes the written gap.",
             },
             {
-              title: "Permissions at scale",
-              body: "Role based access for hosts and speakers, for up to 300 participants. The dashboard stays simple on a two person call and still works for a 300 person webinar.",
+              title: "Accessibility in the main interface",
+              body: "VoiceBridge is not a separate mode. Typed contributions are spoken at full parity with every other voice, so no one is excluded from contributing.",
+            },
+            {
+              title: "Simple for users, serious for security",
+              body: "Hosts and speakers get clear roles with full admin controls from one dashboard, while encryption and compliance stay on by default and out of the way.",
+            },
+            {
+              title: "Scale without a second product",
+              body: "The same interface works for a two person call, a 300 person meeting and a 6 language webinar, so teams never switch tools as a meeting grows.",
+            },
+            {
+              title: "Nothing to install",
+              body: "Participants join from the browser on Chrome, Edge, Safari, Firefox and Opera, and a first meeting takes about three minutes to set up.",
             },
           ],
         },
-        { kind: "shot", shot: { src: qordenate4, alt: "A hand holding a phone with a Qordenate meeting in progress" } },
+      ],
+    },
+    {
+      id: "usecases",
+      nav: "Use cases",
+      title: "Where it makes the difference",
+      blocks: [
+        {
+          kind: "items",
+          columns: 2,
+          items: [
+            { title: "Government and public services", body: "A city council meeting with six languages and a translator for two of them. Now every participant hears the session in their own language, live. 95% fewer clarification requests after meetings." },
+            { title: "Global enterprise meetings", body: "Every participant hears the meeting in their language and contributes at full fluency, so decisions get the full input of the room. 90% of users report better comprehension and contribution." },
+            { title: "Healthcare and frontline services", body: "A Spanish speaking patient, a nurse who speaks Arabic and English, and no interpreter. Each person speaks their own language and everything is translated in real time. 90% report better patient understanding." },
+            { title: "Media and broadcast", body: "International guests on a live panel speak naturally, with translated voice and captions across the broadcast. 3× higher international audience retention." },
+            { title: "Diplomatic and foreign affairs", body: "Two delegations and four working languages, where a mistranslation is a political problem. Every delegate follows in real time, in their language." },
+            { title: "Learning and HR", body: "Run compliance training once in any language and every participant follows in theirs. One session, six markets, no localisation queue." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "trust",
+      nav: "Trust",
+      title: "Built for regulated teams",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Qordenate is used by teams across 30+ countries, from solo consultants to regulated enterprises. Trust had to be visible without adding friction, so security shows up as clear roles and plain statements rather than extra steps.",
+          ],
+        },
+        {
+          kind: "items",
+          columns: 2,
+          items: [
+            { title: "Point to point encryption", body: "All data is encrypted in transit and at rest." },
+            { title: "ISO certified", body: "ISO 27001 and ISO 27018 certified for security and cloud privacy." },
+            { title: "Secure deployment", body: "On premise and sovereign cloud deployment for regulated industries." },
+            { title: "Role based access", body: "Host and speaker roles with full admin controls from one dashboard." },
+          ],
+        },
       ],
     },
     {
@@ -448,22 +548,33 @@ const qordenate: Project = {
       title: "Impact",
       blocks: [
         {
-          kind: "text",
-          body: ["Real world deployments show:"],
+          kind: "metrics",
+          title: "The product today",
+          items: [
+            { value: 300, suffix: "+", label: "participants per meeting" },
+            { value: 97, prefix: "≈", suffix: "%", label: "translation accuracy, including code switching" },
+            { value: 33, suffix: "+", label: "languages supported" },
+            { value: 9, label: "live languages in a single meeting" },
+          ],
         },
         {
           kind: "metrics",
+          title: "In real deployments",
           items: [
-            { value: 95, suffix: "%", label: "fewer clarification requests after meetings in government and public sector use" },
-            { value: 90, suffix: "%", label: "of users report better comprehension and contribution in multilingual meetings" },
-            { value: 97, suffix: "%", label: "translation accuracy, including code switching" },
-            { value: 300, suffix: "+", label: "participants per meeting across 33+ languages" },
+            { value: 95, suffix: "%", label: "fewer clarification requests after government meetings" },
+            { value: 90, suffix: "%", label: "of enterprise users report better comprehension and contribution" },
+            { value: 90, suffix: "%", label: "report better patient understanding in healthcare" },
+            { value: 3, suffix: "×", label: "higher international audience retention in broadcast" },
           ],
+        },
+        {
+          kind: "text",
+          body: ["Accuracy figures come from Qorden AI's internal benchmarks and controlled pilot deployments."],
         },
         {
           kind: "list",
           title: "Recognition",
-          items: ["Part of the NVIDIA Inception Program", "Featured on Product Hunt"],
+          items: ["Part of the NVIDIA Inception Program", "Runs on AWS infrastructure", "ISO 27001 and ISO 27018 certified", "Featured on Product Hunt"],
         },
       ],
     },
