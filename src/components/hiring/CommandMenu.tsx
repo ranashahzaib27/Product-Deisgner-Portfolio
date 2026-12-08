@@ -5,6 +5,7 @@ import {
   ArrowUpRight,
   ChatCircleText,
   Copy,
+  FileText,
   Hash,
   IdentificationBadge,
   MagnifyingGlass,
@@ -158,6 +159,22 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
           openContact();
         },
       },
+      ...(site.cvUrl
+        ? [
+            {
+              id: "a-resume",
+              group: "Actions" as const,
+              label: "View resume",
+              hint: "PDF, opens in a new tab",
+              keywords: "cv resume download experience",
+              icon: <FileText size={18} aria-hidden />,
+              run: () => {
+                onClose();
+                window.open(site.cvUrl as string, "_blank", "noreferrer");
+              },
+            },
+          ]
+        : []),
       {
         id: "a-linkedin",
         group: "Actions",
@@ -172,6 +189,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
       },
       ...[
         { id: "work", label: "Selected work" },
+        { id: "experience", label: "Experience" },
         { id: "about", label: "About" },
         { id: "faq", label: "Questions" },
       ].map((s) => ({

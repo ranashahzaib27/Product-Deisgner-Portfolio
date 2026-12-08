@@ -1,7 +1,9 @@
 import { About, HowIWork, MarketProResults, Tagline, WhatIBring } from "@/components/home/Sections";
 import { Faq } from "@/components/home/Faq";
 import { FinalCta } from "@/components/home/FinalCta";
+import { Experience } from "@/components/home/Experience";
 import { Hero } from "@/components/home/Hero";
+import { SkillsMarquee } from "@/components/home/SkillsMarquee";
 import { Playground } from "@/components/home/Playground";
 import { WorkList } from "@/components/home/WorkList";
 import { Page } from "@/components/layout/Page";
@@ -38,10 +40,12 @@ export default function Home() {
       <Hero />
       <WorkList />
       <Tagline />
+      <SkillsMarquee />
       <WhatIBring />
       <HowIWork />
       <Playground />
       <MarketProResults />
+      <Experience />
       <About />
       <Faq />
       <FinalCta />

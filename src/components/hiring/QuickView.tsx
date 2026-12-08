@@ -258,11 +258,12 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
                 {site.cvUrl ? (
                   <a
                     href={site.cvUrl}
-                    download
+                    target="_blank"
+                    rel="noreferrer"
                     className="button-md inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-surface-3 px-3 py-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 sm:col-span-2"
                   >
                     <FileArrowDown size={18} aria-hidden />
-                    Download CV
+                    View resume (PDF)
                   </a>
                 ) : (
                   <a

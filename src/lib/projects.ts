@@ -497,7 +497,7 @@ const qsap: Project = {
   subtitle: "A speech analytics platform that turns recorded calls into scores, red flags and coaching",
   cover: { src: qsapCover, alt: "Qorden QSAP Moments Board with compliance and Arabic call red flags, on a MacBook against a blue background" },
   meta: [
-    { label: "Role", value: "{{your role}}" },
+    { label: "Role", value: "UI and UX designer, Qorden AI" },
     { label: "Service", value: "Web app design" },
     { label: "Industry", value: "Artificial intelligence, contact centres" },
     { label: "Year", value: "2024" },
@@ -653,7 +653,10 @@ const qsap: Project = {
       blocks: [
         {
           kind: "text",
-          body: ["{{Results or outcomes you can share, for example adoption, time saved reviewing calls, or client feedback}}"],
+          body: [
+            "QSAP was designed on the Figma design system I built for Qorden AI, which cut design to developer handoff time by about 35% across the company's products.",
+            "{{Product results you can share, for example adoption or time saved reviewing calls}}",
+          ],
         },
       ],
     },
@@ -669,7 +672,7 @@ const hofcrm: Project = {
   platforms: ["Web app", "Light and dark themes"],
   glance: {
     problem: "Immigration case teams juggle contacts, visa cases, documents and deadlines in separate places, so a stalled case is easy to miss until it breaches.",
-    did: "Designed the CRM end to end: 79 light mode screens across 13 product areas, from the daily workspace to documents, compliance and analytics, plus a full dark theme.",
+    did: "Designed the CRM end to end on a contract: 79 light mode screens across 13 areas, AI document verification, risk monitoring and analytics, plus a full dark theme.",
     outcome: "Agents start each day from one workspace of actions, follow ups and calendar, and managers see SLA risk before a case breaches.",
   },
   highlights: [
@@ -687,7 +690,7 @@ const hofcrm: Project = {
   subtitle: "A CRM for an immigration consultancy, from first call to approved visa",
   cover: { src: hofCover, alt: "HOF Global CRM workspace with action items, follow ups, calendar and daily progress, on a MacBook against a light lavender background" },
   meta: [
-    { label: "Role", value: "{{your role}}" },
+    { label: "Role", value: "Product designer, contract" },
     { label: "Service", value: "CRM web app design" },
     { label: "Industry", value: "Immigration, consulting" },
     { label: "Year", value: "2026" },
@@ -717,7 +720,7 @@ const hofcrm: Project = {
           kind: "text",
           body: [
             "A visa case moves through form filling, document collection, filing and dispatch, and each stage has an internal time window. When work lives across spreadsheets, inboxes and chat, a stalled case is only noticed once it has already breached.",
-            "{{The business problem in your words, for example what the team used before and what kept going wrong}}",
+            "The brief was one web app for client and contact management, deals and the sales pipeline, documents, communication, tasks, calendar and reporting, in light and dark themes.",
           ],
         },
         {
@@ -745,9 +748,9 @@ const hofcrm: Project = {
             { title: "My Workspace", body: "Action items, suggested follow ups with overdue times, today's calendar, talk time and attendance on one screen." },
             { title: "Contacts and activity", body: "A full timeline per client across calls, notes, emails, tasks, WhatsApp and meetings, with personal, professional and immigration details." },
             { title: "Leads and deals", body: "Lead stages from new to qualified, and deals with owner, priority and company, built for large record counts." },
-            { title: "Documents", body: "Every file tracked as verified, pending, missing or expiring, with AI verification and compliance status beside it." },
+            { title: "AI document verification", body: "OCR pulls data from each file, AI confidence scores and automated checks flag problems, and an assistant summarises documents and drafts requests." },
             { title: "Deal risk monitor", body: "Cases grouped as breached, at risk or on track against each stage's SLA window." },
-            { title: "Calendar, chat and analytics", body: "Scheduling, client chat and performance analytics with reports for managers." },
+            { title: "Eligibility and case tracking", body: "Assessment views help case managers judge an applicant's eligibility and follow each visa case and its documents." },
           ],
         },
         { kind: "shot", shot: { src: hof2, alt: "Three screens in sequence: the contacts list, a client profile and the documents view" } },
@@ -819,7 +822,10 @@ const hofcrm: Project = {
       blocks: [
         {
           kind: "text",
-          body: ["{{Results or outcomes you can share, for example adoption by the team, faster case handling, fewer missed deadlines or client feedback}}"],
+          body: [
+            "Delivered the full CRM in Figma within the June to August 2026 contract, in light and dark themes and ready for development.",
+            "{{Results after launch, for example adoption by the team or faster case handling}}",
+          ],
         },
       ],
     },

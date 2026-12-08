@@ -10,7 +10,8 @@ import { dur, ease } from "@/lib/motion";
 import Link from "next/link";
 import { projectHref } from "@/lib/links";
 import { getProject } from "@/lib/projects";
-import { hero, quickView } from "@/lib/site";
+import { hero, quickView, site } from "@/lib/site";
+import { LocalTime } from "@/components/ui/LocalTime";
 
 /** Hero copy, reused as the final call to action. */
 export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; animate?: boolean }) {
@@ -30,13 +31,19 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
 
   return (
     <div className="max-w-[680px]">
-      <motion.p {...item(0)} className="caption-1 inline-flex items-center gap-2 rounded-full border border-surface-3 bg-surface-1 px-3 py-1">
+      <motion.div {...item(0)} className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <p className="caption-1 inline-flex items-center gap-2 rounded-full border border-surface-3 bg-surface-1 px-3 py-1">
         <span aria-hidden className="relative flex size-2">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-white opacity-60 motion-reduce:hidden" />
           <span className="relative inline-flex size-2 rounded-full bg-white" />
         </span>
         Available for work
-      </motion.p>
+      </p>
+        <p className="caption-2 text-muted">
+          {site.current.role} at <span className="text-fg">{site.current.company}</span>
+          <LocalTime />
+        </p>
+      </motion.div>
 
       <motion.div {...item(1)}>
         <H className="heading-3 sm:heading-2 lg:heading-1 text-hero mt-6 max-w-[680px] pb-1">

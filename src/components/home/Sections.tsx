@@ -51,7 +51,7 @@ export function WhatIBring() {
       <SectionHeading
         id="bring-title"
         title="What I bring"
-        intro="7+ years across product, web and brand, so the interface, the website and the identity speak with one voice."
+        intro="8+ years across product, UI and brand design, so the interface, the website and the identity speak with one voice."
       />
       <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {services.map((s, i) => (
@@ -177,18 +177,19 @@ export function About() {
           </h2>
           <div className="body-3 mt-6 max-w-[680px] space-y-4 text-muted">
             <p>
-              I&rsquo;m Shahzaib Ijaz, a senior product and graphic designer with 7+ years of experience. I focus on
-              minimal, user centred product design across AI, SaaS, web, branding and packaging.
+              I&rsquo;m Shahzaib Ijaz, a senior product designer in Lahore with 8+ years of experience and a computer
+              science degree. I lead product design for Qorden AI&rsquo;s multilingual voice and accessibility products,
+              from research and information architecture to prototypes and developer ready specifications.
             </p>
             <p>
-              Recent work includes an AI video dubbing platform in 100+ languages, a multilingual meeting platform with
-              live translation, a results first agency rebrand and packaging for Persian cuisine.
+              Recent work includes an AI dubbing platform in 100+ languages, multilingual meetings with live translation
+              and an AI assisted immigration CRM. Years in brand and graphic design keep the visual craft sharp.
             </p>
           </div>
           <dl className="mt-8 grid gap-3 sm:grid-cols-3">
             {[
-              { k: "Experience", v: "7+ years" },
-              { k: "Focus", v: "AI, SaaS, web and brand" },
+              { k: "Experience", v: "8+ years" },
+              { k: "Now", v: "Qorden AI" },
               { k: "Status", v: "Available for work" },
             ].map((f) => (
               <div key={f.k} className="rounded-2xl border border-surface-3 p-4">

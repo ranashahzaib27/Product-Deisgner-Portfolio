@@ -147,6 +147,17 @@ export function Nav() {
               <MagnifyingGlass size={18} aria-hidden />
               <kbd className="caption-4 rounded-md border border-surface-3 px-2 py-0.5">⌘K</kbd>
             </button>
+            {site.cvUrl && (
+              <a
+                href={site.cvUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="title-4 hidden min-h-11 items-center rounded-full px-3 text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg lg:inline-flex"
+              >
+                Resume
+                <span className="sr-only"> (PDF, opens in a new tab)</span>
+              </a>
+            )}
             <div className="hidden md:block">
               <MagneticButton size="sm" onClick={startProject}>
                 Start a project
@@ -217,6 +228,11 @@ export function Nav() {
               animate={{ opacity: 1 }}
               transition={{ duration: dur.reveal, ease, delay: 0.3 }}
             >
+              {site.cvUrl && (
+                <a href={site.cvUrl} target="_blank" rel="noreferrer" className="title-2 inline-flex min-h-11 items-center">
+                  View resume (PDF)
+                </a>
+              )}
               <a href={`mailto:${site.email}`} className="body-3 inline-flex min-h-11 items-center break-all">
                 {site.email}
               </a>

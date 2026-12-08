@@ -7,6 +7,7 @@ import { useState } from "react";
 import { Counter } from "@/components/ui/Counter";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProjectMedia } from "@/components/work/ProjectMedia";
+import { ScrollScale } from "@/components/ui/ScrollScale";
 import { useReduced } from "@/lib/hooks";
 import { projectHref } from "@/lib/links";
 import { ease, tLayout } from "@/lib/motion";
@@ -91,6 +92,7 @@ function WorkCard({ project: p, priority }: { project: Project; priority: boolea
       className="group grid gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-3 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2 focus-visible:bg-surface-2 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-8"
     >
       {/* Media */}
+      <ScrollScale>
       <div data-cursor="View" className="relative aspect-[16/10] overflow-hidden rounded-xl">
         <ProjectMedia
           shots={getMedia(p)}
@@ -99,6 +101,7 @@ function WorkCard({ project: p, priority }: { project: Project; priority: boolea
           sizes="(min-width: 1152px) 640px, (min-width: 768px) 58vw, 100vw"
         />
       </div>
+      </ScrollScale>
 
       {/* Story */}
       <div className="flex flex-col px-3 pb-3 md:py-3 md:pr-6 md:pl-0">

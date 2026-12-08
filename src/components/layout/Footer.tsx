@@ -43,6 +43,11 @@ export function Footer() {
           </ul>
           <div className="caption-2 flex flex-wrap items-center gap-x-6 text-muted">
             <span>© 2026 {site.name}</span>
+            {site.cvUrl && (
+              <a href={site.cvUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center hover:text-fg">
+                Resume
+              </a>
+            )}
             <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-fg">
               Privacy
             </Link>
