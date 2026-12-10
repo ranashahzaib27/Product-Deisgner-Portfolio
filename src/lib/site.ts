@@ -1,12 +1,12 @@
 export const site = {
-  name: "Shahzaib Ijaz",
+  name: "Shahzaib",
   role: "Product designer",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://shahzaibijaz.vercel.app",
   email: "shahzaibijaz191@gmail.com",
   description:
-    "Shahzaib Ijaz is a product and UX/UI designer with 8+ years of experience, designing AI products at Qorden AI, with a background in brand and graphic design.",
+    "Shahzaib is a product and UX/UI designer with 8+ years of experience, designing AI products at Qorden AI, with a background in brand and graphic design.",
   /** A file in /public. Set to null to hide every resume button. */
-  cvUrl: "/shahzaib-ijaz-resume.pdf" as string | null,
+  cvUrl: "/shahzaib-resume.pdf" as string | null,
   location: "Lahore, Pakistan",
   timeZone: "Asia/Karachi",
   current: { role: "UI and UX designer", company: "Qorden AI" },
@@ -20,7 +20,7 @@ export const site = {
 
 export const hero = {
   heading: ["Design that makes", "the next step obvious"],
-  sub: "I’m Shahzaib Ijaz, a product and UX/UI designer with 8+ years of experience and a computer science degree. I design AI products at Qorden AI, and design SaaS, CRMs and dashboards with a brand designer’s eye.",
+  sub: "I’m Shahzaib, a product and UX/UI designer with 8+ years of experience and a computer science degree. I design AI products at Qorden AI, and design SaaS, CRMs and dashboards with a brand designer’s eye.",
   cta: "Start a project",
 } as const;
 

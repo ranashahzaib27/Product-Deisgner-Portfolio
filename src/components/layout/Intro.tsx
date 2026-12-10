@@ -161,7 +161,7 @@ export function Intro() {
                 animate={{ y: 0 }}
                 transition={{ duration: 0.7, delay: 0.25, ease }}
               >
-                Shahzaib Ijaz
+                Shahzaib
               </motion.p>
               <motion.p
                 className="body-6 mt-1 text-muted"

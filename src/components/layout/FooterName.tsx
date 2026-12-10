@@ -18,7 +18,7 @@ export function FooterName({ name }: { name: string }) {
     <div ref={ref} aria-hidden className="overflow-hidden px-4 select-none">
       <motion.p
         style={reduced ? undefined : { y }}
-        className="text-center font-semibold leading-[0.8] tracking-[-0.05em] whitespace-nowrap text-surface-3 text-[13.6vw] pb-[3.4vw]"
+        className="text-center font-semibold leading-[0.8] tracking-[-0.05em] whitespace-nowrap text-surface-3 text-[21vw] pb-[2vw]"
       >
         {name}
       </motion.p>

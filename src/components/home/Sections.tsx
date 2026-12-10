@@ -164,7 +164,7 @@ export function About() {
         <Reveal className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-surface-1">
           <Image
             src={portrait}
-            alt="Portrait of Shahzaib Ijaz in glasses and a padded jacket, in black and white"
+            alt="Portrait of Shahzaib in glasses and a padded jacket, in black and white"
             fill
             sizes="(min-width: 768px) 40vw, 100vw"
             className="object-cover"
@@ -177,7 +177,7 @@ export function About() {
           </h2>
           <div className="body-3 mt-6 max-w-[680px] space-y-4 text-muted">
             <p>
-              I&rsquo;m Shahzaib Ijaz, a product and UX/UI designer in Lahore with 8+ years of experience and a computer
+              I&rsquo;m Shahzaib, a product and UX/UI designer in Lahore with 8+ years of experience and a computer
               science degree. I design Qorden AI&rsquo;s multilingual voice and accessibility products,
               from research and information architecture to prototypes and developer ready specifications.
             </p>

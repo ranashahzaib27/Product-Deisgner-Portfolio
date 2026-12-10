@@ -1,4 +1,4 @@
-# Shahzaib Ijaz, portfolio
+# Shahzaib, portfolio
 
 Next.js (App Router) · TypeScript · Tailwind CSS v4 · Framer Motion · Lenis · Phosphor icons · Geist.
 
