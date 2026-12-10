@@ -1,24 +1,13 @@
-"use client";
+import type { HTMLAttributes } from "react";
 
-import { motion, type HTMLMotionProps } from "framer-motion";
-import { useReduced } from "@/lib/hooks";
-import { dur, ease, rise } from "@/lib/motion";
+type Props = HTMLAttributes<HTMLElement> & { delay?: number; as?: "div" | "section" | "li" | "article" };
 
-type Props = HTMLMotionProps<"div"> & { delay?: number; as?: "div" | "section" | "li" | "article" };
-
-/** Rises 32px and fades in once when it enters the viewport. */
-export function Reveal({ delay = 0, as = "div", children, ...rest }: Props) {
-  const reduced = useReduced();
-  const Comp = motion[as] as typeof motion.div;
-  return (
-    <Comp
-      initial={{ opacity: 0, y: reduced ? 0 : rise.reveal }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, margin: "0px 0px -10% 0px" }}
-      transition={{ duration: reduced ? 0.3 : dur.reveal, ease, delay: reduced ? 0 : delay }}
-      {...rest}
-    >
-      {children}
-    </Comp>
-  );
+/**
+ * Was a scroll fade-in. Sections now stand in place as the page scrolls, so the
+ * page's one scroll moment (the work showcase) is the motion people notice.
+ */
+export function Reveal({ delay, as = "div", children, ...rest }: Props) {
+  void delay;
+  const Comp = as;
+  return <Comp {...rest}>{children}</Comp>;
 }

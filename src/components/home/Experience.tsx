@@ -46,8 +46,7 @@ export function Experience() {
             Experience
           </h2>
           <p className="body-3 mt-4 max-w-md text-muted">
-            8+ years from UI design to leading product design for AI products, with brand and graphic design in
-            between.
+            8+ years across graphic, brand, UI and UX design, now designing AI products.
           </p>
 
           <div aria-hidden className="mt-12 hidden overflow-hidden lg:block">

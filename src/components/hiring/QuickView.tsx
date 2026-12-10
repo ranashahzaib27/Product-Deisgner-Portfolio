@@ -166,7 +166,7 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
                     <h2 id={titleId} className="heading-6">
                       {site.name}
                     </h2>
-                    <p className="body-6 text-muted">Senior product and graphic designer</p>
+                    <p className="body-6 text-muted">Product and UX/UI designer</p>
                   </div>
                 </div>
                 <button

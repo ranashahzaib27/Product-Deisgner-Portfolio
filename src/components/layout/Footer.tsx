@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "@phosphor-icons/react/ssr";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { site } from "@/lib/site";
+import { FooterName } from "./FooterName";
 
 export function Footer() {
   return (
@@ -54,6 +55,7 @@ export function Footer() {
           </div>
         </div>
       </div>
+      <FooterName name={site.name} />
     </footer>
   );
 }

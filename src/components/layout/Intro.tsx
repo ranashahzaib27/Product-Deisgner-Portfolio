@@ -169,7 +169,7 @@ export function Intro() {
                 animate={{ opacity: 1 }}
                 transition={{ duration: 0.6, delay: 0.45, ease }}
               >
-                Senior product and graphic designer
+                Product and UX/UI designer
               </motion.p>
             </div>
             <p className="heading-3 sm:heading-1 tabular-nums" aria-hidden>

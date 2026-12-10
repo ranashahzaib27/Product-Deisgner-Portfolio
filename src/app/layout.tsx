@@ -18,7 +18,7 @@ const geist = Geist({ variable: "--font-geist-sans", subsets: ["latin"], display
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name}, senior product and graphic designer`,
+    default: `${site.name}, product and UX/UI designer`,
     template: `%s · ${site.name}`,
   },
   description: site.description,
@@ -26,7 +26,7 @@ export const metadata: Metadata = {
   openGraph: {
     type: "website",
     siteName: site.name,
-    title: `${site.name}, senior product and graphic designer`,
+    title: `${site.name}, product and UX/UI designer`,
     description: site.description,
     locale: "en",
   },

@@ -8,7 +8,7 @@ import { Reveal } from "@/components/ui/Reveal";
 import { getNextProject, type Block, type Project } from "@/lib/projects";
 import { DubbixTiers } from "./DubbixTiers";
 import { Hotspots } from "./Hotspots";
-import { ScrollZoom } from "@/components/ui/ScrollScale";
+import { ScrollDepth } from "@/components/ui/ScrollScale";
 import { ProgressNav } from "./ProgressNav";
 
 export function CaseStudy({ project: p }: { project: Project }) {
@@ -38,7 +38,7 @@ export function CaseStudy({ project: p }: { project: Project }) {
             <h1 className="heading-3 sm:heading-2 lg:heading-1 mt-3">{p.name}</h1>
             <p className="body-3 sm:title-2 mt-4 max-w-[680px]">{p.subtitle}</p>
           </div>
-          <ScrollZoom className="relative aspect-[16/10] rounded-xl sm:rounded-lg">
+          <ScrollDepth className="relative aspect-[16/10] rounded-xl sm:rounded-lg">
             <Image
               src={p.cover.src}
               alt={p.cover.alt}
@@ -48,7 +48,7 @@ export function CaseStudy({ project: p }: { project: Project }) {
               sizes="(min-width: 1152px) 1120px, 100vw"
               className="object-cover"
             />
-          </ScrollZoom>
+          </ScrollDepth>
         </header>
       </ViewTransition>
 

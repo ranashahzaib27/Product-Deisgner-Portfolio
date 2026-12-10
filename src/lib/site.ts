@@ -1,15 +1,15 @@
 export const site = {
   name: "Shahzaib Ijaz",
-  role: "Senior product designer",
+  role: "Product designer",
   url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://shahzaibijaz.vercel.app",
   email: "shahzaibijaz191@gmail.com",
   description:
-    "Shahzaib Ijaz is a senior product designer with 8+ years of experience, leading product design for AI products at Qorden AI, with a background in brand and graphic design.",
+    "Shahzaib Ijaz is a product and UX/UI designer with 8+ years of experience, designing AI products at Qorden AI, with a background in brand and graphic design.",
   /** A file in /public. Set to null to hide every resume button. */
   cvUrl: "/shahzaib-ijaz-resume.pdf" as string | null,
   location: "Lahore, Pakistan",
   timeZone: "Asia/Karachi",
-  current: { role: "Lead product designer", company: "Qorden AI" },
+  current: { role: "UI and UX designer", company: "Qorden AI" },
   socials: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/shahzaibejaz" },
     { label: "X", href: "https://x.com/ranashahzaib27" },
@@ -20,7 +20,7 @@ export const site = {
 
 export const hero = {
   heading: ["Design that makes", "the next step obvious"],
-  sub: "I’m Shahzaib Ijaz, a senior product designer with 8+ years of experience and a computer science degree. I lead product design for AI products at Qorden AI, and design SaaS, CRMs and dashboards with a brand designer’s eye.",
+  sub: "I’m Shahzaib Ijaz, a product and UX/UI designer with 8+ years of experience and a computer science degree. I design AI products at Qorden AI, and design SaaS, CRMs and dashboards with a brand designer’s eye.",
   cta: "Start a project",
 } as const;
 
@@ -58,7 +58,7 @@ export const faqs = [
 export const quickView = {
   facts: [
     { k: "Experience", v: "8+ years" },
-    { k: "Now", v: "Lead designer, Qorden AI" },
+    { k: "Now", v: "UI and UX designer, Qorden AI" },
     { k: "Status", v: "Available for work" },
   ],
   proof: [
@@ -81,9 +81,9 @@ export const experience = [
   {
     years: "2025 to now",
     from: 2025,
-    role: "UI and UX designer, product design lead",
+    role: "UI and UX designer",
     company: "Qorden AI",
-    body: "Lead end to end design for four AI products: Qorden, qDub, Dubbix and Qordenate. Built the Figma design system that cut design to developer handoff time by about 35%.",
+    body: "Design end to end for four AI products: Qorden, qDub, Dubbix and Qordenate. Built the Figma design system that cut design to developer handoff time by about 35%.",
   },
   {
     years: "Jun to Aug 2026",
@@ -95,9 +95,9 @@ export const experience = [
   {
     years: "2022 to 2025",
     from: 2022,
-    role: "Senior UI and UX designer",
+    role: "UI and UX designer",
     company: "Market Pro",
-    body: "Led UI, UX and visual design across 10+ client products in SaaS, healthcare, retail and real estate, and mentored junior designers.",
+    body: "Designed UI, UX and visuals across 10+ client products in SaaS, healthcare, retail and real estate, and mentored junior designers.",
   },
   {
     years: "2020 to 2022",

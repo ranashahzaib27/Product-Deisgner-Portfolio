@@ -177,8 +177,8 @@ export function About() {
           </h2>
           <div className="body-3 mt-6 max-w-[680px] space-y-4 text-muted">
             <p>
-              I&rsquo;m Shahzaib Ijaz, a senior product designer in Lahore with 8+ years of experience and a computer
-              science degree. I lead product design for Qorden AI&rsquo;s multilingual voice and accessibility products,
+              I&rsquo;m Shahzaib Ijaz, a product and UX/UI designer in Lahore with 8+ years of experience and a computer
+              science degree. I design Qorden AI&rsquo;s multilingual voice and accessibility products,
               from research and information architecture to prototypes and developer ready specifications.
             </p>
             <p>

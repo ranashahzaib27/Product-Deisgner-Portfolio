@@ -4,7 +4,7 @@ import { ImageResponse } from "next/og";
 import { projects } from "@/lib/projects";
 import { hero, site } from "@/lib/site";
 
-export const alt = `${site.name}, senior product and graphic designer`;
+export const alt = `${site.name}, product and UX/UI designer`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -40,7 +40,7 @@ export default async function OgImage() {
             <span>{hero.heading[0]}</span>
             <span>{hero.heading[1]}</span>
           </div>
-          <div style={{ display: "flex", color: "#A3A3A3", fontSize: 28 }}>Senior product and graphic designer</div>
+          <div style={{ display: "flex", color: "#A3A3A3", fontSize: 28 }}>Product and UX/UI designer</div>
         </div>
         <div style={{ display: "flex", position: "relative", width: 300 }}>
           {projects.map((p, i) => (
