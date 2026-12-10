@@ -9,6 +9,7 @@ import { useOpenContact } from "@/components/contact/ContactProvider";
 import { useCommandMenu } from "@/components/hiring/CommandMenu";
 import { useQuickView } from "@/components/hiring/QuickView";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { NavLogo } from "./NavLogo";
 import { useReduced } from "@/lib/hooks";
 import { dur, ease, rise, stagger } from "@/lib/motion";
 import { site } from "@/lib/site";
@@ -105,8 +106,7 @@ export function Nav() {
             className="title-4 inline-flex min-h-11 items-center gap-2 rounded-full px-3"
             aria-current={isHome ? "page" : undefined}
           >
-            <span aria-hidden className="size-2 rounded-full bg-white" />
-            {site.name}
+            <NavLogo>{site.name}</NavLogo>
           </Link>
 
           <ul className="hidden items-center md:flex">
