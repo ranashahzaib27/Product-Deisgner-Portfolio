@@ -1,21 +1,47 @@
 "use client";
 
-import { AnimatePresence, motion, useMotionValue, useSpring } from "framer-motion";
+import { AnimatePresence, motion, useMotionValue } from "framer-motion";
 import { useEffect, useState } from "react";
 import { useRichMotion } from "@/lib/hooks";
-import { ease, spring } from "@/lib/motion";
+import { ease } from "@/lib/motion";
+
+/** The pointer shape used by multiplayer design tools, tip at 0,0. */
+export function PointerArrow({ fill, stroke }: { fill: string; stroke: string }) {
+  return (
+    <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden className="block" style={{ marginLeft: -4, marginTop: -2 }}>
+      <path
+        d="M5.5 3.21V18.8c0 .45.54.67.85.35l3.86-3.86a.5.5 0 0 1 .35-.15h5.87a.5.5 0 0 0 .35-.85L6.35 2.85a.5.5 0 0 0-.85.36Z"
+        fill={fill}
+        stroke={stroke}
+        strokeWidth="1.4"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** A name tag that sits just below and right of a pointer arrow. */
+export function NameTag({ children, bg, fg }: { children: React.ReactNode; bg: string; fg: string }) {
+  return (
+    <span
+      className="caption-1 ml-3 -mt-1 inline-flex items-center rounded-full rounded-tl-sm px-2.5 py-1 whitespace-nowrap"
+      style={{ backgroundColor: bg, color: fg }}
+    >
+      {children}
+    </span>
+  );
+}
 
 /**
- * A small dot that follows the pointer and grows into a label over elements
- * marked with data-cursor="view". Desktop only; hidden on touch and for
- * reduced motion (native cursor stays in those cases).
+ * The visitor's pointer, drawn like a collaborator's cursor in a design file:
+ * an arrow with a "You" tag. Over elements marked data-cursor the tag reads
+ * that label instead (View). Desktop only; touch and reduced motion keep the
+ * native cursor.
  */
 export function Cursor() {
   const enabled = useRichMotion();
   const x = useMotionValue(-100);
   const y = useMotionValue(-100);
-  const sx = useSpring(x, spring.cursor);
-  const sy = useSpring(y, spring.cursor);
   const [label, setLabel] = useState<string | null>(null);
   const [visible, setVisible] = useState(false);
   const [pressed, setPressed] = useState(false);
@@ -52,36 +78,28 @@ export function Cursor() {
 
   if (!enabled) return null;
 
-  const active = Boolean(label);
-
   return (
-    <motion.div
-      aria-hidden
-      className="pointer-events-none fixed top-0 left-0 z-[100]"
-      style={{ x: sx, y: sy }}
-    >
+    <motion.div aria-hidden className="pointer-events-none fixed top-0 left-0 z-[100]" style={{ x, y }}>
       <motion.div
-        className="flex size-16 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-black"
+        className="origin-top-left"
         initial={false}
-        animate={{
-          scale: !visible ? 0 : active ? (pressed ? 0.92 : 1) : pressed ? 0.12 : 0.16,
-          opacity: visible ? 1 : 0,
-        }}
-        transition={{ duration: 0.3, ease }}
+        animate={{ opacity: visible ? 1 : 0, scale: pressed ? 0.9 : 1 }}
+        transition={{ duration: 0.15, ease }}
       >
-        <AnimatePresence>
-          {active && (
-            <motion.span
-              key={label}
-              className="caption-1"
-              initial={{ opacity: 0, scale: 0.6 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.6 }}
-              transition={{ duration: 0.2, ease }}
-            >
-              {label}
-            </motion.span>
-          )}
+        <PointerArrow fill="#FFFFFF" stroke="#000000" />
+        <AnimatePresence mode="popLayout" initial={false}>
+          <motion.div
+            key={label ?? "you"}
+            initial={{ opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.85 }}
+            transition={{ duration: 0.15, ease }}
+            className="origin-top-left"
+          >
+            <NameTag bg="#FFFFFF" fg="#000000">
+              {label ?? "You"}
+            </NameTag>
+          </motion.div>
         </AnimatePresence>
       </motion.div>
     </motion.div>

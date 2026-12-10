@@ -45,7 +45,7 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
         </p>
       </motion.div>
 
-      <motion.div {...item(1)}>
+      <motion.div {...item(1)} data-collab="heading">
         <H className="heading-3 sm:heading-2 lg:heading-1 text-hero mt-6 max-w-[680px] pb-1">
           {hero.heading[0]}
           <br className="hidden sm:block" /> {hero.heading[1]}
@@ -56,7 +56,7 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
         {hero.sub}
       </motion.p>
 
-      <motion.div {...item(3)} className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
+      <motion.div {...item(3)} data-collab="cta" className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
         <MagneticButton onClick={open}>
           {hero.cta}
           <ArrowRight size={18} aria-hidden />

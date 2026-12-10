@@ -21,7 +21,7 @@ export function HeroParallax({ copy, deck }: { copy: ReactNode; deck: ReactNode 
       className="mx-auto grid min-h-dvh max-w-7xl items-center gap-12 px-6 pt-24 pb-16 xl:grid-cols-[minmax(0,680px)_1fr] xl:gap-12"
     >
       <div>{copy}</div>
-      <motion.div style={reduced ? undefined : { y: deckY, opacity: deckOpacity }}>{deck}</motion.div>
+      <motion.div data-collab="deck" style={reduced ? undefined : { y: deckY, opacity: deckOpacity }}>{deck}</motion.div>
     </div>
   );
 }

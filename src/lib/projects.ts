@@ -25,6 +25,8 @@ import hof2 from "@/assets/images/hof-2.webp";
 import hof3 from "@/assets/images/hof-3.webp";
 import hof4 from "@/assets/images/hof-4.webp";
 import hof5 from "@/assets/images/hof-5.webp";
+import hofLight from "@/assets/images/hof-light.webp";
+import hofDark from "@/assets/images/hof-dark.webp";
 import marketproCover from "@/assets/images/marketpro-cover.webp";
 import marketpro1 from "@/assets/images/marketpro-1.webp";
 import marketpro2 from "@/assets/images/marketpro-2.webp";
@@ -67,7 +69,8 @@ export type Block =
   | { kind: "shot"; shot: Shot }
   | { kind: "pair"; shots: [Shot, Shot] }
   | { kind: "swatches"; items: { hex: string; name: string }[] }
-  | { kind: "tiers" };
+  | { kind: "tiers" }
+  | { kind: "themes"; light: Shot; dark: Shot; caption: string };
 
 export type Section = {
   id: string;
@@ -883,6 +886,12 @@ const hofcrm: Project = {
             { title: "One timeline per client", body: "Calls, notes, emails, tasks and WhatsApp messages read as one history instead of separate tools." },
             { title: "Light and dark from the start", body: "Every screen was designed in both themes for agents who spend the whole day in the CRM." },
           ],
+        },
+        {
+          kind: "themes",
+          light: { src: hofLight, alt: "My workspace in the light theme, with action items, suggested follow ups, recent conversations, the day's calendar, today's progress and attendance" },
+          dark: { src: hofDark, alt: "The same workspace in the dark theme" },
+          caption: "The same workspace, designed in both themes.",
         },
         {
           kind: "shot",

@@ -10,6 +10,7 @@ import { DubbixTiers } from "./DubbixTiers";
 import { Hotspots } from "./Hotspots";
 import { ScrollDepth } from "@/components/ui/ScrollScale";
 import { ProgressNav } from "./ProgressNav";
+import { ThemeSweep } from "./ThemeSweep";
 
 export function CaseStudy({ project: p }: { project: Project }) {
   const light = p.onColor === "light";
@@ -329,6 +330,9 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
           />
         </figure>
       );
+
+    case "themes":
+      return <ThemeSweep light={b.light} dark={b.dark} caption={b.caption} />;
 
     case "pair":
       return (
