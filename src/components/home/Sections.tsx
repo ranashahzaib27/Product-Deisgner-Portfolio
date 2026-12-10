@@ -1,12 +1,12 @@
 import Image from "next/image";
 import { ArrowRight, Browser, Eye, Package, PenNib } from "@phosphor-icons/react/ssr";
-import portrait from "@/assets/images/portrait.webp";
 import { Counter } from "@/components/ui/Counter";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { site, tagline } from "@/lib/site";
 import { WordReveal } from "./WordReveal";
+import { Portrait } from "./Portrait";
 
 /* ---------------------------------------------------------------- */
 
@@ -70,46 +70,6 @@ export function WhatIBring() {
 
 /* ---------------------------------------------------------------- */
 
-const steps = [
-  {
-    title: "Research",
-    body: "Study competitors, map the current workflow and talk to the people who use it, to find out what they actually need.",
-  },
-  {
-    title: "Strategy",
-    body: "Turn the findings into one clear insight and decide what people should see first.",
-  },
-  {
-    title: "Design and deliver",
-    body: "Flows, interface and design system, refined until the next step is obvious, then handed over ready to build.",
-  },
-];
-
-export function HowIWork() {
-  return (
-    <section aria-labelledby="how-title" className="mx-auto max-w-6xl px-6 py-24">
-      <SectionHeading id="how-title" title="How I work" intro="The same three steps behind Dubbix, Qordenate and Market Pro." />
-      <ol className="mt-12 grid gap-3 md:grid-cols-3">
-        {steps.map((s, i) => (
-          <Reveal as="li" key={s.title} delay={i * 0.08} className="flex flex-col rounded-3xl border border-surface-3 p-6">
-            <span
-              aria-hidden
-              className="title-3 inline-flex size-11 items-center justify-center rounded-full bg-white text-black tabular-nums"
-            >
-              {i + 1}
-            </span>
-            <h3 className="heading-5 mt-8">
-              <span className="sr-only">Step {i + 1}: </span>
-              {s.title}
-            </h3>
-            <p className="body-3 mt-2 text-muted">{s.body}</p>
-          </Reveal>
-        ))}
-      </ol>
-    </section>
-  );
-}
-
 /* ---------------------------------------------------------------- */
 
 const results = [
@@ -161,16 +121,7 @@ export function About() {
   return (
     <section aria-labelledby="about-title" id="about" className="mx-auto max-w-6xl px-6 py-24">
       <div className="grid gap-12 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center">
-        <Reveal className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-surface-1">
-          <Image
-            src={portrait}
-            alt="Portrait of Shahzaib in glasses and a padded jacket, in black and white"
-            fill
-            sizes="(min-width: 768px) 40vw, 100vw"
-            className="object-cover"
-            placeholder="blur"
-          />
-        </Reveal>
+        <Portrait />
         <Reveal delay={0.08}>
           <h2 id="about-title" className="heading-4 sm:heading-3 lg:heading-2">
             About

@@ -1,4 +1,5 @@
-import { About, HowIWork, MarketProResults, Tagline, WhatIBring } from "@/components/home/Sections";
+import { About, MarketProResults, Tagline, WhatIBring } from "@/components/home/Sections";
+import { HowIWork } from "@/components/home/HowIWork";
 import { Faq } from "@/components/home/Faq";
 import { FinalCta } from "@/components/home/FinalCta";
 import { Experience } from "@/components/home/Experience";
