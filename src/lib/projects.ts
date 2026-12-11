@@ -769,7 +769,7 @@ const qsap: Project = {
           kind: "text",
           body: [
             "QSAP was designed on the Figma design system I built for Qorden AI, which cut design to developer handoff time by about 35% across the company's products.",
-            "{{Product results you can share, for example adoption or time saved reviewing calls}}",
+            // Hidden until there is a real number: Product results you can share, for example adoption or time saved reviewing calls
           ],
         },
       ],
@@ -944,7 +944,7 @@ const hofcrm: Project = {
           kind: "text",
           body: [
             "Delivered the full CRM in Figma within the June to August 2026 contract, in light and dark themes and ready for development.",
-            "{{Results after launch, for example adoption by the team or faster case handling}}",
+            // Hidden until there is a real number: Results after launch, for example adoption by the team or faster case handling
           ],
         },
       ],
