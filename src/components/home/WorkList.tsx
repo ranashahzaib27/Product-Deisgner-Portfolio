@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowRight } from "@phosphor-icons/react";
 import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import Link from "next/link";
 import { useState } from "react";
+import { ArrowChip } from "@/components/ui/ArrowChip";
 import { Counter } from "@/components/ui/Counter";
+import { MascotSticker } from "@/components/ui/MascotSticker";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProjectMedia } from "@/components/work/ProjectMedia";
 import { useMediaQuery, useReduced } from "@/lib/hooks";
@@ -98,6 +99,7 @@ function WorkCard({ project: p, priority }: { project: Project; priority: boolea
       className="group grid gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-3 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2 focus-visible:bg-surface-2 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-8"
     >
       {/* Media */}
+      <div className="relative">
       <div data-cursor="View" className="relative aspect-[16/10] overflow-hidden rounded-xl">
         <ProjectMedia
           shots={getMedia(p)}
@@ -105,6 +107,8 @@ function WorkCard({ project: p, priority }: { project: Project; priority: boolea
           priority={priority}
           sizes="(min-width: 1152px) 640px, (min-width: 768px) 58vw, 100vw"
         />
+      </div>
+      <MascotSticker slug={p.slug} size={72} className="-bottom-4 left-3" />
       </div>
 
       {/* Story */}
@@ -151,11 +155,7 @@ function WorkCard({ project: p, priority }: { project: Project; priority: boolea
 
         <span className="button-sm mt-auto inline-flex items-center gap-2 pt-6">
           Read case study
-          <ArrowRight
-            size={16}
-            aria-hidden
-            className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-          />
+          <ArrowChip />
         </span>
       </div>
     </Link>

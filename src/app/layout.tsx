@@ -59,11 +59,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <ContactProvider>
               <QuickViewProvider>
                 <CommandMenuProvider>
+                  <Intro />
                   <Nav />
                   {children}
                   <Footer />
                   <Cursor />
-                  <Intro />
                 </CommandMenuProvider>
               </QuickViewProvider>
             </ContactProvider>

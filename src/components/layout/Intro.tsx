@@ -2,25 +2,40 @@
 
 import { AnimatePresence, motion, useMotionValue, useTransform, animate } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
-import { markIntroDone, useIntroDone } from "@/lib/intro";
+import { markIntroDone, setHandoff, useIntroDone } from "@/lib/intro";
 import { ease } from "@/lib/motion";
-import { projects } from "@/lib/projects";
 
-const MIN_MS = 1000; // never shorter than this, so the motion reads
-const MAX_MS = 1500; // never longer than this, loaded or not
+const MIN_MS = 800; // never shorter than this, so the light has time to come up
+const CAP_MS = 950; // start the hand-off by now, loaded or not
+const FRAMES = 36; // turns in /images/mascot-logo.webp
+const FLY = 0.65; // seconds from the stage to the nav
 
 /**
- * Opening intro: the portfolio's card deck in miniature. Six project cards
- * deal into a fan and ripple, a counter runs to 100 against real load
- * progress, then the cards gather and the curtain lifts into the hero.
+ * Opening intro, lights on. The mascot stands in the dark while the page
+ * loads; the light comes up on it with the counter. At 100 the stage fades,
+ * the hero rises behind it, and the mascot spins up into its place as the
+ * nav logo, which takes over when it lands.
  */
 export function Intro() {
   const introDone = useIntroDone();
-  const [phase, setPhase] = useState<"in" | "gather" | "out">("in");
+  const [phase, setPhase] = useState<"in" | "fly" | "out">("in");
   const [count, setCount] = useState(0);
   const progress = useMotionValue(0);
   const line = useTransform(progress, (v) => v / 100);
+  const lit = useTransform(progress, [0, 100], [0, 1]);
+  const pool = useTransform(progress, [0, 100], [0, 0.55]);
   const finished = useRef(false);
+
+  // The flight
+  const mascot = useRef<HTMLDivElement>(null);
+  const x = useMotionValue(0);
+  const y = useMotionValue(0);
+  const scale = useMotionValue(1);
+  const turn = useMotionValue(0);
+  const stripX = useTransform(turn, (t) => {
+    const f = ((Math.round(t * FRAMES) % FRAMES) + FRAMES) % FRAMES;
+    return `${(-f * 100) / FRAMES}%`;
+  });
 
   useEffect(() => {
     if (introDone) return;
@@ -28,32 +43,62 @@ export function Intro() {
     const prevOverflow = root.style.overflow;
     root.style.overflow = "hidden";
     const start = performance.now();
+    const timers: ReturnType<typeof setTimeout>[] = [];
 
     const unsub = progress.on("change", (v) => setCount(Math.round(v)));
     // Run to 90 while the page settles, then to 100 once it has loaded
-    const toNinety = animate(progress, 90, { duration: 0.9, ease });
+    const toNinety = animate(progress, 90, { duration: 0.75, ease });
+
+    const fly = () => {
+      const from = mascot.current?.getBoundingClientRect();
+      const to = document.querySelector("[data-nav-mascot]")?.getBoundingClientRect();
+      root.style.overflow = prevOverflow;
+      if (!from || !to || to.width === 0) {
+        // Nowhere to land: just lift the stage
+        setPhase("out");
+        markIntroDone();
+        return;
+      }
+      setHandoff("flying");
+      setPhase("fly");
+      markIntroDone(); // the hero starts rising while the mascot is in the air
+
+      const dx = to.left + to.width / 2 - (from.left + from.width / 2);
+      const dy = to.top + to.height / 2 - (from.top + from.height / 2);
+      // x eases in and out while y leads, so the path bows up into an arc
+      animate(x, dx, { duration: FLY, ease: [0.65, 0, 0.35, 1] });
+      animate(y, dy, { duration: FLY, ease: [0.3, 0.8, 0.4, 1] });
+      animate(scale, to.width / from.width, { duration: FLY, ease: [0.65, 0, 0.35, 1] });
+      animate(turn, 1, { duration: FLY, ease: [0.45, 0, 0.2, 1] }).then(() => {
+        setHandoff("landed");
+        setPhase("out");
+      });
+    };
 
     const finish = () => {
       if (finished.current) return;
       finished.current = true;
       const wait = Math.max(0, MIN_MS - (performance.now() - start));
-      setTimeout(() => {
-        animate(progress, 100, { duration: 0.25, ease });
-        setTimeout(() => setPhase("gather"), 250);
+      timers.push(
         setTimeout(() => {
-          setPhase("out");
-          root.style.overflow = prevOverflow;
-          markIntroDone();
-        }, 520);
-      }, wait);
+          toNinety.stop();
+          animate(progress, 100, { duration: 0.2, ease });
+          timers.push(setTimeout(fly, 220));
+        }, wait),
+      );
     };
 
-    const loaded = () => Promise.all([document.fonts?.ready, new Promise((r) => (document.readyState === "complete" ? r(null) : window.addEventListener("load", () => r(null), { once: true })))]);
+    const loaded = () =>
+      Promise.all([
+        document.fonts?.ready,
+        new Promise((r) => (document.readyState === "complete" ? r(null) : window.addEventListener("load", () => r(null), { once: true }))),
+      ]);
     loaded().then(finish);
-    const cap = setTimeout(finish, MAX_MS - 520);
+    timers.push(setTimeout(finish, CAP_MS));
 
     const skip = (e: Event) => {
       if (e instanceof KeyboardEvent && (e.metaKey || e.ctrlKey)) return;
+      if (finished.current) return;
       finished.current = true;
       setPhase("out");
       root.style.overflow = prevOverflow;
@@ -64,130 +109,143 @@ export function Intro() {
     return () => {
       unsub();
       toNinety.stop();
-      clearTimeout(cap);
+      timers.forEach(clearTimeout);
       window.removeEventListener("keydown", skip);
       root.style.overflow = prevOverflow;
     };
-  }, [introDone, progress]);
+  }, [introDone, progress, x, y, scale, turn]);
 
-  const cards = projects.slice(0, 6);
-  const mid = (cards.length - 1) / 2;
+  const skipNow = () => {
+    if (finished.current) return;
+    finished.current = true;
+    setPhase("out");
+    document.documentElement.style.overflow = "";
+    markIntroDone();
+  };
+
+  const stageOn = !introDone && phase === "in";
+  const mascotOn = phase === "fly" || stageOn;
 
   return (
-    <AnimatePresence>
-      {!introDone && phase !== "out" && (
-        <motion.div
-          key="intro"
-          className="intro fixed inset-0 z-[200] flex flex-col overflow-hidden bg-black text-fg"
-          initial={false}
-          exit={{ y: "-100%", transition: { duration: 0.7, ease } }}
-          onPointerDown={() => {
-            if (phase === "in") {
-              finished.current = true;
-              setPhase("out");
-              document.documentElement.style.overflow = "";
-              markIntroDone();
-            }
-          }}
-        >
-          <div className="flex items-center justify-between p-6">
-            <span className="caption-1 text-muted">Portfolio</span>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                finished.current = true;
-                setPhase("out");
-                document.documentElement.style.overflow = "";
-                markIntroDone();
-              }}
-              className="caption-1 inline-flex min-h-11 items-center rounded-full px-4 text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg"
-            >
-              Skip intro
-            </button>
-          </div>
-
-          {/* The deck in miniature */}
-          <div aria-hidden className="relative flex flex-1 items-center justify-center">
-            <motion.div
-              className="relative h-28 w-20"
-              animate={phase === "gather" ? { scale: 1.1 } : { scale: 1 }}
-              transition={{ duration: 0.3, ease }}
-            >
-              {cards.map((p, i) => {
-                const k = i - mid;
-                const fanned = { x: k * 28, y: Math.abs(k) * 5, rotate: k * 7, opacity: 1, scale: 1 };
-                const gathered = { x: 0, y: 0, rotate: 0, opacity: 1, scale: 1 };
-                return (
-                  <motion.span
-                    key={p.slug}
-                    className="absolute inset-0 rounded-xl border border-white/10 shadow-[0_12px_30px_rgba(0,0,0,0.6)]"
-                    style={{ backgroundColor: p.color, zIndex: i }}
-                    initial={{ x: 0, y: 60, rotate: 0, opacity: 0, scale: 0.9 }}
-                    animate={
-                      phase === "in"
-                        ? {
-                            ...fanned,
-                            // one ripple across the fan after it lands
-                            y: [60, fanned.y, fanned.y, fanned.y - 12, fanned.y],
-                          }
-                        : gathered
-                    }
-                    transition={
-                      phase === "in"
-                        ? {
-                            duration: 1.1,
-                            delay: i * 0.06,
-                            ease,
-                            y: { duration: 1.1, delay: i * 0.06, times: [0, 0.45, 0.6, 0.75, 1], ease },
-                          }
-                        : { duration: 0.3, ease }
-                    }
-                  />
-                );
-              })}
-            </motion.div>
-          </div>
-
+    <>
+      <AnimatePresence>
+        {stageOn && (
           <motion.div
-            className="flex items-end justify-between gap-6 p-6 sm:p-10"
-            animate={phase === "gather" ? { y: 16, opacity: 0 } : { y: 0, opacity: 1 }}
-            transition={{ duration: 0.4, ease }}
+            key="intro"
+            className="intro fixed inset-0 z-[200] flex flex-col overflow-hidden bg-black text-fg"
+            initial={false}
+            exit={{ opacity: 0, transition: { duration: 0.45, ease } }}
+            onPointerDown={skipNow}
           >
-            <div className="overflow-hidden">
-              <motion.p
-                className="heading-5 sm:heading-4"
-                initial={{ y: "110%" }}
-                animate={{ y: 0 }}
-                transition={{ duration: 0.7, delay: 0.25, ease }}
+            <div className="flex items-center justify-between p-6">
+              <span className="caption-1 text-muted">Portfolio</span>
+              <button
+                type="button"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  skipNow();
+                }}
+                className="caption-1 inline-flex min-h-11 items-center rounded-full px-4 text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg"
               >
-                Shahzaib
-              </motion.p>
-              <motion.p
-                className="body-6 mt-1 text-muted"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                transition={{ duration: 0.6, delay: 0.45, ease }}
-              >
-                Product and UX/UI designer
-              </motion.p>
+                Skip intro
+              </button>
             </div>
-            <p className="heading-3 sm:heading-1 tabular-nums" aria-hidden>
-              {String(count).padStart(2, "0")}
-            </p>
-          </motion.div>
 
-          {/* Progress hairline */}
-          <motion.span
-            aria-hidden
-            className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-white"
-            style={{ scaleX: line }}
-          />
-          <span className="sr-only" role="status">
-            Loading the portfolio
-          </span>
-        </motion.div>
+            <div className="flex-1" />
+
+            <motion.div
+              className="flex items-end justify-between gap-6 p-6 sm:p-10"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.5, ease, delay: 0.1 }}
+            >
+              <div className="overflow-hidden">
+                <motion.p
+                  className="heading-5 sm:heading-4"
+                  initial={{ y: "110%" }}
+                  animate={{ y: 0 }}
+                  transition={{ duration: 0.7, delay: 0.25, ease }}
+                >
+                  Shahzaib
+                </motion.p>
+                <motion.p
+                  className="body-6 mt-1 text-muted"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: 0.6, delay: 0.45, ease }}
+                >
+                  Product and UX/UI designer
+                </motion.p>
+              </div>
+              <p className="heading-3 sm:heading-1 tabular-nums" aria-hidden>
+                {String(count).padStart(2, "0")}
+              </p>
+            </motion.div>
+
+            {/* Progress hairline */}
+            <motion.span
+              aria-hidden
+              className="absolute inset-x-0 bottom-0 h-0.5 origin-left bg-white"
+              style={{ scaleX: line }}
+            />
+            <span className="sr-only" role="status">
+              Loading the portfolio
+            </span>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* The mascot, on its own layer so it can leave the stage and fly to the nav */}
+      {mascotOn && (
+        <div
+          aria-hidden
+          data-flying={phase === "fly" ? "" : undefined}
+          className="intro-mascot pointer-events-none fixed inset-0 z-[201] flex items-center justify-center"
+        >
+          <motion.div
+            className="relative"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, ease }}
+          >
+            {/* the pool of light on the floor, it brightens with the counter and stays behind */}
+            <motion.span
+              className="absolute -bottom-2 left-1/2 h-6 w-48 -translate-x-1/2 rounded-full bg-white blur-2xl"
+              style={{ opacity: pool }}
+              animate={phase === "fly" ? { opacity: 0 } : undefined}
+              transition={{ duration: 0.3, ease }}
+            />
+            <motion.div
+              ref={mascot}
+              className="relative size-40 sm:size-48"
+              style={{ x, y, scale }}
+            >
+              {/* in the dark */}
+              <span className="absolute inset-0 overflow-hidden">
+                <motion.img
+                  src="/images/mascot-logo.webp"
+                  alt=""
+                  width={FRAMES * 96}
+                  height={96}
+                  className="block h-full max-w-none [filter:brightness(0.18)]"
+                  style={{ width: `${FRAMES * 100}%`, x: stripX }}
+                />
+              </span>
+              {/* the light comes up */}
+              <motion.span className="absolute inset-0 overflow-hidden" style={{ opacity: phase === "fly" ? 1 : lit }}>
+                <motion.img
+                  src="/images/mascot-logo.webp"
+                  alt=""
+                  width={FRAMES * 96}
+                  height={96}
+                  className="block h-full max-w-none"
+                  style={{ width: `${FRAMES * 100}%`, x: stripX }}
+                />
+              </motion.span>
+            </motion.div>
+          </motion.div>
+        </div>
       )}
-    </AnimatePresence>
+    </>
   );
 }

@@ -1,11 +1,12 @@
 "use client";
 
-import { ArrowRight } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { useLenis } from "@/components/layout/SmoothScroll";
+import { ArrowChip } from "@/components/ui/ArrowChip";
+import { MascotSticker } from "@/components/ui/MascotSticker";
 import { projectHref } from "@/lib/links";
 import { ease } from "@/lib/motion";
 import type { Project } from "@/lib/projects";
@@ -113,11 +114,7 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
                     className="button-md group mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-black"
                   >
                     Read the {p.name} case study
-                    <ArrowRight
-                      size={16}
-                      aria-hidden
-                      className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1"
-                    />
+                    <ArrowChip tone="dark" />
                   </Link>
                 </motion.div>
               </AnimatePresence>
@@ -125,6 +122,10 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
           </div>
 
           {/* The stage: covers stacked, each uncovered from its foot */}
+          <div className="relative">
+          <AnimatePresence mode="popLayout">
+            <MascotSticker key={p.slug} slug={p.slug} size={120} pop="mount" className="-bottom-8 -left-8" />
+          </AnimatePresence>
           <Link
             href={projectHref(p.slug)}
             data-cursor="View"
@@ -139,6 +140,7 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
               {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
             </span>
           </Link>
+          </div>
         </div>
       </div>
     </div>

@@ -323,7 +323,8 @@ html.has-cursor textarea {
 }
 
 /* Opening intro: hidden for repeat visits, reduced motion and as a failsafe */
-html[data-intro="skip"] .intro {
+html[data-intro="skip"] .intro,
+html[data-intro="skip"] .intro-mascot:not([data-flying]) {
   display: none;
 }
 @keyframes intro-failsafe {
@@ -332,11 +333,13 @@ html[data-intro="skip"] .intro {
     visibility: hidden;
   }
 }
-.intro {
+.intro,
+.intro-mascot:not([data-flying]) {
   animation: intro-failsafe 0.4s cubic-bezier(0.22, 1, 0.36, 1) 3s forwards;
 }
 @media (prefers-reduced-motion: reduce) {
-  .intro {
+  .intro,
+  .intro-mascot {
     display: none;
   }
 }

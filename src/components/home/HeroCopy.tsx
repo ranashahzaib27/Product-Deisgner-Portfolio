@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight } from "@phosphor-icons/react";
+import { ArrowChip } from "@/components/ui/ArrowChip";
 import { motion } from "framer-motion";
 import { useOpenContact } from "@/components/contact/ContactProvider";
 import { MagneticButton } from "@/components/ui/MagneticButton";
@@ -59,7 +59,7 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
       <motion.div {...item(3)} data-collab="cta" className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
         <MagneticButton onClick={open}>
           {hero.cta}
-          <ArrowRight size={18} aria-hidden />
+          <ArrowChip tone="dark" />
         </MagneticButton>
       </motion.div>
 
@@ -74,9 +74,9 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
               >
                 <span className="title-1 sm:heading-5 block tabular-nums">{o.value}</span>
                 <span className="caption-5 sm:caption-2 mt-1 block text-muted">{o.short}</span>
-                <span className="caption-4 mt-2 inline-flex items-center gap-1 text-muted group-hover:text-fg">
+                <span className="caption-4 mt-2 inline-flex items-center gap-1.5 text-muted group-hover:text-fg">
                   {project?.name}
-                  <ArrowRight size={12} aria-hidden className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5" />
+                  <ArrowChip className="scale-90" />
                 </span>
               </Link>
             </li>

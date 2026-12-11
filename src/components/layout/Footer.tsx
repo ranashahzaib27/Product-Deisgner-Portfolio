@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "@phosphor-icons/react/ssr";
+import { ArrowChip } from "@/components/ui/ArrowChip";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { site } from "@/lib/site";
 import { FooterName } from "./FooterName";
@@ -29,14 +29,10 @@ export function Footer() {
                   href={s.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="body-5 group inline-flex min-h-11 items-center gap-1 text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg"
+                  className="body-5 group inline-flex min-h-11 items-center gap-2 text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg"
                 >
                   {s.label}
-                  <ArrowUpRight
-                    size={14}
-                    aria-hidden
-                    className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  />
+                  <ArrowChip direction="up-right" />
                   <span className="sr-only">(opens in a new tab)</span>
                 </a>
               </li>

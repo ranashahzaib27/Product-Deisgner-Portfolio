@@ -38,3 +38,28 @@ export function useIntroDone() {
 
 /** Runs before paint: repeat visits and reduced motion never see the intro. */
 export const introHeadScript = `try{if(sessionStorage.getItem("intro-seen")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="skip"}catch(e){}`;
+
+/**
+ * The intro's mascot flies up into the nav logo's place. While it is in the
+ * air the nav logo stays hidden, then takes over when it lands.
+ * none: no hand-off (repeat visit, skipped intro), the logo runs its own entrance.
+ */
+export type Handoff = "none" | "flying" | "landed";
+let handoff: Handoff = "none";
+const handoffListeners = new Set<() => void>();
+
+export function setHandoff(v: Handoff) {
+  handoff = v;
+  handoffListeners.forEach((l) => l());
+}
+
+export function useHandoff() {
+  return useSyncExternalStore(
+    (cb) => {
+      handoffListeners.add(cb);
+      return () => handoffListeners.delete(cb);
+    },
+    () => handoff,
+    () => "none" as Handoff,
+  );
+}

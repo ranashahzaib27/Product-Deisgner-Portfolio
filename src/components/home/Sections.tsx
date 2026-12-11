@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { ArrowRight, Browser, Eye, Package, PenNib } from "@phosphor-icons/react/ssr";
+import { ArrowChip } from "@/components/ui/ArrowChip";
+import { Browser, Eye, Package, PenNib } from "@phosphor-icons/react/ssr";
 import { Counter } from "@/components/ui/Counter";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { Reveal } from "@/components/ui/Reveal";
@@ -97,7 +98,7 @@ export function MarketProResults() {
           </div>
           <MagneticButton href="/work/marketpro" variant="secondary">
             Read the case study
-            <ArrowRight size={18} aria-hidden />
+            <ArrowChip />
           </MagneticButton>
         </div>
         <dl className="mt-12 grid grid-cols-2 gap-3 lg:grid-cols-4">

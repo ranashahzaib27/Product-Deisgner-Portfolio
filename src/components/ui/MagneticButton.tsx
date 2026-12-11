@@ -9,7 +9,7 @@ import { dur, ease, spring } from "@/lib/motion";
 type Variant = "primary" | "secondary";
 
 const base =
-  "relative inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 py-2 select-none transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]";
+  "group relative inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 py-2 select-none transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]";
 
 const variants: Record<Variant, string> = {
   primary: "bg-white text-black hover:bg-[#e6e6e6]",

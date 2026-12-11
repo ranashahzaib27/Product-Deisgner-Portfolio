@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
-import { ArrowUpRight } from "@phosphor-icons/react";
+import { ArrowChip } from "@/components/ui/ArrowChip";
 import { useEffect, useRef, useState } from "react";
 import { useReduced } from "@/lib/hooks";
 import { ease } from "@/lib/motion";
@@ -73,10 +73,10 @@ export function Experience() {
               href={site.cvUrl}
               target="_blank"
               rel="noreferrer"
-              className="button-md mt-8 inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-3 px-4 py-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 active:scale-[0.98]"
+              className="button-md group mt-8 inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-3 px-4 py-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 active:scale-[0.98]"
             >
               View full resume
-              <ArrowUpRight size={16} aria-hidden />
+              <ArrowChip direction="up-right" />
               <span className="sr-only">(PDF, opens in a new tab)</span>
             </a>
           )}

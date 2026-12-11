@@ -7,6 +7,7 @@ import { Hero } from "@/components/home/Hero";
 import { SkillsMarquee } from "@/components/home/SkillsMarquee";
 import { Playground } from "@/components/home/Playground";
 import { WorkList } from "@/components/home/WorkList";
+import { ProjectStrip } from "@/components/home/ProjectStrip";
 import { Page } from "@/components/layout/Page";
 import { faqs, site } from "@/lib/site";
 
@@ -39,6 +40,7 @@ export default function Home() {
     <Page>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Hero />
+      <ProjectStrip />
       <WorkList />
       <Tagline />
       <SkillsMarquee />
