@@ -1371,7 +1371,7 @@ export const dubbixTiers = {
     intro: "The essential AI tools in your pocket, with instant results and flexible plans.",
     shot: {
       src: dubbixAppMockup,
-      alt: "Three Dubbix app screens on phones: a video dubbing form with lip sync options, the home screen with recent projects, and text to speech",
+      alt: "Three phones on blue podiums showing the Dubbix app: a video dubbing form with lip sync options, the home screen with recent projects, and text to speech",
     },
     features: [
       { title: "Video dubbing", body: "With lip sync and voice cloning" },
@@ -1388,7 +1388,7 @@ export const dubbixTiers = {
     intro: "End to end production with a shared workspace, API access and enterprise security.",
     shot: {
       src: dubbixStudioMockup,
-      alt: "Dubbix Studio in the dark theme: the All Voices library of AI voices by language in front of the text to speech workspace",
+      alt: "Two Dubbix Studio windows over glass sound waves: the All Voices library of AI voices by language in front of the text to speech workspace",
     },
     features: [
       { title: "Studio ads", body: "Product videos, UGC scripts and explainers in minutes" },
