@@ -277,6 +277,13 @@ const dubbix: Project = {
       title: "Impact",
       blocks: [
         {
+          kind: "text",
+          body: [
+            "Dubbix turns video localisation from a weeks long production with crews and five or more tools into a few minutes on a phone or in the browser, in 100+ languages.",
+            "Splitting it into two tiers meant a solo creator and an enterprise team each get a product that fits how they work, on one shared platform.",
+          ],
+        },
+        {
           kind: "metrics",
           items: [
             { value: 95, suffix: "%", label: "less production time, from weeks to minutes" },
@@ -300,7 +307,7 @@ const dubbix: Project = {
         },
         {
           kind: "items",
-          title: "User outcomes",
+          title: "What changes for each role",
           columns: 2,
           items: [
             { title: "Creators", body: "Ads, podcasts and films from a single prompt, with no technical expertise." },
@@ -551,6 +558,13 @@ const qordenate: Project = {
       title: "Impact",
       blocks: [
         {
+          kind: "text",
+          body: [
+            "Qordenate makes language a personal setting instead of a barrier. Everyone in the meeting speaks and listens in their own language, so decisions get the full input of the room, not just the people most fluent in English.",
+            "The same interface carries a two person call, a 300 person meeting and a 6 language webinar, and teams in 30+ countries use it.",
+          ],
+        },
+        {
           kind: "metrics",
           title: "The product today",
           items: [
@@ -578,6 +592,16 @@ const qordenate: Project = {
           kind: "list",
           title: "Recognition",
           items: ["Part of the NVIDIA Inception Program", "Runs on AWS infrastructure", "ISO 27001 and ISO 27018 certified", "Featured on Product Hunt"],
+        },
+        {
+          kind: "items",
+          title: "What changes for each role",
+          columns: 3,
+          items: [
+            { title: "Participants", body: "Speak and listen in their own language with translated voice, captions and chat, and contribute at full fluency." },
+            { title: "Hosts", body: "Run anything from a small call to a 6 language webinar from one dashboard, with no interpreters and no dubbing after the event." },
+            { title: "People who cannot speak", body: "Type a contribution with VoiceBridge and it is spoken aloud in every listener's language, inside the main meeting." },
+          ],
         },
       ],
     },
@@ -1118,6 +1142,12 @@ const marketpro: Project = {
       title: "Impact",
       blocks: [
         {
+          kind: "text",
+          body: [
+            "Putting proof first changed who the agency attracts. Results sit at the top of the page instead of the bottom, and the site now brings in more, bigger and faster deals: 5\u00d7 more qualified leads, 60% larger projects and a 40% faster sales cycle.",
+          ],
+        },
+        {
           kind: "metrics",
           title: "Website performance",
           items: [
@@ -1153,6 +1183,16 @@ const marketpro: Project = {
             "Finally matches the quality work you deliver.",
             "Your confidence convinced us immediately.",
             "Knew you were different from first scroll.",
+          ],
+        },
+        {
+          kind: "items",
+          title: "What changes for each role",
+          columns: 3,
+          items: [
+            { title: "Visitors", body: "See real numbers, real people and case studies in the first scroll, and spend 250% more time on the site." },
+            { title: "The sales team", body: "Start conversations with clients who have already seen the proof, closing 40% faster on 60% larger projects." },
+            { title: "The agency", body: "Looks as premium as its work, and positions itself as selective about the clients it takes on." },
           ],
         },
         { kind: "shot", shot: { src: marketpro4, alt: "Market Pro case studies and partner logos" } },
@@ -1269,7 +1309,26 @@ const iranzameen: Project = {
         {
           kind: "text",
           body: [
+            "Iran Zameen now has one recognisable identity wherever a customer meets it: on the shelf, at the table, in print and on screen. Persian motifs and a deep teal, saffron and pomegranate palette make it read as authentic, and modern type makes it read as premium.",
             "The work shows how brands can rethink packaging by blending tradition with modern design: packaging that catches the eye, strengthens recognition and builds loyalty in a competitive market.",
+          ],
+        },
+        {
+          kind: "metrics",
+          items: [
+            { value: 1, label: "identity system, from patterns and palette to type" },
+            { value: 3, label: "signature colours: deep teal, saffron and pomegranate" },
+            { value: 5, label: "touchpoints: packaging, menu, stationery, flyers and banners" },
+          ],
+        },
+        {
+          kind: "items",
+          title: "What changes for each role",
+          columns: 3,
+          items: [
+            { title: "Shoppers", body: "Spot the brand on a crowded shelf and read it as authentic Persian food with premium quality." },
+            { title: "Diners", body: "Meet the same patterns and colours on the menu, the table and the walls, so the meal and the brand feel like one experience." },
+            { title: "The restaurant", body: "Has one consistent system to roll out to new packaging, promotions and print without starting from scratch." },
           ],
         },
         { kind: "shot", shot: { src: iranzameen4, alt: "Iran Zameen roll up banner in a restaurant interior" } },

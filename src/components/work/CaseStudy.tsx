@@ -251,7 +251,7 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
       return (
         <div>
           {b.title && <h3 className="heading-6 mb-6">{b.title}</h3>}
-          <dl className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+          <dl className={`grid grid-cols-2 gap-3 ${b.items.length === 3 ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
             {b.items.map((m) => (
               <div key={m.label} className="flex flex-col-reverse justify-end rounded-2xl bg-surface-1 p-4 sm:p-6">
                 <dt className="body-6 mt-2 text-muted">{m.label}</dt>
