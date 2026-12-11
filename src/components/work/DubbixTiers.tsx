@@ -2,6 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { DesktopTower, DeviceMobile } from "@phosphor-icons/react";
+import Image from "next/image";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { useReduced } from "@/lib/hooks";
 import { dur, ease, tLayout } from "@/lib/motion";
@@ -92,7 +93,16 @@ export function DubbixTiers({ color }: { color: string }) {
               <p className="title-3">{tier.audience}</p>
               <p className="body-3 mt-1 max-w-[680px] text-muted">{tier.intro}</p>
             </div>
-            <ul className="mt-6 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            <div className="mt-6 overflow-hidden rounded-2xl">
+              <Image
+                src={tier.shot.src}
+                alt={tier.shot.alt}
+                sizes="(min-width: 1280px) 860px, 100vw"
+                className="h-auto w-full"
+                placeholder="blur"
+              />
+            </div>
+            <ul className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {tier.features.map((f) => (
                 <li key={f.title} className="rounded-2xl bg-surface-2 p-4">
                   <p className="title-3">{f.title}</p>

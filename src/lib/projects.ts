@@ -4,6 +4,8 @@ import dubbixCover from "@/assets/images/dubbix-cover.webp";
 import dubbix1 from "@/assets/images/dubbix-1.webp";
 import dubbix2 from "@/assets/images/dubbix-2.webp";
 import dubbix3 from "@/assets/images/dubbix-3.webp";
+import dubbixAppMockup from "@/assets/images/dubbix-app-mockup.webp";
+import dubbixStudioMockup from "@/assets/images/dubbix-studio-mockup.webp";
 import qordenateCover from "@/assets/images/qordenate-cover.webp";
 import qordenateHub from "@/assets/images/qordenate-hub.webp";
 import qordenateTranslate from "@/assets/images/qordenate-translate.webp";
@@ -1367,6 +1369,10 @@ export const dubbixTiers = {
     label: "Dubbix App",
     audience: "For creators, on iOS, Android and Huawei",
     intro: "The essential AI tools in your pocket, with instant results and flexible plans.",
+    shot: {
+      src: dubbixAppMockup,
+      alt: "Three Dubbix app screens on phones: a video dubbing form with lip sync options, the home screen with recent projects, and text to speech",
+    },
     features: [
       { title: "Video dubbing", body: "With lip sync and voice cloning" },
       { title: "Speech to speech", body: "Instant voice translation" },
@@ -1380,6 +1386,10 @@ export const dubbixTiers = {
     label: "Dubbix Studio",
     audience: "For teams, on the web",
     intro: "End to end production with a shared workspace, API access and enterprise security.",
+    shot: {
+      src: dubbixStudioMockup,
+      alt: "Dubbix Studio in the dark theme: the All Voices library of AI voices by language in front of the text to speech workspace",
+    },
     features: [
       { title: "Studio ads", body: "Product videos, UGC scripts and explainers in minutes" },
       { title: "Studio podcasts", body: "Studio quality episodes with voice cloning and soundscapes" },
