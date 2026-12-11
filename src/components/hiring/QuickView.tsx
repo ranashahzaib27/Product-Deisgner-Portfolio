@@ -21,7 +21,7 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import portrait from "@/assets/images/portrait.webp";
+import portrait from "@/assets/images/portrait-3d-color.webp";
 import { useOpenContact } from "@/components/contact/ContactProvider";
 import { useCopyEmail } from "@/components/ui/Toast";
 import { useDialog } from "@/lib/dialog";
@@ -160,7 +160,7 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
               <motion.div variants={item} className="flex items-start justify-between gap-4">
                 <div className="flex items-center gap-4">
                   <span className="relative size-14 shrink-0 overflow-hidden rounded-full bg-surface-3">
-                    <Image src={portrait} alt="" fill sizes="56px" className="object-cover" />
+                    <Image src={portrait} alt="" fill sizes="56px" className="origin-[42%_24%] scale-[1.9] object-cover" />
                   </span>
                   <div>
                     <h2 id={titleId} className="heading-6">
