@@ -5,7 +5,7 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Quotes } from "@phosphor-icons/rea
 import { Counter } from "@/components/ui/Counter";
 import { Fill } from "@/components/ui/Fill";
 import { Reveal } from "@/components/ui/Reveal";
-import { getNextProject, type Block, type Project } from "@/lib/projects";
+import { getNextProject, textOnDark, type Block, type Project } from "@/lib/projects";
 import { DubbixTiers } from "./DubbixTiers";
 import { Hotspots } from "./Hotspots";
 import { ScrollDepth } from "@/components/ui/ScrollScale";
@@ -101,7 +101,7 @@ export function CaseStudy({ project: p }: { project: Project }) {
             {p.highlights.map((m) => (
               <div key={m.label} className="flex flex-col-reverse rounded-2xl bg-surface-1 p-4">
                 <dt className="caption-2 mt-1 text-muted">{m.label}</dt>
-                <dd className="heading-5 sm:heading-4 tabular-nums" style={{ color: p.color === "#F2F2F2" ? "#FFFFFF" : p.color }}>
+                <dd className="heading-5 sm:heading-4 tabular-nums" style={{ color: textOnDark(p.color) }}>
                   <Counter value={m.value} prefix={m.prefix} suffix={m.suffix} />
                 </dd>
               </div>
@@ -255,7 +255,7 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
             {b.items.map((m) => (
               <div key={m.label} className="flex flex-col-reverse justify-end rounded-2xl bg-surface-1 p-4 sm:p-6">
                 <dt className="body-6 mt-2 text-muted">{m.label}</dt>
-                <dd className="heading-4 sm:heading-3" style={{ color: p.color }}>
+                <dd className="heading-4 sm:heading-3" style={{ color: textOnDark(p.color) }}>
                   <Counter value={m.value} prefix={m.prefix} suffix={m.suffix} />
                 </dd>
               </div>

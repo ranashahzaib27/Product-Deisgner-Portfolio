@@ -768,8 +768,27 @@ const qsap: Project = {
         {
           kind: "text",
           body: [
-            "QSAP was designed on the Figma design system I built for Qorden AI, which cut design to developer handoff time by about 35% across the company's products.",
-            // Hidden until there is a real number: Product results you can share, for example adoption or time saved reviewing calls
+            "QSAP moves quality teams from listening to calls one by one to reviewing by exception. Red flags and compliance moments are found across every call, scored, and turned into coaching inside one product, in Arabic, English and Urdu.",
+            "It was designed on the Figma design system I built for Qorden AI, which cut design to developer handoff time by about 35% across the company's products.",
+          ],
+        },
+        {
+          kind: "metrics",
+          items: [
+            { value: 88, label: "desktop screens, ready for development" },
+            { value: 30, prefix: "~", label: "flows, from call review to admin" },
+            { value: 3, label: "languages in one product: Arabic, English and Urdu" },
+            { value: 35, prefix: "~", suffix: "%", label: "faster design to developer handoff, through the shared design system" },
+          ],
+        },
+        {
+          kind: "items",
+          title: "What changes for each role",
+          columns: 3,
+          items: [
+            { title: "QA analysts", body: "Review a call in one place: transcript, summary and score side by side, with every flagged moment marked on the audio timeline." },
+            { title: "Team leads", body: "Go from a low score to assigned training straight from the scorecard row, and coach with playbooks per team and language." },
+            { title: "Managers", body: "Read call volume, conversion, NPS and CSAT across teams and languages on one dashboard, instead of sampling recordings." },
           ],
         },
       ],
@@ -943,8 +962,27 @@ const hofcrm: Project = {
         {
           kind: "text",
           body: [
-            "Delivered the full CRM in Figma within the June to August 2026 contract, in light and dark themes and ready for development.",
-            // Hidden until there is a real number: Results after launch, for example adoption by the team or faster case handling
+            "The CRM replaces spreadsheets, inboxes and chat with one workspace, and turns a missed deadline from something the team finds out about afterwards into a progress bar agents can see running down.",
+            "I delivered the full CRM in Figma within the June to August 2026 contract, in light and dark themes and ready for development.",
+          ],
+        },
+        {
+          kind: "metrics",
+          items: [
+            { value: 79, label: "light mode screens, each carried into a dark theme" },
+            { value: 13, label: "product areas behind one consistent sidebar" },
+            { value: 3, label: "months from brief to development ready design" },
+            { value: 1, label: "timeline per client, across calls, notes, emails, WhatsApp and meetings" },
+          ],
+        },
+        {
+          kind: "items",
+          title: "What changes for each role",
+          columns: 3,
+          items: [
+            { title: "Agents", body: "Start the day from one screen that shows what is urgent, who needs a follow up and what is next on the calendar." },
+            { title: "Case managers", body: "See every document's status at a glance, with AI checks flagging missing, unverified and expiring files before filing." },
+            { title: "Managers", body: "Spot breached and at risk cases against each stage's SLA window before a client is let down, not after." },
           ],
         },
       ],
@@ -1293,3 +1331,20 @@ export const dubbixTiers = {
     ],
   },
 } as const;
+
+/**
+ * The project colour when it reads on the dark #181818 cards (3:1, large
+ * text), otherwise white. Navy and other dark brand colours fall back.
+ */
+export function textOnDark(hex: string): string {
+  const lum = (h: string) => {
+    const [r, g, b] = [1, 3, 5].map((i) => {
+      const c = parseInt(h.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  if (hex.toUpperCase() === "#F2F2F2") return "#FFFFFF";
+  const ratio = (lum(hex) + 0.05) / (lum("#181818") + 0.05);
+  return ratio >= 3 ? hex : "#FFFFFF";
+}
