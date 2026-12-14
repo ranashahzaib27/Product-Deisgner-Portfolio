@@ -118,7 +118,7 @@ function WorkCard({ project: p, priority }: { project: Project; priority: boolea
           <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: p.color }} />
           <span className="title-4">{p.name}</span>
           <span className="caption-2 text-muted">
-            {p.role} · {p.years}
+            {[p.role, p.years].filter(Boolean).join(" · ")}
           </span>
         </div>
 

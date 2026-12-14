@@ -212,7 +212,7 @@ function DeckCard({
             href={`/work/${p.slug}`}
             draggable={false}
             data-cursor="View"
-            aria-label={`${p.name}, ${p.discipline}, ${p.years}. Open case study`}
+            aria-label={`${[p.name, p.discipline, p.years].filter(Boolean).join(", ")}. Open case study`}
             onPointerEnter={() => setHovered(i)}
             onPointerLeave={() => setHovered(null)}
             onFocus={() => setHovered(i)}

@@ -15,6 +15,15 @@ import dubbixWebScreens from "@/assets/images/dubbix-web-screens.webp";
 import dubbixStudioCover from "@/assets/images/dubbix-studio-cover.webp";
 import dubbixStudioFlow from "@/assets/images/dubbix-studio-flow.webp";
 import dubbixStudioScreens from "@/assets/images/dubbix-studio-screens.webp";
+import kybCover from "@/assets/images/kyb-cover.webp";
+import kybHome from "@/assets/images/kyb-home.webp";
+import kybHomeScroll from "@/assets/images/kyb-home-scroll.webp";
+import kybSiteFlow from "@/assets/images/kyb-site-flow.webp";
+import kybBusinessVerification from "@/assets/images/kyb-business-verification.webp";
+import kybUbo from "@/assets/images/kyb-ubo.webp";
+import kybCoverageHungary from "@/assets/images/kyb-coverage-hungary.webp";
+import kybAbout from "@/assets/images/kyb-about.webp";
+import kybPricing from "@/assets/images/kyb-pricing.webp";
 import qordenateCover from "@/assets/images/qordenate-cover.webp";
 import qordenateHub from "@/assets/images/qordenate-hub.webp";
 import qordenateTranslate from "@/assets/images/qordenate-translate.webp";
@@ -1259,6 +1268,198 @@ const marketpro: Project = {
 
 /* ------------------------------------------------------------------ */
 
+const kyb: Project = {
+  slug: "thekyb",
+  headline: "Designed the website for The KYB, a business verification platform that pulls company data from official registries in real time",
+  role: "Web designer",
+  status: "Live",
+  platforms: ["Website"],
+  sector: "Business verification",
+  glance: {
+    problem: "The site says it plainly: verifying business information by hand leads to delays, inefficiencies and a poor customer experience. The website had to explain a dense compliance product to the teams who live with that problem.",
+    did: "Designed the marketing website: the homepage, solution pages for business verification and UBO identification, country data coverage pages, About us, Pricing, and the sign up and log in screens.",
+    outcome: "A live site at thekyb.com where eight connected pages take a visitor from the first visit to a free account and back into the dashboard.",
+  },
+  highlights: [
+    { value: 250, suffix: "+", label: "countries and states in the data" },
+    { value: 300, suffix: "M+", label: "companies in the data" },
+    { value: 2000, suffix: "+", label: "data sources" },
+  ],
+  name: "The KYB",
+  years: "",
+  discipline: "Web design",
+  tags: ["Web"],
+  color: "#1F2B17",
+  onColor: "light",
+  summary: "The website for a Know Your Business platform that verifies companies against official registries in real time.",
+  subtitle: "A clear front door for a dense compliance product",
+  cover: { src: kybCover, focus: "left center", alt: "The KYB website on three devices: the dark green homepage on a monitor, the UBO identification page with an ownership graph on a laptop, and the business verification page on a tablet" },
+  meta: [
+    { label: "Role", value: "Web designer" },
+    { label: "Service", value: "Website design" },
+    { label: "Industry", value: "Business verification, compliance" },
+  ],
+  link: { label: "thekyb.com", href: "https://thekyb.com/" },
+  sections: [
+    {
+      id: "overview",
+      nav: "Overview",
+      title: "Overview",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "The KYB is a Know Your Business platform. It brings corporate registries together in one place, so a team can check that a company is real, see who owns it and screen it for risk before working with it.",
+            "I designed the marketing website. Its job is to explain that product to compliance and onboarding teams, show the data behind it, and lead them to a demo or a free account.",
+          ],
+        },
+        {
+          kind: "shot",
+          shot: {
+            src: kybHome,
+            alt: "The KYB homepage on a monitor: a dark green hero reading World's largest real time data source for business verification, a Get demo button, the words Verify, Trust and Partner, and a company record for Tarabut Gateway from the Bahrain commercial registry",
+            notes: [
+              { x: 57, y: 42.5, title: "One promise, one action", body: "The hero states what the platform is in one line and offers one action, Get demo." },
+              { x: 39.5, y: 48, title: "Verify, trust, partner", body: "Three words sum up what the product is for before any detail appears." },
+              { x: 52, y: 62, title: "Real data up front", body: "A company record pulled from a national registry shows the product itself, instead of an abstract illustration." },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "problem",
+      nav: "Problem",
+      title: "The problem",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Checking a business partner means collecting company information, matching it against official records, finding the people who really own it and screening them against sanctions and watchlists. Done by hand, the site says, this leads to delays, inefficiencies and a poor customer experience.",
+            "The product covers every one of those steps, which makes it easy to explain badly. The website had to make a broad compliance platform feel simple to the people choosing it.",
+          ],
+        },
+        {
+          kind: "items",
+          columns: 2,
+          items: [
+            { title: "Who it is for", body: "The site lists fintech, banking, crypto, healthcare, real estate, ecommerce and professional services." },
+            { title: "What they use it for", body: "Business onboarding, risk mitigation, vendor screening, regulatory compliance and fraud prevention." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "pages",
+      nav: "Key pages",
+      title: "From first visit to a verified business",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "The site follows the path a visitor takes. First they explore what the product does and where its data comes from, then they compare plans and sign up.",
+          ],
+        },
+        { kind: "shot", shot: { src: kybSiteFlow, natural: true, alt: "The KYB site flow in eight pages: Home, Business Verification, UBO Identification and Data coverage under Explore, then About us, Pricing, Try Now and Log in under Compare and sign up" } },
+        {
+          kind: "items",
+          columns: 2,
+          items: [
+            { title: "Business verification", body: "Shows the product at work: a company search by country, the retrieved record, its officers and their shares, and compliance screening against AML, PEP and sanctions lists." },
+            { title: "UBO identification", body: "Uses an ownership graph, with each holding and its percentage, to show how the product traces a company back to its ultimate beneficial owners." },
+          ],
+        },
+        {
+          kind: "pair",
+          shots: [
+            { src: kybBusinessVerification, alt: "The business verification page on a laptop: the headline Build trusted partnerships with effortless business onboarding, a company search, officers with their shares, and a compliance screening card" },
+            { src: kybUbo, alt: "The UBO identification page on a monitor: the headline Easily unravel intricate corporate structures with The KYB, and an ownership graph linking companies and board members by percentage" },
+          ],
+        },
+        {
+          kind: "items",
+          columns: 2,
+          items: [
+            { title: "Data coverage", body: "Each country gets its own page, such as Hungary, with a world map behind the headline and a link to explore more coverage." },
+            { title: "About us", body: "Knowing every business anywhere on planet Earth, followed by the company's core belief, mission and vision." },
+          ],
+        },
+        {
+          kind: "pair",
+          shots: [
+            { src: kybCoverageHungary, alt: "The Hungary data coverage page on a tablet: Verify Business in Hungary over a faint world map, with an Explore More Coverage button" },
+            { src: kybAbout, alt: "The About us page on a monitor: Knowing Every Business Anywhere On Planet Earth, a company record with officers and screening, and the core belief, mission and vision" },
+          ],
+        },
+        {
+          kind: "text",
+          body: [
+            "Pricing explains what a plan includes, unlimited users, verifications and UBO identification in one platform, then answers why choose The KYB. Try Now and Log in close the path with a short sign up form and a welcome screen.",
+          ],
+        },
+        { kind: "shot", shot: { src: kybPricing, alt: "The pricing page on a laptop: The KYB Pricing Plan, three dark green cards reading 95% service uptime, 85% time reduction per business onboarding and 50% cost reduction per KYB check, and a Why choose The KYB section" } },
+      ],
+    },
+    {
+      id: "homepage",
+      nav: "Homepage",
+      title: "A homepage that answers one question at a time",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "The homepage runs as a sequence of answers. What it is, then how it fits each stage of onboarding: business verification, enhanced due diligence, compliance screening and perpetual KYB. Then the journey step by step, from collecting business information to ongoing monitoring.",
+            "Below that come the proof and the detail: coverage of 250+ countries and states, 300M+ companies and 2,000+ data sources, where the data comes from, the features, the API, publications and webinars, and a last call to book a demo.",
+          ],
+        },
+        { kind: "shot", shot: { src: kybHomeScroll, natural: true, alt: "The full KYB homepage in three columns, top to bottom: the hero, onboarding stages, key numbers, the verification journey, data coverage and sources, features, the integrated compliance suite, the API, a dotted world map, publications and webinars, and the footer" } },
+      ],
+    },
+    {
+      id: "design",
+      nav: "Design system",
+      title: "Design system",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Dark green with lime", body: "A deep green sets the brand on the homepage and country pages. Lime is kept for actions and for the key word in a headline, such as Hungary or Pricing Plan." },
+            { title: "Light pages for the product", body: "Solution pages switch to a light grey, so the product screens, records and graphs read clearly." },
+            { title: "Product as illustration", body: "Instead of stock photos, each page shows pieces of the real interface: company records, ownership graphs, screening cards and risk levels." },
+            { title: "One pattern per page", body: "Every page opens the same way: a small label, a headline and one action. Moving between pages never needs relearning." },
+            { title: "Rounded, friendly controls", body: "Pill shaped buttons and soft cards keep a serious compliance subject approachable." },
+            { title: "Numbers as cards", body: "Key figures sit in dark green cards with an arrow for direction, so they can be scanned in a second." },
+          ],
+        },
+        {
+          kind: "swatches",
+          items: [
+            { hex: "#1F2B17", name: "Deep green" },
+            { hex: "#80BF3D", name: "Lime" },
+            { hex: "#F3F4F8", name: "Light grey" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "outcome",
+      nav: "Outcome",
+      title: "Outcome",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "The KYB now has a website that matches what the product does. A visitor can see the data, understand each solution and reach a demo or a free account in a few steps, on a site that is live at thekyb.com.",
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/* ------------------------------------------------------------------ */
+
 const iranzameen: Project = {
   slug: "iranzameen",
   headline: "Brought Persian cuisine to the shelf with packaging that pairs heritage motifs and modern type",
@@ -1845,7 +2046,7 @@ const dubbixStudio: Project = {
 /** The product deep dives, in the order the Dubbix page links them. */
 export const dubbixProducts: Project[] = [dubbixMobile, dubbixWeb, dubbixStudio];
 
-export const projects: Project[] = [dubbix, qordenate, qsap, hofcrm, marketpro, iranzameen];
+export const projects: Project[] = [dubbix, qordenate, qsap, hofcrm, marketpro, kyb, iranzameen];
 
 /** The hero deck is designed for four cards. */
 export const featured: Project[] = [dubbix, qordenate, marketpro, iranzameen];

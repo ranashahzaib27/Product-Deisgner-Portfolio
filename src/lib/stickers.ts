@@ -14,6 +14,7 @@ const bySlug: Record<string, Sticker> = {
   qsap: { src: thinking, tilt: -6 },
   hofcrm: { src: idle, tilt: 8 },
   marketpro: { src: jump, tilt: -7 },
+  thekyb: { src: thinking, tilt: 6 },
   iranzameen: { src: pointing, tilt: -5 },
 };
 

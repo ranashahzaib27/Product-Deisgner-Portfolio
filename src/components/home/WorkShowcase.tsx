@@ -93,7 +93,7 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
                   transition={{ duration: 0.35, ease }}
                 >
                   <p className="caption-2 text-muted">
-                    {p.role} · {p.years}
+                    {[p.role, p.years].filter(Boolean).join(" · ")}
                   </p>
                   <h3 className="heading-6 mt-2">{p.headline}</h3>
                   <ProjectTags project={p} className="mt-4" />
