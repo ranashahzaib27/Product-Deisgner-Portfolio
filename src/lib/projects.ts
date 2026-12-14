@@ -50,6 +50,7 @@ import hofDocuments from "@/assets/images/hof-documents.webp";
 import hofSignIn from "@/assets/images/hof-sign-in.webp";
 import hofReports from "@/assets/images/hof-reports.webp";
 import hofUserFlow from "@/assets/images/hof-user-flow.webp";
+import hofScreenMap from "@/assets/images/hof-screen-map.webp";
 import hofLight from "@/assets/images/hof-light.webp";
 import hofDark from "@/assets/images/hof-dark.webp";
 import marketproCover from "@/assets/images/marketpro-cover.webp";
@@ -1085,6 +1086,18 @@ const hofcrm: Project = {
             { src: hofTeamView, alt: "The managers' compliance view on a laptop: team performance cards with calls, tasks, flags and idle time for each person, tasks with overdue times, today's schedule, progress counts and attendance" },
             { src: hofReports, alt: "The reports library on a tablet: sales pipeline, contact engagement, revenue forecast, team performance, lead source analysis and monthly activity summary, each with a chart, View Report and Download" },
           ],
+        },
+        {
+          kind: "text",
+          body: ["Behind the two journeys sits the whole product. This map shows every main screen with its key tabs and actions, with the sidebar as the spine."],
+        },
+        {
+          kind: "shot",
+          shot: {
+            src: hofScreenMap,
+            natural: true,
+            alt: "Screen map of HOF Global CRM. Sign in with email or Google, verify a six digit code, then My Workspace with global search, notifications, make a call and new task. The sidebar branches into My Workspace, Contacts, Leads, Deals, Documentation, Analytics, Managers View, Reports and a session security check, each with its main screens, tabs and actions, plus Calendar, Chats, Emails, Settings and Get help",
+          },
         },
       ],
     },
