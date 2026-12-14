@@ -16,13 +16,16 @@ import dubbixStudioCover from "@/assets/images/dubbix-studio-cover.webp";
 import dubbixStudioFlow from "@/assets/images/dubbix-studio-flow.webp";
 import dubbixStudioScreens from "@/assets/images/dubbix-studio-screens.webp";
 import qordenateCover from "@/assets/images/qordenate-cover.webp";
-import qordenateHub from "@/assets/images/qordenate-hub.webp";
-import qordenateTranslate from "@/assets/images/qordenate-translate.webp";
-import qordenateCaptions from "@/assets/images/qordenate-captions.webp";
-import qordenateChat from "@/assets/images/qordenate-chat.webp";
-import qordenateVoicebridge from "@/assets/images/qordenate-voicebridge.webp";
-import qordenateRecap from "@/assets/images/qordenate-recap.webp";
-import qordenatePodcast from "@/assets/images/qordenate-podcast.webp";
+import qordenateWebHome from "@/assets/images/qordenate-web-home.webp";
+import qordenateWebMeeting from "@/assets/images/qordenate-web-meeting.webp";
+import qordenateWebUsage from "@/assets/images/qordenate-web-usage.webp";
+import qordenateWebLogin from "@/assets/images/qordenate-web-login.webp";
+import qordenateMobileScreens from "@/assets/images/qordenate-mobile-screens.webp";
+import qordenateMobileHome from "@/assets/images/qordenate-mobile-home.webp";
+import qordenateMobileMeeting from "@/assets/images/qordenate-mobile-in-meeting.webp";
+import qordenateMobileCaptions from "@/assets/images/qordenate-mobile-captions.webp";
+import qordenateMobileChat from "@/assets/images/qordenate-mobile-chat.webp";
+import qordenateMobileLogin from "@/assets/images/qordenate-mobile-login.webp";
 import qsapCover from "@/assets/images/qsap-cover.webp";
 import qsap1 from "@/assets/images/qsap-1.webp";
 import qsap2 from "@/assets/images/qsap-2.webp";
@@ -401,7 +404,7 @@ const qordenate: Project = {
   onColor: "light",
   summary: "A video meeting platform with real time AI translation built in from the ground up, for teams who do not all speak the same language.",
   subtitle: "A meeting where everyone is actually in the meeting",
-  cover: { src: qordenateCover, alt: "The Qordenate home screen on a laptop with a translated video call, Join, New Meet, Live Translate, Podcasts and Webinar" },
+  cover: { src: qordenateCover, focus: "left center", alt: "Qordenate on four devices: the mobile home screen and a mobile call with universal captions in English and Arabic, a web meeting with multilingual chat on a monitor, and the web home on a laptop" },
   meta: [
     { label: "Role", value: "Product designer, web designer" },
     { label: "Service", value: "App design, web design" },
@@ -425,13 +428,11 @@ const qordenate: Project = {
         {
           kind: "shot",
           shot: {
-            src: qordenateHub,
-            alt: "Qordenate home with a translated video tile, AI Preferences, Join, New Meet, Live Translate, Schedule, Podcasts and Webinar tiles, and a Text to Speech notice",
+            src: qordenateWebHome,
+            alt: "The Qordenate web home on a laptop: the time and date, greetings in Arabic, Chinese, Spanish, Hindi, Portuguese, French and Bengali, tiles for New Meeting, Join Meeting, Schedule and Webcast, and three upcoming sessions",
             notes: [
-              { x: 30, y: 17.5, title: "Translation you can see", body: "A quiet label on each video tile tells you who is being translated and from which language, without covering the speaker." },
-              { x: 87, y: 14.5, title: "Language set once", body: "AI Preferences holds each person's language and voice settings, so joining a meeting never starts with a settings menu." },
-              { x: 21, y: 61, title: "Everything one step away", body: "Join, New Meet, Live Translate, Schedule, Podcasts and Webinar sit on one home screen as equal tiles, so every mode is a single choice." },
-              { x: 13.7, y: 77, title: "VoiceBridge in the flow", body: "When someone types instead of speaking, everyone sees it arrive as speech in the meeting, not in a separate tool." },
+              { x: 60.8, y: 30.6, title: "Everything one step away", body: "New Meeting, Join Meeting, Schedule and Webcast sit on the home screen as equal tiles, so every mode is a single choice." },
+              { x: 60.8, y: 50.7, title: "Language set once", body: "AI Preferences holds each person's language and voice settings, so joining a meeting never starts with a settings menu." },
             ],
           },
         },
@@ -491,24 +492,45 @@ const qordenate: Project = {
           ],
         },
         {
-          kind: "pair",
-          shots: [
-            { src: qordenateTranslate, alt: "Participants speaking in French and other languages, with a language list of Arabic, French, Portuguese, Hindi, Italian, Spanish, English, Russian and Japanese" },
-            { src: qordenateCaptions, alt: "A live captions panel showing the same sentence in Arabic, German and French" },
+          kind: "shot",
+          shot: {
+            src: qordenateWebMeeting,
+            alt: "A Qordenate web meeting on a monitor: a grid of participants with the host highlighted, and a multilingual chat panel where private messages appear in Arabic with the English translation underneath",
+          },
+        },
+      ],
+    },
+    {
+      id: "mobile",
+      nav: "Mobile app",
+      title: "The same meeting on a phone",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "The mobile app carries the meeting to a phone without dropping the language tools. Home keeps New Meeting, Join Meeting, Schedule and Webcast as four tiles, with upcoming sessions underneath. In a call, the controls for VoiceBridge, translation, captions and chat sit in one row by the thumb, next to the leave button.",
           ],
         },
         {
-          kind: "pair",
+          kind: "shot",
+          shot: {
+            src: qordenateMobileScreens,
+            alt: "Three Qordenate phone screens side by side: the home screen, a townhall call with six participant tiles, and the same call with universal captions in English and Arabic",
+          },
+        },
+        {
+          kind: "gallery",
           shots: [
-            { src: qordenateChat, alt: "Private chat messages translated between Arabic and English" },
-            { src: qordenateVoicebridge, alt: "The VoiceBridge panel inviting a participant, in Spanish, to tap the microphone or type to translate" },
+            { src: qordenateMobileHome, alt: "The Qordenate mobile home: the time, a welcome message, tiles for New Meeting, Join Meeting, Schedule and Webcast, and upcoming sessions with Join buttons" },
+            { src: qordenateMobileMeeting, alt: "A Qordenate townhall call on a phone: the host on top, four muted participants with translation badges, a note that VoiceBridge is in use, and a warning that less than five minutes are left" },
+            { src: qordenateMobileCaptions, alt: "Universal captions on a phone during a call: two speakers' lines in English with the Arabic translation under each, one marked VoiceBridge" },
           ],
         },
         {
-          kind: "pair",
+          kind: "gallery",
           shots: [
-            { src: qordenateRecap, alt: "A meeting summary card in Arabic and English" },
-            { src: qordenatePodcast, alt: "A podcast recording in the browser with two guests on screen" },
+            { src: qordenateMobileChat, alt: "Multilingual chat on a phone: an empty conversation, a translation toggle switched on, and a list of participants to message" },
+            { src: qordenateMobileLogin, alt: "The Qordenate mobile login with Login and Create Account tabs, email and password fields, and a Remember Me option" },
           ],
         },
       ],
@@ -588,6 +610,13 @@ const qordenate: Project = {
             { title: "ISO certified", body: "ISO 27001 and ISO 27018 certified for security and cloud privacy." },
             { title: "Secure deployment", body: "On premise and sovereign cloud deployment for regulated industries." },
             { title: "Role based access", body: "Host and speaker roles with full admin controls from one dashboard." },
+          ],
+        },
+        {
+          kind: "pair",
+          shots: [
+            { src: qordenateWebUsage, alt: "The Qordenate usage settings on a monitor: AI hours used this month, meetings, languages and SmartRecaps counts, and a meeting history table with duration, participants, languages and AI hours" },
+            { src: qordenateWebLogin, alt: "The Qordenate web login on a laptop, with Login and Create Account tabs over a blue abstract background" },
           ],
         },
       ],
