@@ -1,14 +1,14 @@
 import type { StaticImageData } from "next/image";
 
 import dubbixCover from "@/assets/images/dubbix-cover.webp";
-import dubbix1 from "@/assets/images/dubbix-1.webp";
-import dubbix2 from "@/assets/images/dubbix-2.webp";
-import dubbix3 from "@/assets/images/dubbix-3.webp";
+import dubbixMobileHome from "@/assets/images/dubbix-mobile-home.webp";
+import dubbixMobileRenderQueue from "@/assets/images/dubbix-mobile-render-queue.webp";
+import dubbixMobileDubbing from "@/assets/images/dubbix-mobile-dubbing.webp";
+import dubbixMobileTutorial from "@/assets/images/dubbix-mobile-tutorial.webp";
+import dubbixWebLogin from "@/assets/images/dubbix-web-login.webp";
 import dubbixAppMockup from "@/assets/images/dubbix-app-mockup.webp";
 import dubbixStudioMockup from "@/assets/images/dubbix-studio-mockup.webp";
-import dubbixMobileCover from "@/assets/images/dubbix-mobile-cover.webp";
 import dubbixMobileFlow from "@/assets/images/dubbix-mobile-flow.webp";
-import dubbixMobileScreens from "@/assets/images/dubbix-mobile-screens.webp";
 import dubbixWebCover from "@/assets/images/dubbix-web-cover.webp";
 import dubbixWebFlow from "@/assets/images/dubbix-web-flow.webp";
 import dubbixWebScreens from "@/assets/images/dubbix-web-screens.webp";
@@ -67,7 +67,14 @@ export type Note = { x: number; y: number; title: string; body: string };
  * natural: show the whole image at its own aspect ratio (diagrams, research).
  * notes: numbered hotspots that explain design decisions on the screen.
  */
-export type Shot = { src: StaticImageData; alt: string; natural?: boolean; notes?: Note[] };
+export type Shot = {
+  src: StaticImageData;
+  alt: string;
+  natural?: boolean;
+  notes?: Note[];
+  /** Which part to keep when a frame crops the image, as a CSS object-position */
+  focus?: string;
+};
 
 /** A block inside a case study section. Sections render their blocks in order. */
 export type Block =
@@ -79,6 +86,8 @@ export type Block =
   | { kind: "quotes"; title?: string; items: string[] }
   | { kind: "shot"; shot: Shot }
   | { kind: "pair"; shots: [Shot, Shot] }
+  /** A row of shots, each shown whole at its own shape, such as phone screens */
+  | { kind: "gallery"; shots: Shot[] }
   | { kind: "swatches"; items: { hex: string; name: string }[] }
   | { kind: "tiers" }
   /** Cards that link to other case studies, by slug */
@@ -152,7 +161,7 @@ const dubbix: Project = {
   onColor: "light",
   summary: "AI video dubbing in 100+ languages, for creators on mobile and teams on the web.",
   subtitle: "An AI video dubbing and creative production platform",
-  cover: { src: dubbixCover, alt: "Dubbix Studio open on a laptop in a dark room" },
+  cover: { src: dubbixCover, focus: "left center", alt: "Dubbix on three devices: the app home screen on a phone, the web app home on a monitor, and the Studio video editor on a laptop" },
   meta: [
     { label: "Role", value: "UX designer, UI designer" },
     { label: "Service", value: "iOS and Android apps, web app" },
@@ -171,7 +180,7 @@ const dubbix: Project = {
             "Dubbix sets out to make high quality video production and global distribution available to anyone. It removes the four barriers that usually stand in the way: cost, time, technical skill and language.",
           ],
         },
-        { kind: "shot", shot: { src: dubbix1, alt: "Three Dubbix app screens: home with recent projects and tool tabs, text to speech, and the video summarizer" } },
+        { kind: "shot", shot: { src: dubbixMobileHome, alt: "The Dubbix app home screen on a phone: project search, recent projects with processing status, tool tabs and a project file rendering" } },
       ],
     },
     {
@@ -257,8 +266,8 @@ const dubbix: Project = {
         {
           kind: "pair",
           shots: [
-            { src: dubbix2, alt: "Three Dubbix phones: a dubbed video with required credits and an export button, the home screen, and text to speech" },
-            { src: dubbix3, alt: "Two Dubbix phones: the login screen with Google and Apple sign in, and onboarding asking who you will be creating for" },
+            { src: dubbixMobileRenderQueue, alt: "The Dubbix render queue on a phone: one project rendering at 49 percent and two completed, each with its file size" },
+            { src: dubbixMobileDubbing, alt: "A finished Dubbix dub on a phone: the video preview, 33 credits required against 150 available, and an export video button" },
           ],
         },
       ],
@@ -1405,8 +1414,8 @@ const dubbixMobile: Project = {
   summary: "Dub, voice and summarise video from your phone, with the cost of every job shown up front.",
   subtitle: "Dub, voice and summarise video from your phone",
   cover: {
-    src: dubbixMobileCover,
-    alt: "Three Dubbix phones: a dubbed video with required credits and an export button, the home screen with recent projects and tool tabs, and the text to speech form",
+    src: dubbixMobileHome,
+    alt: "The Dubbix app home screen on a phone: project search, recent projects with processing status, tool tabs and a project file rendering",
   },
   meta: [
     { label: "Role", value: "Product designer, UX and UI" },
@@ -1475,24 +1484,16 @@ const dubbixMobile: Project = {
     {
       id: "screens",
       nav: "Key screens",
-      title: "The four screens people use most",
+      title: "Key screens",
       blocks: [
-        {
-          kind: "shot",
-          shot: {
-            src: dubbixMobileScreens,
-            natural: true,
-            alt: "Four phone screens side by side: home, text to speech, the video summarizer and pricing",
-          },
-        },
+        { kind: "gallery", shots: [{ src: dubbixMobileRenderQueue, alt: "The Dubbix render queue on a phone: one project rendering at 49 percent and two completed, each with its file size" }, { src: dubbixMobileDubbing, alt: "A finished Dubbix dub on a phone: the video preview, 33 credits required against 150 available, and an export video button" }, { src: dubbixMobileTutorial, alt: "The Dubbix product tutorial on a phone, asking for a language: English, Arabic, French, German, Spanish or Chinese" }] },
         {
           kind: "items",
-          columns: 2,
+          columns: 3,
           items: [
-            { title: "Home", body: "Projects and their progress, with the five tools in a bottom tab bar: text, speech, accent, dubbing and the video summarizer." },
-            { title: "Text to speech", body: "A character counter, file upload, and language and voice pickers." },
-            { title: "Video summarizer", body: "Paste a link, pick languages, and get a transcript and a summary." },
-            { title: "Pricing", body: "Monthly or yearly plans with a comparison for every feature." },
+            { title: "Render queue", body: "Every job with its progress, size and status, so a long render never feels like a black box." },
+            { title: "Dubbed video", body: "The finished dub with the credits it needs and the credits left, right above the export button." },
+            { title: "Product tutorial", body: "The tutorial starts by asking for a language, so help arrives in the language people read best." },
           ],
         },
       ],
@@ -1560,7 +1561,7 @@ const dubbixWeb: Project = {
   subtitle: "One studio for voice, dubbing and lip sync",
   cover: {
     src: dubbixWebCover,
-    alt: "The Dubbix dubbing editor on a laptop: speakers and translated lines on the left, the video preview and a generate button on the right, with the voice library window behind",
+    alt: "The Dubbix web app home on a laptop: project search, recent projects, tool tabs and an empty state that says your projects will show here",
   },
   meta: [
     { label: "Role", value: "Product designer, UX and UI" },
@@ -1580,6 +1581,10 @@ const dubbixWeb: Project = {
             "Dubbing a video properly means handling several speakers, checking each translated line and choosing voices. Most tools hide that work behind a single translate button, so results are hard to correct.",
             "The goal was a desktop studio where creators and teams can see every line of a dub, fix it, pick a voice for each speaker and preview it before they generate.",
           ],
+        },
+        {
+          kind: "shot",
+          shot: { src: dubbixWebLogin, alt: "The Dubbix web login on a monitor: a sign in card with Google and Apple options over an illustrated recording studio" },
         },
       ],
     },
@@ -1712,7 +1717,7 @@ const dubbixStudio: Project = {
   subtitle: "From a prompt to a finished, translated video",
   cover: {
     src: dubbixStudioCover,
-    alt: "Dubbix Studio on a laptop: a media panel, a large video preview of a hiker in a misty forest, and a timeline with video, image and audio tracks, with the Ad Maker window behind",
+    alt: "The Dubbix Studio editor on a laptop: a media panel, a video preview of a hiker in a misty forest, and a timeline with video, image and audio tracks",
   },
   meta: [
     { label: "Role", value: "Product designer, UX and UI" },
@@ -1856,7 +1861,7 @@ export const getMedia = (p: Project, max = 4): Shot[] => {
   for (const sec of p.sections)
     for (const b of sec.blocks) {
       if (b.kind === "shot" && !b.shot.natural) shots.push(b.shot);
-      if (b.kind === "pair") shots.push(...b.shots);
+      if (b.kind === "pair" || b.kind === "gallery") shots.push(...b.shots);
     }
   return shots.slice(0, max);
 };
@@ -1876,7 +1881,7 @@ export const getAllShots = (): ProjectShot[] => {
     for (const sec of p.sections)
       for (const b of sec.blocks) {
         if (b.kind === "shot") add(b.shot, p);
-        if (b.kind === "pair") b.shots.forEach((x) => add(x, p));
+        if (b.kind === "pair" || b.kind === "gallery") b.shots.forEach((x) => add(x, p));
         if (b.kind === "themes") [b.light, b.dark].forEach((x) => add(x, p));
         if (b.kind === "tiers" && p.slug === "dubbix") [dubbixTiers.app.shot, dubbixTiers.studio.shot].forEach((x) => add(x, p));
       }

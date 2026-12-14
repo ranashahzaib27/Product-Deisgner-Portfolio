@@ -1,8 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion, useInView } from "framer-motion";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { FitImage } from "@/components/ui/FitImage";
 import { useReduced } from "@/lib/hooks";
 import { ease } from "@/lib/motion";
 import type { Shot } from "@/lib/projects";
@@ -52,7 +52,7 @@ export function ProjectMedia({
             scale: { duration: (HOLD + 800) / 1000, ease },
           }}
         >
-          <Image src={shot.src} alt={i === 0 ? shot.alt : ""} fill sizes={sizes} priority={priority && i === 0} className="object-cover" />
+          <FitImage src={shot.src} alt={i === 0 ? shot.alt : ""} sizes={sizes} priority={priority && i === 0} />
         </motion.div>
       </AnimatePresence>
 

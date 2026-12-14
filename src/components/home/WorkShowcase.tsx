@@ -164,6 +164,7 @@ function Cover({ project: q, index: i, s }: { project: Project; index: number; s
           fill
           placeholder="blur"
           sizes="(min-width: 1152px) 700px, 60vw"
+          style={{ objectPosition: q.cover.focus }}
           className="object-cover"
         />
       </motion.div>

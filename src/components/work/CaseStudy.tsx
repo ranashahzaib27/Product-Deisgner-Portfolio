@@ -7,6 +7,7 @@ import { Fill } from "@/components/ui/Fill";
 import { Reveal } from "@/components/ui/Reveal";
 import { getNextProject, getProject, textOnDark, type Block, type Project } from "@/lib/projects";
 import { projectHref } from "@/lib/links";
+import { FitImage } from "@/components/ui/FitImage";
 import { DubbixTiers } from "./DubbixTiers";
 import { Hotspots } from "./Hotspots";
 import { ScrollDepth } from "@/components/ui/ScrollScale";
@@ -51,16 +52,8 @@ export function CaseStudy({ project: p }: { project: Project }) {
             <h1 className="heading-3 sm:heading-2 lg:heading-1 mt-3">{p.name}</h1>
             <p className="body-3 sm:title-2 mt-4 max-w-[680px]">{p.subtitle}</p>
           </div>
-          <ScrollDepth className="relative aspect-[16/10] rounded-xl sm:rounded-lg">
-            <Image
-              src={p.cover.src}
-              alt={p.cover.alt}
-              fill
-              priority
-              placeholder="blur"
-              sizes="(min-width: 1152px) 1120px, 100vw"
-              className="object-cover"
-            />
+          <ScrollDepth className="relative aspect-[16/10] overflow-hidden rounded-xl sm:rounded-lg">
+            <FitImage src={p.cover.src} alt={p.cover.alt} focus={p.cover.focus} priority sizes="(min-width: 1152px) 1120px, 100vw" />
           </ScrollDepth>
         </header>
       </ViewTransition>
@@ -332,14 +325,7 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
         );
       return (
         <figure className="relative aspect-[16/10] overflow-hidden rounded-3xl bg-surface-1">
-          <Image
-            src={b.shot.src}
-            alt={b.shot.alt}
-            fill
-            placeholder="blur"
-            sizes="(min-width: 1152px) 880px, 100vw"
-            className="object-cover"
-          />
+          <FitImage src={b.shot.src} alt={b.shot.alt} sizes="(min-width: 1152px) 880px, 100vw" />
         </figure>
       );
 
@@ -351,7 +337,24 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
         <div className="grid gap-3 sm:grid-cols-2">
           {b.shots.map((s) => (
             <figure key={s.alt} className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface-1">
-              <Image src={s.src} alt={s.alt} fill placeholder="blur" sizes="(min-width: 1152px) 440px, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+              <FitImage src={s.src} alt={s.alt} sizes="(min-width: 1152px) 440px, (min-width: 640px) 50vw, 100vw" />
+            </figure>
+          ))}
+        </div>
+      );
+
+    case "gallery":
+      return (
+        <div className={`grid gap-3 ${b.shots.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
+          {b.shots.map((s) => (
+            <figure key={s.alt} className="overflow-hidden rounded-3xl bg-surface-1">
+              <Image
+                src={s.src}
+                alt={s.alt}
+                placeholder="blur"
+                sizes="(min-width: 1152px) 290px, (min-width: 640px) 33vw, 100vw"
+                className="h-auto w-full"
+              />
             </figure>
           ))}
         </div>
@@ -390,13 +393,11 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
                   className="group flex h-full flex-col overflow-hidden rounded-3xl border border-surface-3 bg-surface-1 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2"
                 >
                   <span className="relative block aspect-[16/10] overflow-hidden">
-                    <Image
+                    <FitImage
                       src={r.cover.src}
                       alt=""
-                      fill
-                      placeholder="blur"
                       sizes="(min-width: 1152px) 290px, (min-width: 768px) 33vw, 100vw"
-                      className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                      className="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
                     />
                   </span>
                   <span className="flex flex-1 flex-col p-5">

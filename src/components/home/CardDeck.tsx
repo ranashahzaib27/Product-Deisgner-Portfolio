@@ -247,6 +247,7 @@ function DeckCard({
                     alt=""
                     fill
                     sizes="240px"
+                    style={{ objectPosition: p.cover.focus }}
                     className="pointer-events-none object-cover"
                     priority={i < 2}
                     draggable={false}
