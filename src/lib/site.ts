@@ -20,7 +20,7 @@ export const site = {
 
 export const hero = {
   heading: ["Design that makes", "the next step obvious"],
-  sub: "I’m Shahzaib, a product and UX/UI designer with 8+ years of experience and a computer science degree. I design AI products at Qorden AI, and design SaaS, CRMs and dashboards with a brand designer’s eye.",
+  sub: "I’m Shahzaib, a product designer for AI products, with 8+ years of experience and a computer science degree. At Qorden AI I design AI dubbing, live translation and speech analytics, and I bring a brand designer’s eye to SaaS, CRMs and dashboards.",
   cta: "Start a project",
 } as const;
 
@@ -125,9 +125,4 @@ export const experience = [
 export const education = [
   { title: "BS Computer Science", place: "Virtual University of Pakistan", years: "2017 to 2021" },
   { title: "Certification in UI and UX design principles, research and practice", place: "LUMS", years: "2025" },
-] as const;
-
-export const skillRows = [
-  ["Product design", "AI interfaces", "Design systems", "CRMs and dashboards", "User research", "Prototyping"],
-  ["Figma", "Framer", "Photoshop", "Illustrator", "InDesign", "Brand identity", "Motion graphics"],
 ] as const;

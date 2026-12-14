@@ -104,6 +104,8 @@ export type Project = {
   /** Only set when there is evidence the work is live */
   status?: "Live";
   platforms: string[];
+  /** The market the product serves, shown as a tag. */
+  sector: string;
   /** The three line summary at the top of the case study */
   glance: { problem: string; did: string; outcome: string };
   /** Up to three key numbers, shown on cards and at the top of the case study */
@@ -118,6 +120,7 @@ const dubbix: Project = {
   role: "UX and UI designer",
   status: "Live",
   platforms: ["iOS", "Android", "Huawei", "Web"],
+  sector: "AI video",
   glance: {
     problem: "Making and localising video needed crews, costly tools and weeks of work, which kept global reach out of most creators' hands.",
     did: "Designed a two tier product from research to final UI: Dubbix App for creators on mobile and Dubbix Studio for teams on the web.",
@@ -345,6 +348,7 @@ const qordenate: Project = {
   role: "Product designer, web designer",
   status: "Live",
   platforms: ["Web", "Desktop", "Mobile"],
+  sector: "AI meetings",
   glance: {
     problem: "Meeting tools were built English first and added translation later, so people spent meetings translating in their heads and nuance got lost.",
     did: "Designed the meeting experience and web interface for a platform where translation is the foundation: live voice, captions, chat, VoiceBridge, webinars, recaps and a podcast studio.",
@@ -617,6 +621,7 @@ const qsap: Project = {
   headline: "Turned thousands of recorded calls into scores, red flags and coaching for QA teams",
   role: "Product design",
   platforms: ["Web app"],
+  sector: "Speech analytics",
   glance: {
     problem: "QA teams reviewed calls by hand, so issues surfaced late and insight stayed buried in thousands of recordings.",
     did: "Designed the web app end to end: persona research, product structure, and 88 screens across about 30 flows.",
@@ -829,6 +834,7 @@ const hofcrm: Project = {
   headline: "Designed a CRM that surfaces at risk immigration cases before their deadlines breach",
   role: "Product design",
   platforms: ["Web app", "Light and dark themes"],
+  sector: "CRM",
   glance: {
     problem: "Immigration case teams juggle contacts, visa cases, documents and deadlines in separate places, so a stalled case is easy to miss until it breaches.",
     did: "Designed the CRM end to end on a contract: 79 light mode screens across 13 areas, AI document verification, risk monitoring and analytics, plus a full dark theme.",
@@ -1024,6 +1030,7 @@ const marketpro: Project = {
   role: "UI and UX designer, brand designer",
   status: "Live",
   platforms: ["Website", "Brand"],
+  sector: "Marketing agency",
   glance: {
     problem: "The agency's work was strong, but its website looked generic, hid its results and could not attract high value clients.",
     did: "Led the rebrand and website: a new message, a bold black and white identity and a results first structure.",
@@ -1223,6 +1230,7 @@ const iranzameen: Project = {
   headline: "Brought Persian cuisine to the shelf with packaging that pairs heritage motifs and modern type",
   role: "Package designer, graphic designer",
   platforms: ["Packaging", "Brand", "Print"],
+  sector: "Persian food brand",
   glance: {
     problem: "Persian cuisine needed packaging that felt authentic and premium, and still stood out on a crowded shelf.",
     did: "Designed the identity and packaging system: patterns, palette and type, carried through menu, stationery and print.",

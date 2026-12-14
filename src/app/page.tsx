@@ -4,7 +4,7 @@ import { Faq } from "@/components/home/Faq";
 import { FinalCta } from "@/components/home/FinalCta";
 import { Experience } from "@/components/home/Experience";
 import { Hero } from "@/components/home/Hero";
-import { SkillsMarquee } from "@/components/home/SkillsMarquee";
+import { Toolkit } from "@/components/home/Toolkit";
 import { Playground } from "@/components/home/Playground";
 import { WorkList } from "@/components/home/WorkList";
 import { ProjectStrip } from "@/components/home/ProjectStrip";
@@ -43,9 +43,9 @@ export default function Home() {
       <ProjectStrip />
       <WorkList />
       <Tagline />
-      <SkillsMarquee />
       <WhatIBring />
       <HowIWork />
+      <Toolkit />
       <Playground />
       <MarketProResults />
       <Experience />

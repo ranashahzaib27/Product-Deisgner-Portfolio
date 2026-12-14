@@ -6,6 +6,7 @@ import { useState } from "react";
 import { ArrowChip } from "@/components/ui/ArrowChip";
 import { Counter } from "@/components/ui/Counter";
 import { MascotSticker } from "@/components/ui/MascotSticker";
+import { ProjectTags } from "@/components/ui/ProjectTags";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProjectMedia } from "@/components/work/ProjectMedia";
 import { useMediaQuery, useReduced } from "@/lib/hooks";
@@ -139,19 +140,7 @@ function WorkCard({ project: p, priority }: { project: Project; priority: boolea
           </dl>
         )}
 
-        <ul className="mt-6 flex flex-wrap gap-2" aria-label="Status and platforms">
-          {p.status && (
-            <li className="caption-4 inline-flex items-center gap-1 rounded-full border border-surface-3 px-2 py-0.5">
-              <span aria-hidden className="size-1.5 rounded-full bg-white" />
-              {p.status}
-            </li>
-          )}
-          {p.platforms.map((pl) => (
-            <li key={pl} className="caption-4 rounded-full bg-surface-3 px-2 py-1">
-              {pl}
-            </li>
-          ))}
-        </ul>
+        <ProjectTags project={p} className="mt-6" />
 
         <span className="button-sm mt-auto inline-flex items-center gap-2 pt-6">
           Read case study

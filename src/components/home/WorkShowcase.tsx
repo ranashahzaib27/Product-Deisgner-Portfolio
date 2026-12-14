@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, type MotionValue } from "framer-motion";
+import { ProjectTags } from "@/components/ui/ProjectTags";
 import Image from "next/image";
 import Link from "next/link";
 import { useRef, useState } from "react";
@@ -95,6 +96,7 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
                     {p.role} · {p.years}
                   </p>
                   <h3 className="heading-6 mt-2">{p.headline}</h3>
+                  <ProjectTags project={p} className="mt-4" />
                   {p.highlights.length > 0 && (
                     <dl className="mt-5 grid grid-cols-3 gap-2">
                       {p.highlights.map((m) => (
