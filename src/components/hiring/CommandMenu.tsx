@@ -168,9 +168,9 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
             {
               id: "a-resume",
               group: "Actions" as const,
-              label: "View resume",
-              hint: "PDF, opens in a new tab",
-              keywords: "cv resume download experience",
+              label: "Download resume",
+              hint: "PDF",
+              keywords: "cv resume download pdf",
               icon: <FileText size={18} aria-hidden />,
               run: () => {
                 onClose();
@@ -214,6 +214,18 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
         label: s.label,
         icon: <Hash size={18} aria-hidden />,
         run: () => goSection(s.id),
+      })),
+      ...[
+        { href: "/shots", label: "Shots", hint: "Every screen, on one wall" },
+        { href: "/resume", label: "Resume", hint: "Experience, skills and PDF" },
+      ].map((pg) => ({
+        id: `g-${pg.href}`,
+        group: "Go to" as const,
+        label: pg.label,
+        hint: pg.hint,
+        keywords: "page cv screens gallery",
+        icon: <Hash size={18} aria-hidden />,
+        run: () => go(pg.href),
       })),
     ],
     [go, goSection, onClose, openQuickView, copyEmail, openContact, theme],

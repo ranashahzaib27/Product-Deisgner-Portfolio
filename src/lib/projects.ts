@@ -1367,6 +1367,29 @@ export const getMedia = (p: Project, max = 4): Shot[] => {
   return shots.slice(0, max);
 };
 
+/** Every screen in the work, for the shots wall: covers, screenshots and mockups, not diagrams. */
+export type ProjectShot = { shot: Shot; project: Project };
+export const getAllShots = (): ProjectShot[] => {
+  const out: ProjectShot[] = [];
+  const seen = new Set<string>();
+  const add = (shot: Shot, project: Project) => {
+    if (shot.natural || seen.has(shot.src.src)) return;
+    seen.add(shot.src.src);
+    out.push({ shot, project });
+  };
+  for (const p of projects) {
+    add(p.cover, p);
+    for (const sec of p.sections)
+      for (const b of sec.blocks) {
+        if (b.kind === "shot") add(b.shot, p);
+        if (b.kind === "pair") b.shots.forEach((x) => add(x, p));
+        if (b.kind === "themes") [b.light, b.dark].forEach((x) => add(x, p));
+        if (b.kind === "tiers" && p.slug === "dubbix") [dubbixTiers.app.shot, dubbixTiers.studio.shot].forEach((x) => add(x, p));
+      }
+  }
+  return out;
+};
+
 export const getNextProject = (slug: string) => {
   const i = projects.findIndex((p) => p.slug === slug);
   return projects[(i + 1) % projects.length];

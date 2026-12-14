@@ -1,0 +1,128 @@
+/**
+ * The web resume. Every line comes from public/shahzaib-resume.pdf,
+ * reworded only to follow the site's writing rules.
+ */
+
+export const resume = {
+  title: "Product designer for AI and SaaS products",
+  lead: "8+ years designing AI products, SaaS, CRMs and dashboards, from research to developer ready Figma files.",
+  summary: [
+    "I own the whole product design process: user research, information architecture, wireframes, prototypes and annotated specifications that developers can build from.",
+    "At Qorden AI I lead product design for multilingual voice and accessibility products, where the Figma design system I built cut design to developer handoff time by about 35%. Most recently I designed an AI assisted immigration CRM for HOF Global. A background in graphic design and brand identity adds visual craft to every product.",
+  ],
+  highlights: [
+    { value: "8+", label: "years of design experience" },
+    { value: "4", label: "AI products at Qorden AI" },
+    { value: "~35%", label: "faster design to developer handoff" },
+    { value: "10+", label: "client products at Market Pro" },
+  ],
+  languages: "Urdu (native), English (professional)",
+  availability: "Full time, contract, freelance and remote",
+} as const;
+
+export type Role = {
+  role: string;
+  company: string;
+  years: string;
+  place?: string;
+  bullets: string[];
+  /** Case studies from this role, by slug. */
+  projects?: string[];
+};
+
+export const roles: Role[] = [
+  {
+    role: "UI and UX designer",
+    company: "Qorden AI",
+    years: "2025 to now",
+    place: "Lahore",
+    projects: ["dubbix", "qordenate", "qsap"],
+    bullets: [
+      "Lead product design end to end for four AI products in multilingual voice, dubbing and accessibility: Qorden, qDub, Dubbix and Qordenate, for healthcare, hospitality and business communication clients.",
+      "Own the full process across web and mobile: user research, flows, wireframes, interactive prototypes, usability reviews and developer ready Figma specifications.",
+      "Built the company's Figma design system from scratch, with type tokens, a colour system and a component library, cutting design to developer handoff time by about 35%.",
+      "Designed the qDub landing page and interactive illustration cards to sharpen the message for enterprise buyers in the GCC and Southeast Asia.",
+      "Work with product managers and engineers in an agile workflow across several products at once, and lead brand and marketing visuals so product and marketing share one visual language.",
+    ],
+  },
+  {
+    role: "Product designer, contract",
+    company: "HOF Global",
+    years: "Jun to Aug 2026",
+    projects: ["hofcrm"],
+    bullets: [
+      "Designed an immigration CRM web app end to end: contacts, deals, pipeline, documents, communication, tasks, calendar and reporting, in light and dark themes.",
+      "Designed AI document verification: OCR data extraction, AI confidence scores, automated checks and an assistant that summarises documents and drafts requests.",
+      "Designed sales and operations dashboards for pipeline reports, funnel conversion, deal risk, daily team progress and agent attendance.",
+      "Brought calls, chat, email, notes and tasks into one activity timeline per client, and designed eligibility and visa case tracking for case managers.",
+    ],
+  },
+  {
+    role: "Senior UI and UX designer",
+    company: "Market Pro",
+    years: "2022 to 2025",
+    place: "Lahore",
+    projects: ["marketpro", "iranzameen"],
+    bullets: [
+      "Led UI, UX and visual design across 10+ client products in SaaS, healthcare, retail, real estate, education and hospitality.",
+      "Designed SaaS dashboards, onboarding flows, responsive web interfaces and landing pages as lead designer, with structured handoff documentation.",
+      "Created brand identity systems and launch visuals, keeping product and brand consistent across channels.",
+      "Reviewed and mentored junior designers to keep quality consistent across accounts.",
+    ],
+  },
+  {
+    role: "Lead graphic designer",
+    company: "Anokhay Digital",
+    years: "2020 to 2022",
+    place: "Lahore",
+    bullets: [
+      "Managed a team of 3 designers: creative direction, workload and reviews for retail, education and healthcare accounts.",
+      "Introduced a reusable asset and template system that cut production turnaround by about 40%.",
+      "Directed brand identity, digital campaign and motion graphics projects.",
+    ],
+  },
+  {
+    role: "Graphic designer",
+    company: "Al Badar M/S",
+    years: "2018 to 2020",
+    place: "Lahore",
+    bullets: ["Designed brand identities, marketing collateral and presentation decks for clients across industries, from brief to print ready files."],
+  },
+  {
+    role: "UI designer",
+    company: "Delta Tech",
+    years: "2017 to 2018",
+    place: "Lahore",
+    bullets: [
+      "Designed responsive web interfaces, UI component libraries and icon sets for client platforms.",
+      "Worked with front end developers on accurate implementation and usability.",
+    ],
+  },
+];
+
+export const skillGroups = [
+  {
+    title: "Product design and UX",
+    items: ["End to end product design", "User research", "Usability testing", "User flows", "Journey mapping", "Information architecture", "Wireframing", "Prototyping", "Interaction design"],
+  },
+  {
+    title: "AI product design",
+    items: ["AI SaaS products", "Voice and multilingual AI", "AI dubbing and translation", "Designing for AI output", "Explaining AI value to enterprise users"],
+  },
+  {
+    title: "UI design",
+    items: ["SaaS web apps", "CRMs", "Dashboards", "Onboarding", "Responsive and mobile first", "Landing pages", "Typography"],
+  },
+  {
+    title: "Design systems",
+    items: ["Component libraries", "Design tokens", "Colour systems", "Annotated specs", "Developer handoff"],
+  },
+  {
+    title: "Brand and visual",
+    items: ["Brand identity", "Logo design", "Marketing and social", "Art direction", "Motion graphics"],
+  },
+  {
+    title: "Tools",
+    items: ["Figma", "Framer", "Photoshop", "Illustrator", "InDesign"],
+  },
+] as const;

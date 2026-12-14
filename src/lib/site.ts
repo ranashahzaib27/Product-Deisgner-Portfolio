@@ -20,7 +20,7 @@ export const site = {
 
 export const hero = {
   heading: ["Design that makes", "the next step obvious"],
-  sub: "I’m Shahzaib, a product designer for AI products, with 8+ years of experience and a computer science degree. At Qorden AI I design AI dubbing, live translation and speech analytics, and I bring a brand designer’s eye to SaaS, CRMs and dashboards.",
+  sub: "I’m Shahzaib, a product designer for AI products, with 8+ years of experience. At Qorden AI I design AI dubbing, live translation and speech analytics, and I bring a brand designer’s eye to SaaS, CRMs and dashboards.",
   cta: "Start a project",
 } as const;
 

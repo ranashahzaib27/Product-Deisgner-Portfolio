@@ -16,11 +16,13 @@ import { dur, ease, rise, stagger } from "@/lib/motion";
 import { site } from "@/lib/site";
 import { scrollToId, useLenis } from "./SmoothScroll";
 
-const links = [
+/** Home sections are anchors; pages carry their own href. */
+const links: readonly { id: "work" | "shots" | "about" | "faq"; label: string; href?: string }[] = [
   { id: "work", label: "Work" },
+  { id: "shots", label: "Shots", href: "/shots" },
   { id: "about", label: "About" },
   { id: "faq", label: "FAQ" },
-] as const;
+];
 
 type Id = (typeof links)[number]["id"];
 
@@ -56,7 +58,13 @@ export function Nav() {
   const reduced = useReduced();
   const [menuOpen, setMenuOpen] = useState(false);
   const sectionActive = useActiveSection(isHome);
-  const active: Id | null = isHome ? sectionActive : pathname.startsWith("/work") ? "work" : null;
+  const active: Id | null = isHome
+    ? sectionActive
+    : pathname.startsWith("/work")
+      ? "work"
+      : pathname.startsWith("/shots")
+        ? "shots"
+        : null;
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Close the menu on route change and on Escape
@@ -116,9 +124,9 @@ export function Nav() {
               return (
                 <li key={l.id}>
                   <Link
-                    href={isHome ? `#${l.id}` : `/#${l.id}`}
-                    onClick={(e) => onAnchor(e, l.id)}
-                    aria-current={isActive ? (isHome ? "location" : "page") : undefined}
+                    href={l.href ?? (isHome ? `#${l.id}` : `/#${l.id}`)}
+                    onClick={l.href ? undefined : (e) => onAnchor(e, l.id)}
+                    aria-current={isActive ? (isHome && !l.href ? "location" : "page") : undefined}
                     className={`title-4 relative inline-flex min-h-11 items-center rounded-full px-3 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                       isActive ? "text-fg" : "text-muted hover:text-fg"
                     }`}
@@ -148,17 +156,15 @@ export function Nav() {
               <MagnifyingGlass size={18} aria-hidden />
               <kbd className="caption-4 rounded-md border border-surface-3 px-2 py-0.5">⌘K</kbd>
             </button>
-            {site.cvUrl && (
-              <a
-                href={site.cvUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="title-4 hidden min-h-11 items-center rounded-full px-3 text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg lg:inline-flex"
-              >
-                Resume
-                <span className="sr-only"> (PDF, opens in a new tab)</span>
-              </a>
-            )}
+            <Link
+              href="/resume"
+              aria-current={pathname === "/resume" ? "page" : undefined}
+              className={`title-4 hidden min-h-11 items-center rounded-full px-3 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg lg:inline-flex ${
+                pathname === "/resume" ? "text-fg" : "text-muted"
+              }`}
+            >
+              Resume
+            </Link>
             <div className="hidden md:block">
               <MagneticButton size="sm" onClick={startProject}>
                 Start a project
@@ -182,7 +188,7 @@ export function Nav() {
           >
             <nav aria-label="Mobile">
               <ul className="space-y-2">
-                {[...links, { id: "contact", label: "Start a project" } as const, { id: "quick", label: "Hiring quick view" } as const].map((l, i) => (
+                {[...links, { id: "resume", label: "Resume", href: "/resume" }, { id: "contact", label: "Start a project" }, { id: "quick", label: "Hiring quick view" }].map((l, i) => (
                   <motion.li
                     key={l.id}
                     initial={{ opacity: 0, y: reduced ? 0 : rise.menu }}
@@ -210,11 +216,11 @@ export function Nav() {
                       </button>
                     ) : (
                       <Link
-                        href={isHome ? `#${l.id}` : `/#${l.id}`}
-                        onClick={(e) => onAnchor(e, l.id)}
-                        aria-current={active === l.id ? "page" : undefined}
+                        href={"href" in l && l.href ? l.href : isHome ? `#${l.id}` : `/#${l.id}`}
+                        onClick={"href" in l && l.href ? () => setMenuOpen(false) : (e) => onAnchor(e, l.id)}
+                        aria-current={active === l.id || ("href" in l && l.href === pathname) ? "page" : undefined}
                         className={`heading-3 inline-flex min-h-11 items-center py-2 ${
-                          active === l.id ? "text-fg" : "text-muted"
+                          active === l.id || ("href" in l && l.href === pathname) ? "text-fg" : "text-muted"
                         }`}
                       >
                         {l.label}
