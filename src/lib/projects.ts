@@ -171,7 +171,7 @@ const dubbix: Project = {
             "Dubbix sets out to make high quality video production and global distribution available to anyone. It removes the four barriers that usually stand in the way: cost, time, technical skill and language.",
           ],
         },
-        { kind: "shot", shot: { src: dubbix1, alt: "Dubbix app logo on a phone resting on a concrete ledge" } },
+        { kind: "shot", shot: { src: dubbix1, alt: "Three Dubbix app screens: home with recent projects and tool tabs, text to speech, and the video summarizer" } },
       ],
     },
     {
@@ -257,8 +257,8 @@ const dubbix: Project = {
         {
           kind: "pair",
           shots: [
-            { src: dubbix2, alt: "Dubbix app splash screen on a phone" },
-            { src: dubbix3, alt: "Dubbix logo on a phone against a dark wall" },
+            { src: dubbix2, alt: "Three Dubbix phones: a dubbed video with required credits and an export button, the home screen, and text to speech" },
+            { src: dubbix3, alt: "Two Dubbix phones: the login screen with Google and Apple sign in, and onboarding asking who you will be creating for" },
           ],
         },
       ],
