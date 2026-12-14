@@ -33,10 +33,15 @@ import qordenateVoicebridge from "@/assets/images/qordenate-voicebridge.webp";
 import qordenateRecap from "@/assets/images/qordenate-recap.webp";
 import qordenatePodcast from "@/assets/images/qordenate-podcast.webp";
 import qsapCover from "@/assets/images/qsap-cover.webp";
-import qsap1 from "@/assets/images/qsap-1.webp";
-import qsap2 from "@/assets/images/qsap-2.webp";
-import qsap3 from "@/assets/images/qsap-3.webp";
-import qsap4 from "@/assets/images/qsap-4.webp";
+import qsapTranscription from "@/assets/images/qsap-transcription.webp";
+import qsapMomentsBoard from "@/assets/images/qsap-moments-board.webp";
+import qsapCalls from "@/assets/images/qsap-calls.webp";
+import qsapCallScorecard from "@/assets/images/qsap-call-scorecard.webp";
+import qsapQaScorecard from "@/assets/images/qsap-qa-scorecard.webp";
+import qsapTeamsCoaching from "@/assets/images/qsap-teams-coaching.webp";
+import qsapDashboard from "@/assets/images/qsap-dashboard.webp";
+import qsapSignIn from "@/assets/images/qsap-sign-in.webp";
+import qsapUserFlow from "@/assets/images/qsap-user-flow.webp";
 import qsapPersona from "@/assets/images/qsap-persona.webp";
 import qsapMap from "@/assets/images/qsap-map.webp";
 import hofCover from "@/assets/images/hof-cover.webp";
@@ -737,13 +742,13 @@ const qsap: Project = {
         {
           kind: "shot",
           shot: {
-            src: qsap1,
-            alt: "A call transcription screen with highlighted keywords, an audio timeline and agent scores, in a browser window",
+            src: qsapTranscription,
+            alt: "Call transcription for Credit Card [AR] ID-8763-64: a chat style transcript with highlighted phrases, tabs for call summary and correction dictionary, an audio timeline with coloured moment markers, agent score gauges and call info",
             notes: [
-              { x: 40, y: 33, title: "One call, three views", body: "Transcript, call summary and dictionary corrections sit in tabs, so reviewers never leave the call they are working on." },
-              { x: 28.5, y: 47, title: "Colour carries meaning", body: "Highlighted phrases use the same colours as the markers on the audio timeline, so a moment can be found by reading or by listening." },
-              { x: 38, y: 91, title: "Moments on the timeline", body: "Coloured markers show where each flagged moment happens across the length of the call." },
-              { x: 77, y: 48, title: "Agent score at a glance", body: "Sentiment, call score and confidence, each compared with the previous week, beside the transcript." },
+              { x: 27, y: 24, title: "One call, three views", body: "Transcript, call summary and dictionary corrections sit in tabs, so reviewers never leave the call they are working on." },
+              { x: 46.5, y: 62, title: "Colour carries meaning", body: "Highlighted phrases use the same colours as the markers on the audio timeline, so a moment can be found by reading or by listening." },
+              { x: 35, y: 87.5, title: "Moments on the timeline", body: "Coloured markers show where each flagged moment happens across the length of the call." },
+              { x: 84, y: 33, title: "Agent score at a glance", body: "Sentiment, call score and confidence, each compared with the previous week, beside the transcript." },
             ],
           },
         },
@@ -814,7 +819,42 @@ const qsap: Project = {
             { title: "Analyzer and dashboards", body: "Keyword clouds for English, Arabic and Urdu, phrase search, and BI dashboards for call volume, conversion, NPS and CSAT." },
           ],
         },
-        { kind: "shot", shot: { src: qsap2, alt: "Three screens in sequence: the call list, a call transcription and its call summary" } },
+        { kind: "shot", shot: { src: qsapMomentsBoard, alt: "Moments board with the metrics strip and gauges for abusive speech, Arabic profanity and profanity specs, grouped by Qorden compliance and Arabic calls" } },
+        {
+          kind: "pair",
+          shots: [
+            { src: qsapCalls, alt: "Calls list with the metrics strip, each call's agent, score bar, time stamp and a view transcription button" },
+            { src: qsapCallScorecard, alt: "Call scorecard listing greetings, introduction and verification checks with examples, threshold, matching transcript line, score gauge and pass or fail" },
+          ],
+        },
+        {
+          kind: "pair",
+          shots: [
+            { src: qsapQaScorecard, alt: "QA scorecard with compliance, CSAT, red flags and script adherence, and agents listed by team with recent evaluations and an assign training button" },
+            { src: qsapTeamsCoaching, alt: "Teams auto coaching with evaluations done, in progress and overdue, and a table of agents with team and QA score" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "flow",
+      nav: "User flow",
+      title: "From a flagged call to a coached agent",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "The core loop runs across two roles. A QA analyst signs in, scans the moments board, opens a call, reads the transcription and scorecard, then flags the agent on the QA scorecard. A supervisor picks it up from there with teams auto coaching, coaching playbooks and the dashboard.",
+          ],
+        },
+        {
+          kind: "shot",
+          shot: {
+            src: qsapUserFlow,
+            natural: true,
+            alt: "Qorden QSAP user flow in nine numbered screens. The QA analyst row: sign in, moments board and calls; then, after the analyst opens a call, transcription, call scorecard and QA scorecard. An arrow labelled agent flagged for coaching leads to the supervisor row: teams auto coaching, coaching playbooks and the dashboard",
+          },
+        },
       ],
     },
     {
@@ -837,12 +877,12 @@ const qsap: Project = {
         {
           kind: "shot",
           shot: {
-            src: qsap3,
-            alt: "A BI dashboard with call volume, conversion, NPS and CSAT, team bar charts and a sentiment donut",
+            src: qsapDashboard,
+            alt: "BI dashboard with language, agent and date range filters, call volume, conversion, NPS and CSAT, calls per moment by team and a sentiment donut",
             notes: [
-              { x: 37, y: 29, title: "Scope first", body: "Language, agent and date range are set before any chart is read, so every number on the page answers the same question." },
-              { x: 17.5, y: 38.5, title: "Numbers managers ask for", body: "Call volume, conversion, NPS and CSAT sit together in one row at the top." },
-              { x: 80, y: 72, title: "Sentiment in one shape", body: "A single donut shows the positive and negative split across all calls." },
+              { x: 50, y: 18, title: "Scope first", body: "Language, agent and date range are set before any chart is read, so every number on the page answers the same question." },
+              { x: 23, y: 31, title: "Numbers managers ask for", body: "Call volume, conversion, NPS and CSAT sit together in one row at the top." },
+              { x: 92, y: 60, title: "Sentiment in one shape", body: "A single donut shows the positive and negative split across all calls." },
             ],
           },
         },
@@ -862,7 +902,7 @@ const qsap: Project = {
           ],
         },
         { kind: "shot", shot: { src: qsapMap, natural: true, alt: "Product user story map: Qorden branches into moments board, calls, QA scorecard, BI dashboards, moments and side navigation, with links between related modules" } },
-        { kind: "shot", shot: { src: qsap4, alt: "Coaching playbooks list with company, team, language, events and checklists" } },
+        { kind: "shot", shot: { src: qsapSignIn, alt: "Sign in as a focused modal over the blurred QA scorecard, with email, password, remember me and forgot password" } },
       ],
     },
     {
