@@ -41,10 +41,14 @@ import qsapPersona from "@/assets/images/qsap-persona.webp";
 import qsapMap from "@/assets/images/qsap-map.webp";
 import hofCover from "@/assets/images/hof-cover.webp";
 import hof1 from "@/assets/images/hof-1.webp";
-import hof2 from "@/assets/images/hof-2.webp";
-import hof3 from "@/assets/images/hof-3.webp";
 import hof4 from "@/assets/images/hof-4.webp";
-import hof5 from "@/assets/images/hof-5.webp";
+import hofWorkspace from "@/assets/images/hof-workspace.webp";
+import hofAnalytics from "@/assets/images/hof-analytics.webp";
+import hofClientProfile from "@/assets/images/hof-client-profile.webp";
+import hofTeamView from "@/assets/images/hof-team-view.webp";
+import hofDocuments from "@/assets/images/hof-documents.webp";
+import hofSignIn from "@/assets/images/hof-sign-in.webp";
+import hofReports from "@/assets/images/hof-reports.webp";
 import hofLight from "@/assets/images/hof-light.webp";
 import hofDark from "@/assets/images/hof-dark.webp";
 import marketproCover from "@/assets/images/marketpro-cover.webp";
@@ -896,7 +900,7 @@ const hofcrm: Project = {
   onColor: "light",
   summary: "A CRM for an immigration consultancy: clients, visa cases, documents, deadlines and conversations in one workspace.",
   subtitle: "A CRM for an immigration consultancy, from first call to approved visa",
-  cover: { src: hofCover, alt: "HOF Global CRM workspace with action items, follow ups, calendar and daily progress, on a MacBook against a light lavender background" },
+  cover: { src: hofCover, focus: "left center", alt: "HOF Global CRM on three devices: a client profile on a tablet, My Workspace with a monthly target, action items and follow ups on a monitor, and the analytics overview on a laptop" },
   meta: [
     { label: "Role", value: "Product designer, contract" },
     { label: "Service", value: "CRM web app design" },
@@ -916,7 +920,18 @@ const hofcrm: Project = {
             "I designed the CRM the team works in: one place for clients, cases, documents, deadlines and conversations.",
           ],
         },
-        { kind: "shot", shot: { src: hof5, alt: "Documents screen showing totals for pending review, verified, missing and expiring soon, with each client's documents, status, AI verification and compliance" } },
+        {
+          kind: "shot",
+          shot: {
+            src: hofWorkspace,
+            alt: "My Workspace on a monitor: today's date, a monthly target at 73 percent, a high priority action item, suggested follow ups marked overdue, the day's calendar, talk time and attendance",
+            notes: [
+              { x: 44, y: 46.4, title: "What is urgent", body: "Action items lead with the most urgent client, with Call and View Details right on the card." },
+              { x: 46.5, y: 58.6, title: "Who needs a follow up", body: "Suggested follow ups are counted as critical or due soon, and each name shows how overdue it is." },
+              { x: 57, y: 46.4, title: "What is next", body: "The day's calendar sits beside the work, with meetings, tasks and free time summed up in one line." },
+            ],
+          },
+        },
       ],
     },
     {
@@ -961,7 +976,13 @@ const hofcrm: Project = {
             { title: "Eligibility and case tracking", body: "Assessment views help case managers judge an applicant's eligibility and follow each visa case and its documents." },
           ],
         },
-        { kind: "shot", shot: { src: hof2, alt: "Three screens in sequence: the contacts list, a client profile and the documents view" } },
+        {
+          kind: "pair",
+          shots: [
+            { src: hofClientProfile, alt: "A client profile on a monitor: Liam Carter, an EB-2 NIW applicant, with quick actions, tabs for activities, notes, emails, calls, tasks, WhatsApp and meetings, and personal, professional, family and immigration details" },
+            { src: hofDocuments, alt: "Documents on a monitor: totals for pending review, verified, missing and expiring soon, and a table of client documents with deal, status, AI verification and compliance" },
+          ],
+        },
       ],
     },
     {
@@ -999,6 +1020,7 @@ const hofcrm: Project = {
             ],
           },
         },
+        { kind: "shot", shot: { src: hofSignIn, alt: "The HOF Global CRM sign in on a laptop: an email field, a terms checkbox, a Sign in button and Google as another option, over a purple gradient" } },
         {
           kind: "shot",
           shot: {
@@ -1010,6 +1032,49 @@ const hofcrm: Project = {
               { x: 49.8, y: 78.8, title: "A way out", body: "Take a break instead links the check to the break schedule already in the sidebar." },
             ],
           },
+        },
+      ],
+    },
+    {
+      id: "flow",
+      nav: "User flow",
+      title: "Two journeys through one CRM",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "The CRM serves two kinds of people. Consultants work cases all day, from signing in to collecting a client's documents. Managers step back and watch the whole team: who is busy, which deals are at risk, and how the numbers are moving.",
+          ],
+        },
+        {
+          kind: "steps",
+          title: "The consultant journey",
+          items: [
+            { title: "Sign in and verify", body: "Sign in with an email, then confirm a code sent to it." },
+            { title: "Workspace", body: "The day starts with action items, follow ups and the calendar." },
+            { title: "Leads", body: "Open leads to find who to contact next." },
+            { title: "Client profile", body: "Personal, professional, family and immigration details in one record." },
+            { title: "Log activity", body: "Calls, notes, emails, tasks, WhatsApp and meetings land in one timeline." },
+            { title: "Deals", body: "A client's case moves forward as a deal." },
+            { title: "Documents", body: "Every file carries its status, AI verification and compliance check." },
+          ],
+        },
+        {
+          kind: "steps",
+          title: "The manager journey",
+          items: [
+            { title: "Managers View", body: "Each team member's calls, tasks, flags and idle time in one place." },
+            { title: "Deal Risk Monitor", body: "Cases counted as breached, at risk or on track against their stage window." },
+            { title: "Analytics", body: "Contacts, active deals, conversion and revenue, with activity over time and top agents." },
+            { title: "Reports", body: "A library of standard reports to view or download, and custom reports when needed." },
+          ],
+        },
+        {
+          kind: "pair",
+          shots: [
+            { src: hofTeamView, alt: "The managers' compliance view on a laptop: team performance cards with calls, tasks, flags and idle time for each person, tasks with overdue times, today's schedule, progress counts and attendance" },
+            { src: hofReports, alt: "The reports library on a tablet: sales pipeline, contact engagement, revenue forecast, team performance, lead source analysis and monthly activity summary, each with a chart, View Report and Download" },
+          ],
         },
       ],
     },
@@ -1026,7 +1091,7 @@ const hofcrm: Project = {
             { title: "System, states and themes", body: "Built shared status components and section patterns, covered empty and edge states, then carried every screen into a dark theme." },
           ],
         },
-        { kind: "shot", shot: { src: hof3, alt: "Analytics overview with total contacts, active deals, conversion rate, revenue, activity charts and top performing agents" } },
+        { kind: "shot", shot: { src: hofAnalytics, alt: "Analytics overview on a laptop: total contacts, active deals, conversion rate and revenue, a multi line activity chart for calls, emails, tasks, meetings and texts, monthly revenue, top performing agents and recent activity" } },
       ],
     },
     {
