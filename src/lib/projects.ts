@@ -51,6 +51,12 @@ import hofSignIn from "@/assets/images/hof-sign-in.webp";
 import hofReports from "@/assets/images/hof-reports.webp";
 import hofUserFlow from "@/assets/images/hof-user-flow.webp";
 import hofScreenMap from "@/assets/images/hof-screen-map.webp";
+import qordenateScreenMap from "@/assets/images/qordenate-screen-map.webp";
+import dubbixMobileScreenMap from "@/assets/images/dubbix-mobile-screen-map.webp";
+import dubbixWebScreenMap from "@/assets/images/dubbix-web-screen-map.webp";
+import dubbixStudioScreenMap from "@/assets/images/dubbix-studio-screen-map.webp";
+import kybScreenMap from "@/assets/images/thekyb-screen-map.webp";
+import marketproScreenMap from "@/assets/images/marketpro-screen-map.webp";
 import hofLight from "@/assets/images/hof-light.webp";
 import hofDark from "@/assets/images/hof-dark.webp";
 import marketproCover from "@/assets/images/marketpro-cover.webp";
@@ -525,6 +531,25 @@ const qordenate: Project = {
             { src: qordenateRecap, alt: "A meeting summary card in Arabic and English" },
             { src: qordenatePodcast, alt: "A podcast recording in the browser with two guests on screen" },
           ],
+        },
+      ],
+    },
+    {
+      id: "flow",
+      nav: "User flow",
+      title: "Every screen at a glance",
+      blocks: [
+        {
+          kind: "text",
+          body: ["The whole flow in one view, from the first tap to the meeting recap, with every mode that hangs off home."],
+        },
+        {
+          kind: "shot",
+          shot: {
+            src: qordenateScreenMap,
+            natural: true,
+            alt: "User flow of Qordenate. A host or guest opens Home, picks Join or New Meet, joins in the browser with nothing to install, sets language and voice once in AI Preferences, then enters the meeting with live voice translation in up to 9 languages and captions. From the meeting they can use VoiceBridge or multilingual chat, and the meeting ends in a smart recap. Home also leads to Webinar, Podcasts and Admin and security",
+          },
         },
       ],
     },
@@ -1254,6 +1279,25 @@ const marketpro: Project = {
       ],
     },
     {
+      id: "flow",
+      nav: "Site map",
+      title: "Every page at a glance",
+      blocks: [
+        {
+          kind: "text",
+          body: ["Every page on the new site, numbered from the homepage down, with notes on what each one has to prove."],
+        },
+        {
+          kind: "shot",
+          shot: {
+            src: marketproScreenMap,
+            natural: true,
+            alt: "Dark site map of the Market Pro website with numbered wireframe cards. The homepage, with notes on the hero, services, numbers, allies and case studies, leads to creative services, About us, ideas, careers and contact us. Creative services and About us list their sections, and a note on About us covers results in numbers and trust",
+          },
+        },
+      ],
+    },
+    {
       id: "process",
       nav: "Process",
       title: "Design process",
@@ -1486,6 +1530,18 @@ const kyb: Project = {
           ],
         },
         { kind: "shot", shot: { src: kybPricing, alt: "The pricing page on a laptop: The KYB Pricing Plan, three dark green cards reading 95% service uptime, 85% time reduction per business onboarding and 50% cost reduction per KYB check, and a Why choose The KYB section" } },
+        {
+          kind: "text",
+          body: ["Every page on the site, numbered from the homepage down, with notes on what each one has to do."],
+        },
+        {
+          kind: "shot",
+          shot: {
+            src: kybScreenMap,
+            natural: true,
+            alt: "Site map of The KYB website with numbered wireframe cards. The homepage, with notes on the hero and get demo, leads to business verification, UBO identification, data coverage with country pages, About us, pricing, try now and log in. Each lists its sections, try now leads to the sign up form, and log in leads to the dashboard. Industries, use cases, resources and contact us sit in the nav",
+          },
+        },
       ],
     },
     {
@@ -1768,6 +1824,18 @@ const dubbixMobile: Project = {
             { title: "Preview and export", body: "The dubbed video, with required and available credits beside it." },
           ],
         },
+        {
+          kind: "text",
+          body: ["Beyond the dubbing journey, this flow shows the whole app, from the first sign in to an exported dub."],
+        },
+        {
+          kind: "shot",
+          shot: {
+            src: dubbixMobileScreenMap,
+            natural: true,
+            alt: "User flow of the Dubbix mobile app. Start, sign in with email, Google or Apple, tell us about you, then home and the tab bar. Columns for home, tool tabs, help and states. The dubbing column runs from project details and adding the video to an are you sure check, then the render queue, preview and export, and the end",
+          },
+        },
       ],
     },
     {
@@ -1916,6 +1984,18 @@ const dubbixWeb: Project = {
             { title: "Edit speakers and generate", body: "A script for each speaker, line by line with timestamps, a voice for each speaker and the video preview." },
             { title: "Pick from the voice library", body: "A visual grid of voices, filtered by language and gender." },
           ],
+        },
+        {
+          kind: "text",
+          body: ["Beyond the dubbing journey, this flow shows every tool in the left rail, with the dubbing path in full."],
+        },
+        {
+          kind: "shot",
+          shot: {
+            src: dubbixWebScreenMap,
+            natural: true,
+            alt: "User flow of the Dubbix web app with wireframe screens. The user opens Dubbix, signs in, reaches home, then picks a tool: text to speech, speech to speech, accent, create new project, video summarizer, all voices or settings. Dubbing continues by adding the video from upload, YouTube, Google Drive or record, then guidelines, the dubbing editor and generating the dub",
+          },
         },
       ],
     },
@@ -2068,6 +2148,18 @@ const dubbixStudio: Project = {
             { title: "Translate the video", body: "Turn on translation, choose languages, and get each version in its own tab." },
             { title: "Fine tune in the editor", body: "Trim, and add text, media, stickers and audio on a timeline with several tracks." },
           ],
+        },
+        {
+          kind: "text",
+          body: ["Beyond the main journey, this flow shows all five modes from one home screen."],
+        },
+        {
+          kind: "shot",
+          shot: {
+            src: dubbixStudioScreenMap,
+            natural: true,
+            alt: "User flow of Dubbix Studio. Start, home, generate video and project details with mode, duration, resolution and credits, then a pick a mode decision. Five lanes follow: Auto mode, Ad Maker, image generation, translation and the timeline editor, each with its steps, ending at finish. Blue boxes are screens and orange boxes are user input",
+          },
         },
       ],
     },
