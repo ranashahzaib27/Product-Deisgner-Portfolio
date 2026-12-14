@@ -15,6 +15,19 @@ import dubbixWebScreens from "@/assets/images/dubbix-web-screens.webp";
 import dubbixStudioCover from "@/assets/images/dubbix-studio-cover.webp";
 import dubbixStudioFlow from "@/assets/images/dubbix-studio-flow.webp";
 import dubbixStudioScreens from "@/assets/images/dubbix-studio-screens.webp";
+import qordenWebCover from "@/assets/images/qorden-web-cover.webp";
+import qordenWebHome from "@/assets/images/qorden-web-home.webp";
+import qordenWebHomeScroll from "@/assets/images/qorden-web-home-scroll.webp";
+import qordenWebSiteFlow from "@/assets/images/qorden-web-site-flow.webp";
+import qordenWebPlatform from "@/assets/images/qorden-web-platform.webp";
+import qordenWebQordenate from "@/assets/images/qorden-web-qordenate.webp";
+import qordenWebDubbix from "@/assets/images/qorden-web-dubbix.webp";
+import qordenWebQsap from "@/assets/images/qorden-web-qsap.webp";
+import qordenWebQdub from "@/assets/images/qorden-web-qdub.webp";
+import qordenWebSolution from "@/assets/images/qorden-web-solution.webp";
+import qordenWebPricing from "@/assets/images/qorden-web-pricing.webp";
+import qordenWebAbout from "@/assets/images/qorden-web-about.webp";
+import qordenWebContact from "@/assets/images/qorden-web-contact.webp";
 import kybCover from "@/assets/images/kyb-cover.webp";
 import kybHome from "@/assets/images/kyb-home.webp";
 import kybHomeScroll from "@/assets/images/kyb-home-scroll.webp";
@@ -1644,6 +1657,216 @@ const kyb: Project = {
 
 /* ------------------------------------------------------------------ */
 
+const qordenWebsite: Project = {
+  slug: "qorden-website",
+  headline: "Redesigned the Qorden.ai website, one desktop site that explains four AI language products and the shared engine underneath them",
+  role: "Web designer",
+  platforms: ["Website"],
+  sector: "AI language technology",
+  glance: {
+    problem: "Qorden sells four products, Qordenate, Dubbix, QDub and QSAP, built on one language engine. The website had to show them as one platform while still giving each product, industry and buyer a clear page of its own.",
+    did: "Designed the desktop marketing site at 1440 px: the homepage, the Qorden OS platform page, a page for each of the four products, 11 solution pages, pricing, about, careers, contact, blog, newsroom, whitepapers, knowledge base, events, webinar, the mega menu and a design system page.",
+    outcome: "A complete set of desktop designs, 25 pages, that take a visitor from the first visit to a conversation with sales.",
+  },
+  highlights: [
+    { value: 25, label: "pages designed" },
+    { value: 4, label: "product pages" },
+    { value: 11, label: "solution pages" },
+  ],
+  name: "Qorden.ai website",
+  years: "",
+  discipline: "Web design",
+  tags: ["Web"],
+  color: "#141C4A",
+  onColor: "light",
+  summary: "The marketing website for Qorden, an AI platform for multilingual meetings, dubbing, voice translation and speech analytics.",
+  subtitle: "One website for four products and the engine they share",
+  cover: { src: qordenWebCover, focus: "right center", alt: "The Qorden website on three devices: the homepage reading Communication now has an ecosystem on a monitor, the Qordenate product page on a laptop, and the QSAP product page on a tablet" },
+  meta: [
+    { label: "Role", value: "Web designer" },
+    { label: "Service", value: "Website design" },
+    { label: "Platform", value: "Desktop web" },
+    { label: "Industry", value: "AI language technology" },
+  ],
+  sections: [
+    {
+      id: "overview",
+      nav: "Overview",
+      title: "Overview",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Qorden builds AI for language. Qordenate runs multilingual video meetings, Dubbix dubs video into other languages, QDub translates live speech and QSAP analyses contact centre calls. All four run on one shared language engine.",
+            "I redesigned the Qorden.ai marketing website. Its job is to present the four products as one platform, explain each of them to the people who would buy it, and lead every visitor towards a demo or a conversation with sales.",
+          ],
+        },
+        {
+          kind: "shot",
+          shot: {
+            src: qordenWebHome,
+            alt: "The top of the Qorden homepage: the headline Communication now has an ecosystem, buttons to explore the platform and see a live demo, and a row of cards for Qordenate, real time translation, multilingual chat, VoiceBridge and webinar",
+            notes: [
+              { x: 66, y: 20, title: "Three ideas first", body: "A small label names what the platform stands for before the headline." },
+              { x: 70, y: 34, title: "One platform, not four", body: "The headline sells the ecosystem, so every product reads as part of one whole." },
+              { x: 71, y: 48.5, title: "Two clear paths", body: "Explore the platform for readers, see a live demo for buyers who are ready." },
+              { x: 21, y: 72, title: "Products as people", body: "Photo cards show each feature in use by a real speaker, not as an abstract icon." },
+            ],
+          },
+        },
+      ],
+    },
+    {
+      id: "problem",
+      nav: "Problem",
+      title: "The problem",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Four products with four audiences can easily become four separate websites under one logo. A meeting host, a video creator, a traveller and a contact centre manager each arrive with a different question.",
+            "At the same time, the main thing that sets Qorden apart is what they share: one language engine underneath everything. The website had to keep that story in view while each product page did its own selling.",
+          ],
+        },
+        {
+          kind: "items",
+          columns: 2,
+          items: [
+            { title: "Who it is for", body: "Teams and enterprises, creators and agencies, contact centres, learning and development, and anyone who needs to speak across languages." },
+            { title: "What it had to do", body: "Explain the platform once, give every product and industry its own page, and bring each path back to a demo, pricing or contact." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "pages",
+      nav: "Key pages",
+      title: "From first visit to a conversation with sales",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "The site follows the path a visitor takes. They explore the platform, a product and a solution for their industry, then decide on pricing, learn about the company and get in touch.",
+          ],
+        },
+        { kind: "shot", shot: { src: qordenWebSiteFlow, natural: true, alt: "The Qorden site flow in eight pages: Home, Platform, Product Qordenate and Solution contact centre under Explore, then Pricing, About us, Careers and Contact us under Decide and get in touch" } },
+        {
+          kind: "items",
+          columns: 2,
+          items: [
+            { title: "Platform, Qorden OS", body: "Language built in, not bolted on. The page explains the shared engine: one engine, one standard, one roadmap, and the four products that sit on top of it." },
+            { title: "Product pages", body: "Each product opens with a dark hero that shows the product itself, then a row of feature tabs and a section for every capability." },
+          ],
+        },
+        {
+          kind: "pair",
+          shots: [
+            { src: qordenWebPlatform, alt: "The Qorden OS platform page: the headline Language built in. Not bolted on. with buttons to try the products or explore more" },
+            { src: qordenWebQordenate, alt: "The Qordenate product page: a dark blue hero reading A meeting where everyone is actually in the meeting, meeting tiles for live translate, schedule, podcasts and webinar, and feature tabs below" },
+          ],
+        },
+        {
+          kind: "text",
+          body: [
+            "The four product pages share one structure but each has its own colour, taken from the product's brand: blue for Qordenate and QSAP, purple for Dubbix and pink for QDub. A visitor always knows which product they are reading about.",
+          ],
+        },
+        {
+          kind: "pair",
+          shots: [
+            { src: qordenWebDubbix, alt: "The Dubbix product page: a dark purple hero reading Your video. Every language. One platform. with a grid of dubbing tools" },
+            { src: qordenWebQdub, alt: "The QDub product page: a pink hero reading Talk to anyone. In any language. Right now. with a phone showing a translated conversation and app store buttons" },
+          ],
+        },
+        {
+          kind: "items",
+          columns: 2,
+          items: [
+            { title: "QSAP", body: "The contact centre product leads with the gap it closes: most teams review only a small sample of their calls. The hero shows agent scores, sentiment and a live transcript." },
+            { title: "Solution pages", body: "Eleven pages tell the same products through one industry or team. The contact centre page explains why sampling is not QA and who it affects, then shows the QSAP dashboard." },
+          ],
+        },
+        {
+          kind: "pair",
+          shots: [
+            { src: qordenWebQsap, alt: "The QSAP product page: a deep blue hero reading You review just 3% of calls; 97% are missed., with agent score rings, a sentiment chart and a transcript" },
+            { src: qordenWebSolution, alt: "The contact centre solution page: the headline You are reviewing 3% of calls. Compliance risk lives in the other 97%., with cards for performance, total calls, red flags and success rate" },
+          ],
+        },
+        {
+          kind: "text",
+          body: [
+            "Pricing switches between the four products with one row of tabs, then shows plans side by side and a full comparison table. About us and Contact us close the path: the mission, the journey and core values, then a short form with an email address and the office on a map.",
+          ],
+        },
+        { kind: "shot", shot: { src: qordenWebPricing, alt: "The pricing page: Plans and pricing for Qorden apps and more, tabs for Qordenate, Dubbix, QSAP and QDub, a monthly and annual switch, and six plan cards from Basic to Webinar" } },
+        {
+          kind: "pair",
+          shots: [
+            { src: qordenWebAbout, alt: "The About us page: Building the World's Multilingual Communication Platform, with buttons to explore products and talk to the team" },
+            { src: qordenWebContact, alt: "The Contact us page: Let's Talk About Bridging Languages, Together!, with an email card on the left and a form for name, email, company and phone on the right" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "homepage",
+      nav: "Homepage",
+      title: "A homepage that moves from one engine to four products",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "The homepage starts with the platform and the cost of the problem: meetings where people fall behind, videos that only reach one language, calls nobody reviews. Then an ecosystem wheel places all four products around the shared core.",
+            "Below that, each product gets a full card with its own colour and a link to its page, followed by use cases by industry, partners and certifications, a security section and the footer with every product and solution.",
+          ],
+        },
+        { kind: "shot", shot: { src: qordenWebHomeScroll, natural: true, alt: "The full Qorden homepage in three columns, top to bottom: the hero and product cards, language gaps, the ecosystem wheel, cards for Qordenate, Dubbix, QDub and QSAP, use cases by industry, partners, security, and the footer" } },
+      ],
+    },
+    {
+      id: "design",
+      nav: "Design system",
+      title: "Design system",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Blue for the platform", body: "A bright blue carries the Qorden brand: buttons, links and the key word in a headline, such as ecosystem." },
+            { title: "A colour per product", body: "Product pages and cards borrow each product's own colour, so the four stay distinct inside one site." },
+            { title: "Light pages, dark heroes", body: "Platform and company pages stay light and calm. Product heroes turn dark, so the product interface stands out." },
+            { title: "One page pattern", body: "Every page opens with a breadcrumb, a headline, one line of support and one or two actions. Moving between 25 pages never needs relearning." },
+            { title: "Product as illustration", body: "Heroes show real interface pieces: meeting tiles, dubbing tools, agent scores and transcripts, instead of abstract art." },
+            { title: "Shared footer and menu", body: "A mega menu and a full footer list every product and solution, so any page is one click from the rest of the site." },
+          ],
+        },
+        {
+          kind: "swatches",
+          items: [
+            { hex: "#1F5AF0", name: "Qorden blue" },
+            { hex: "#141C4A", name: "Deep navy" },
+            { hex: "#F4F5F8", name: "Light grey" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "outcome",
+      nav: "Outcome",
+      title: "Outcome",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Qorden now has a website design that presents four products as one platform. A visitor can understand the shared engine, find the product and industry page that fits them, compare plans and reach sales in a few steps, across 25 desktop pages built on one system.",
+          ],
+        },
+      ],
+    },
+  ],
+};
+
 const iranzameen: Project = {
   slug: "iranzameen",
   headline: "Brought Persian cuisine to the shelf with packaging that pairs heritage motifs and modern type",
@@ -2266,7 +2489,7 @@ const dubbixStudio: Project = {
 /** The product deep dives, in the order the Dubbix page links them. */
 export const dubbixProducts: Project[] = [dubbixMobile, dubbixWeb, dubbixStudio];
 
-export const projects: Project[] = [dubbix, qordenate, qsap, hofcrm, marketpro, kyb, iranzameen];
+export const projects: Project[] = [dubbix, qordenate, qsap, hofcrm, marketpro, kyb, qordenWebsite, iranzameen];
 
 /** The hero deck is designed for four cards. */
 export const featured: Project[] = [dubbix, qordenate, marketpro, iranzameen];
