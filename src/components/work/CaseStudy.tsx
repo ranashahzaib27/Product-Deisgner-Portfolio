@@ -5,7 +5,8 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, Quotes } from "@phosphor-icons/rea
 import { Counter } from "@/components/ui/Counter";
 import { Fill } from "@/components/ui/Fill";
 import { Reveal } from "@/components/ui/Reveal";
-import { getNextProject, textOnDark, type Block, type Project } from "@/lib/projects";
+import { getNextProject, getProject, textOnDark, type Block, type Project } from "@/lib/projects";
+import { projectHref } from "@/lib/links";
 import { DubbixTiers } from "./DubbixTiers";
 import { Hotspots } from "./Hotspots";
 import { ScrollDepth } from "@/components/ui/ScrollScale";
@@ -15,16 +16,27 @@ import { ThemeSweep } from "./ThemeSweep";
 export function CaseStudy({ project: p }: { project: Project }) {
   const light = p.onColor === "light";
   const next = getNextProject(p.slug);
+  const parent = p.parent ? getProject(p.parent) : undefined;
 
   return (
     <article className="mx-auto max-w-6xl px-6 pt-24 pb-24">
-      <Link
-        href="/#work"
-        className="body-5 inline-flex min-h-11 items-center gap-2 rounded-full text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg"
-      >
-        <ArrowLeft size={16} aria-hidden />
-        All work
-      </Link>
+      {parent ? (
+        <Link
+          href={projectHref(parent.slug)}
+          className="body-5 inline-flex min-h-11 items-center gap-2 rounded-full text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg"
+        >
+          <ArrowLeft size={16} aria-hidden />
+          {parent.name} overview
+        </Link>
+      ) : (
+        <Link
+          href="/#work"
+          className="body-5 inline-flex min-h-11 items-center gap-2 rounded-full text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg"
+        >
+          <ArrowLeft size={16} aria-hidden />
+          All work
+        </Link>
+      )}
 
       {/* Shared element: the hero card morphs into this band */}
       <ViewTransition name={`project-${p.slug}`} share="morph" default="none">
@@ -34,7 +46,7 @@ export function CaseStudy({ project: p }: { project: Project }) {
         >
           <div className="px-3 pt-6 pb-8 sm:px-6 sm:pt-10">
             <p className="body-5">
-              {p.discipline} · {p.years}
+              {[parent && `Part of ${parent.name}`, p.discipline, p.years].filter(Boolean).join(" · ")}
             </p>
             <h1 className="heading-3 sm:heading-2 lg:heading-1 mt-3">{p.name}</h1>
             <p className="body-3 sm:title-2 mt-4 max-w-[680px]">{p.subtitle}</p>
@@ -363,5 +375,43 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
 
     case "tiers":
       return <DubbixTiers color={p.color} />;
+
+    case "related":
+      return (
+        <ul className="grid gap-3 md:grid-cols-3">
+          {b.slugs.map((slug) => {
+            const r = getProject(slug);
+            if (!r) return null;
+            return (
+              <li key={slug}>
+                <Link
+                  href={projectHref(r.slug)}
+                  data-cursor="View"
+                  className="group flex h-full flex-col overflow-hidden rounded-3xl border border-surface-3 bg-surface-1 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2"
+                >
+                  <span className="relative block aspect-[16/10] overflow-hidden">
+                    <Image
+                      src={r.cover.src}
+                      alt=""
+                      fill
+                      placeholder="blur"
+                      sizes="(min-width: 1152px) 290px, (min-width: 768px) 33vw, 100vw"
+                      className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                    />
+                  </span>
+                  <span className="flex flex-1 flex-col p-5">
+                    <span className="title-2 flex items-center justify-between gap-3">
+                      {r.name}
+                      <ArrowRight size={18} aria-hidden className="shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1" />
+                    </span>
+                    <span className="caption-2 mt-1 text-muted">{r.discipline}</span>
+                    <span className="body-6 mt-3 text-muted">{r.summary}</span>
+                  </span>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      );
   }
 }

@@ -2,14 +2,14 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { Page } from "@/components/layout/Page";
 import { CaseStudy } from "@/components/work/CaseStudy";
-import { getProject, projects } from "@/lib/projects";
+import { caseStudies, getProject } from "@/lib/projects";
 
 // Every case study is prerendered from generateStaticParams, so the page is
 // static. Unknown slugs block briefly and 404, which is the behaviour we want.
 export const instant = false;
 
 export function generateStaticParams() {
-  return projects.map((p) => ({ slug: p.slug }));
+  return caseStudies.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/work/[slug]">): Promise<Metadata> {

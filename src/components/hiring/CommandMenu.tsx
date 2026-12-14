@@ -33,7 +33,7 @@ import { useDialog } from "@/lib/dialog";
 import { useReduced } from "@/lib/hooks";
 import { projectHref, sectionHref } from "@/lib/links";
 import { dur, ease } from "@/lib/motion";
-import { projects } from "@/lib/projects";
+import { caseStudies } from "@/lib/projects";
 import { site } from "@/lib/site";
 import { useQuickView } from "./QuickView";
 
@@ -118,7 +118,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
   const theme = useTheme();
   const commands = useMemo<Command[]>(
     () => [
-      ...projects.map((p) => ({
+      ...caseStudies.map((p) => ({
         id: `p-${p.slug}`,
         group: "Projects" as const,
         label: p.name,

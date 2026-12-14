@@ -6,6 +6,15 @@ import dubbix2 from "@/assets/images/dubbix-2.webp";
 import dubbix3 from "@/assets/images/dubbix-3.webp";
 import dubbixAppMockup from "@/assets/images/dubbix-app-mockup.webp";
 import dubbixStudioMockup from "@/assets/images/dubbix-studio-mockup.webp";
+import dubbixMobileCover from "@/assets/images/dubbix-mobile-cover.webp";
+import dubbixMobileFlow from "@/assets/images/dubbix-mobile-flow.webp";
+import dubbixMobileScreens from "@/assets/images/dubbix-mobile-screens.webp";
+import dubbixWebCover from "@/assets/images/dubbix-web-cover.webp";
+import dubbixWebFlow from "@/assets/images/dubbix-web-flow.webp";
+import dubbixWebScreens from "@/assets/images/dubbix-web-screens.webp";
+import dubbixStudioCover from "@/assets/images/dubbix-studio-cover.webp";
+import dubbixStudioFlow from "@/assets/images/dubbix-studio-flow.webp";
+import dubbixStudioScreens from "@/assets/images/dubbix-studio-screens.webp";
 import qordenateCover from "@/assets/images/qordenate-cover.webp";
 import qordenateHub from "@/assets/images/qordenate-hub.webp";
 import qordenateTranslate from "@/assets/images/qordenate-translate.webp";
@@ -72,6 +81,8 @@ export type Block =
   | { kind: "pair"; shots: [Shot, Shot] }
   | { kind: "swatches"; items: { hex: string; name: string }[] }
   | { kind: "tiers" }
+  /** Cards that link to other case studies, by slug */
+  | { kind: "related"; slugs: string[] }
   | { kind: "themes"; light: Shot; dark: Shot; caption: string };
 
 export type Section = {
@@ -84,6 +95,8 @@ export type Section = {
 
 export type Project = {
   slug: string;
+  /** Set on a deep dive into one product of a larger project. It is linked from that project, not listed on its own. */
+  parent?: string;
   name: string;
   years: string;
   discipline: string;
@@ -210,6 +223,18 @@ const dubbix: Project = {
           ],
         },
         { kind: "tiers" },
+      ],
+    },
+    {
+      id: "products",
+      nav: "Deep dives",
+      title: "Each product in depth",
+      blocks: [
+        {
+          kind: "text",
+          body: ["Each Dubbix product has its own case study, with the user flow, the key screens and the decisions behind them."],
+        },
+        { kind: "related", slugs: ["dubbix-mobile", "dubbix-web", "dubbix-studio"] },
       ],
     },
     {
@@ -1349,12 +1374,481 @@ const iranzameen: Project = {
 
 /* ------------------------------------------------------------------ */
 
+/* ------------------------------------------------------------------ */
+/* Dubbix deep dives: one case study per product, linked from Dubbix. */
+
+const DUBBIX_FAMILY = "#7C4DFF";
+
+const dubbixMobile: Project = {
+  slug: "dubbix-mobile",
+  parent: "dubbix",
+  headline: "Every Dubbix tool in one app, where a dub or a voiceover starts in a few taps",
+  role: "Product designer, UX and UI",
+  platforms: ["iOS", "Android"],
+  sector: "AI video",
+  glance: {
+    problem: "Voicing, translating or dubbing content usually needed a desktop and several tools. On a phone, uploading a video, choosing languages and knowing what a job would cost was slow and unclear.",
+    did: "Designed the consumer app end to end: onboarding, sign in, five AI tools, pricing, settings, notifications, feedback and empty states, in a dark theme with a light variant.",
+    outcome: "One app with one form pattern for every tool, a seven step path from sign in to a dubbed video, and the cost of every job shown before it runs.",
+  },
+  highlights: [
+    { value: 5, label: "AI tools in one app" },
+    { value: 7, label: "steps from sign in to export" },
+    { value: 2, label: "themes, dark and light" },
+  ],
+  name: "Dubbix Mobile",
+  years: "",
+  discipline: "Mobile app design",
+  tags: ["Product"],
+  color: DUBBIX_FAMILY,
+  onColor: "light",
+  summary: "Dub, voice and summarise video from your phone, with the cost of every job shown up front.",
+  subtitle: "Dub, voice and summarise video from your phone",
+  cover: {
+    src: dubbixMobileCover,
+    alt: "Three Dubbix phones: a dubbed video with required credits and an export button, the home screen with recent projects and tool tabs, and the text to speech form",
+  },
+  meta: [
+    { label: "Role", value: "Product designer, UX and UI" },
+    { label: "Product", value: "Consumer AI app" },
+    { label: "Platforms", value: "iOS and Android" },
+    { label: "Themes", value: "Dark, with a light variant" },
+  ],
+  sections: [
+    {
+      id: "problem",
+      nav: "Problem",
+      title: "The problem and the goal",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Creators who want to voice, translate or dub content usually need a desktop and several tools. On a phone, uploading a video, choosing languages and knowing what a job will cost is slow and unclear.",
+            "The goal was to put every Dubbix tool in one app that is easy to use with one thumb, where a person can start a dub or a voiceover in a few taps and always knows the cost before it runs.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "users",
+      nav: "Users",
+      title: "Who it is for",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Solo creators", body: "Turning one video into several languages." },
+            { title: "Teams and institutions", body: "Picked in onboarding, producing training or marketing content." },
+            { title: "Learners", body: "Using the video summarizer to get through long videos faster." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "flow",
+      nav: "User flow",
+      title: "From sign in to a dubbed video in seven steps",
+      blocks: [
+        {
+          kind: "shot",
+          shot: {
+            src: dubbixMobileFlow,
+            natural: true,
+            alt: "Seven phone screens in a row, numbered one to seven: sign in, tell us about you, home, project details, add the video, confirm credits, and preview and export",
+          },
+        },
+        {
+          kind: "steps",
+          items: [
+            { title: "Sign in", body: "Email, Google or Apple, with Apple Pay and Google Pay shown up front." },
+            { title: "Tell us about you", body: "Who will you be creating for: yourself, a company or clients. The answer shapes the experience." },
+            { title: "Home", body: "Search, recent projects with their processing status, and tabs for every tool." },
+            { title: "Project details", body: "Title, source and dub languages, and lip sync or a cheaper option without it." },
+            { title: "Add the video", body: "Drag and drop, browse, paste a YouTube link or record live." },
+            { title: "Confirm credits", body: "An are you sure sheet states the credits the job will use before anything runs." },
+            { title: "Preview and export", body: "The dubbed video, with required and available credits beside it." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "screens",
+      nav: "Key screens",
+      title: "The four screens people use most",
+      blocks: [
+        {
+          kind: "shot",
+          shot: {
+            src: dubbixMobileScreens,
+            natural: true,
+            alt: "Four phone screens side by side: home, text to speech, the video summarizer and pricing",
+          },
+        },
+        {
+          kind: "items",
+          columns: 2,
+          items: [
+            { title: "Home", body: "Projects and their progress, with the five tools in a bottom tab bar: text, speech, accent, dubbing and the video summarizer." },
+            { title: "Text to speech", body: "A character counter, file upload, and language and voice pickers." },
+            { title: "Video summarizer", body: "Paste a link, pick languages, and get a transcript and a summary." },
+            { title: "Pricing", body: "Monthly or yearly plans with a comparison for every feature." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "decisions",
+      nav: "Decisions",
+      title: "Key design decisions",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Credits always visible", body: "A credits ring sits in every header, and a confirm sheet appears before any paid job." },
+            { title: "One form for every tool", body: "Title, languages, file, terms and a primary button, so learning one tool teaches the rest." },
+            { title: "The cheaper path, shown openly", body: "No lip sync, at half the price, sits next to lip sync instead of hiding in settings." },
+            { title: "A quick tutorial on each tool", body: "A button with a gradient outline gives help without leaving the screen." },
+            { title: "Designed states", body: "Alerts, feedback prompts for each tool, rate us prompts and notification states." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "visual",
+      nav: "Visual system",
+      title: "Visual system",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            "A dark base with a magenta to violet gradient for primary actions and highlights.",
+            "Green for success and the current plan, amber for credits and warnings, red for limits.",
+            "Rounded cards, soft glows and the same bottom tab bar on every screen.",
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const dubbixWeb: Project = {
+  slug: "dubbix-web",
+  parent: "dubbix",
+  headline: "A desktop studio where creators see, fix and voice every line of a dub before they generate",
+  role: "Product designer, UX and UI",
+  platforms: ["Web"],
+  sector: "AI video",
+  glance: {
+    problem: "Dubbing a video properly means handling several speakers, checking each translated line and choosing voices. Most tools hide that work behind one translate button, so results are hard to correct.",
+    did: "Designed the desktop web app: sign up and login, onboarding, home, six tools, the voice library, settings and render states, in a dark theme with a light variant.",
+    outcome: "A dubbing editor that shows the translation line by line for each speaker, with a voice for each speaker and a preview, before a single minute is spent.",
+  },
+  highlights: [
+    { value: 6, label: "tools in one workspace" },
+    { value: 6, label: "steps from sign in to a dubbed video" },
+    { value: 2, label: "themes, dark and light" },
+  ],
+  name: "Dubbix Web App",
+  years: "",
+  discipline: "Web app design",
+  tags: ["Product"],
+  color: DUBBIX_FAMILY,
+  onColor: "light",
+  summary: "One studio for voice, dubbing and lip sync, where every line of a dub can be checked and fixed first.",
+  subtitle: "One studio for voice, dubbing and lip sync",
+  cover: {
+    src: dubbixWebCover,
+    alt: "The Dubbix dubbing editor on a laptop: speakers and translated lines on the left, the video preview and a generate button on the right, with the voice library window behind",
+  },
+  meta: [
+    { label: "Role", value: "Product designer, UX and UI" },
+    { label: "Product", value: "AI voice and dubbing SaaS" },
+    { label: "Platform", value: "Desktop web" },
+    { label: "Themes", value: "Dark, with a light variant" },
+  ],
+  sections: [
+    {
+      id: "problem",
+      nav: "Problem",
+      title: "The problem and the goal",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "Dubbing a video properly means handling several speakers, checking each translated line and choosing voices. Most tools hide that work behind a single translate button, so results are hard to correct.",
+            "The goal was a desktop studio where creators and teams can see every line of a dub, fix it, pick a voice for each speaker and preview it before they generate.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "users",
+      nav: "Users",
+      title: "Who it is for",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Creators and marketers", body: "Localising their videos." },
+            { title: "Agencies and companies", body: "Producing content for clients." },
+            { title: "Casual users", body: "Trying text to speech or a YouTube transcript for free." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "flow",
+      nav: "User flow",
+      title: "From sign in to a dubbed video",
+      blocks: [
+        {
+          kind: "shot",
+          shot: {
+            src: dubbixWebFlow,
+            natural: true,
+            alt: "Six browser screens in two rows, numbered one to six: sign in, home, start a dubbing project, read the guidelines, edit speakers and generate, and pick from the voice library",
+          },
+        },
+        {
+          kind: "steps",
+          items: [
+            { title: "Sign in", body: "Email, Google or Apple, over a studio backdrop." },
+            { title: "Home", body: "Recent projects and tabs for text to speech, speech to speech, dubbing, accent and the video summarizer." },
+            { title: "Start a dubbing project", body: "Title, source and target languages, the lip sync choice, and the video from an upload, YouTube or Google Drive." },
+            { title: "Read the guidelines", body: "A short video and tips for clean results, before the upload." },
+            { title: "Edit speakers and generate", body: "A script for each speaker, line by line with timestamps, a voice for each speaker and the video preview." },
+            { title: "Pick from the voice library", body: "A visual grid of voices, filtered by language and gender." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "screens",
+      nav: "Key screens",
+      title: "The core tools, side by side",
+      blocks: [
+        {
+          kind: "shot",
+          shot: {
+            src: dubbixWebScreens,
+            natural: true,
+            alt: "Four browser screens in a grid: text to speech, speech to speech, the dubbing editor and the voice library",
+          },
+        },
+        {
+          kind: "items",
+          columns: 2,
+          items: [
+            { title: "Text to speech", body: "A large writing area, with upload, languages and voice in a panel on the right." },
+            { title: "Speech to speech", body: "Upload or record audio, with tips for a clean recording." },
+            { title: "Dubbing editor", body: "Language tabs, with speakers and lines on the left and the preview and generate button on the right." },
+            { title: "Voice library", body: "Illustrated avatars, each with a name and an accent." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "decisions",
+      nav: "Decisions",
+      title: "Key design decisions",
+      blocks: [
+        {
+          kind: "items",
+          columns: 2,
+          items: [
+            { title: "Minutes tracker in the header", body: "Usage is always visible, next to the upgrade button." },
+            { title: "Edit before you spend", body: "The dubbing editor shows the translation for every line before anything is generated." },
+            { title: "A left rail for tools", body: "One click between tools, with the active tool highlighted in the brand gradient." },
+            { title: "Guidance at the right moment", body: "Guidelines appear before the upload, not after a failed render." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "visual",
+      nav: "Visual system",
+      title: "Visual system",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            "A dark navy base, with a magenta to violet gradient for primary actions and the active nav item.",
+            "Amber for usage, pink accents for links and notes.",
+            "The same page frame everywhere: breadcrumb bar, page title, content card and legal footer.",
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+const dubbixStudio: Project = {
+  slug: "dubbix-studio",
+  parent: "dubbix",
+  headline: "From a prompt to a finished, translated video in one guided studio",
+  role: "Product designer, UX and UI",
+  platforms: ["Web"],
+  sector: "AI video",
+  glance: {
+    problem: "AI video takes many steps: a prompt, a script, images, a clip for each scene, then joining and editing. Across separate tools that loses context, and long jobs feel like a black box.",
+    did: "Designed the video generation web app: home, Auto mode, Ad Maker, Manual mode, image generation, the final merge and translation, a timeline editor, and pricing and subscription states.",
+    outcome: "A guided studio with a step tracker on every long page, where any scene can be regenerated without starting over and every version can be translated.",
+  },
+  highlights: [
+    { value: 3, label: "ways to create: Auto, Ad Maker and Manual" },
+    { value: 6, label: "steps from an idea to a translated video" },
+    { value: 2, label: "themes, dark and light" },
+  ],
+  name: "Dubbix Studio",
+  years: "",
+  discipline: "Web app design",
+  tags: ["Product"],
+  color: DUBBIX_FAMILY,
+  onColor: "light",
+  summary: "AI video generation from a prompt to a finished, translated video, with every step visible.",
+  subtitle: "From a prompt to a finished, translated video",
+  cover: {
+    src: dubbixStudioCover,
+    alt: "Dubbix Studio on a laptop: a media panel, a large video preview of a hiker in a misty forest, and a timeline with video, image and audio tracks, with the Ad Maker window behind",
+  },
+  meta: [
+    { label: "Role", value: "Product designer, UX and UI" },
+    { label: "Product", value: "AI video generation" },
+    { label: "Platform", value: "Desktop web" },
+    { label: "Themes", value: "Dark, with a light variant" },
+  ],
+  sections: [
+    {
+      id: "problem",
+      nav: "Problem",
+      title: "The problem and the goal",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "AI video generation takes many steps: a prompt, a script, images, a clip for each scene, then joining and editing. Doing this across separate tools loses context, and long jobs feel like a black box.",
+            "The goal was to turn a prompt into a finished, translated video in one guided studio, where every step is visible and any scene can be regenerated without starting over.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "users",
+      nav: "Users",
+      title: "Who it is for",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Marketers", body: "Making short ads with Ad Maker." },
+            { title: "Creators", body: "Who want a fast video from a prompt, in Auto mode." },
+            { title: "Editors", body: "Who want control of every scene, in Manual mode and the timeline editor." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "flow",
+      nav: "User flow",
+      title: "From an idea to a translated video",
+      blocks: [
+        {
+          kind: "shot",
+          shot: {
+            src: dubbixStudioFlow,
+            natural: true,
+            alt: "Six browser screens in two rows, numbered one to six: home, describe the idea, generate images and clips, merge the scenes, translate the video, and fine tune in the editor",
+          },
+        },
+        {
+          kind: "steps",
+          items: [
+            { title: "Home", body: "Project cards with live render progress, and a generate video entry point." },
+            { title: "Describe the idea", body: "A prompt plus reference images, then a generated script." },
+            { title: "Generate images and clips", body: "Choose a model and an aspect ratio, generate images, then a video for each scene." },
+            { title: "Merge the scenes", body: "Stitch the clips into one video, pick an export format and export." },
+            { title: "Translate the video", body: "Turn on translation, choose languages, and get each version in its own tab." },
+            { title: "Fine tune in the editor", body: "Trim, and add text, media, stickers and audio on a timeline with several tracks." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "screens",
+      nav: "Key screens",
+      title: "Long pages that stay easy to follow",
+      blocks: [
+        {
+          kind: "shot",
+          shot: {
+            src: dubbixStudioScreens,
+            natural: true,
+            alt: "Three browser screens side by side: image generation with a six step tracker, Ad Maker media with generated images and videos, and the final merge with original and translated tabs",
+          },
+        },
+        {
+          kind: "items",
+          columns: 2,
+          items: [
+            { title: "Image generation", body: "A six step tracker: prompt, script and scenes, scene to video, adjustments, clip manager and final merge." },
+            { title: "Ad Maker media", body: "Prompt, target image and model on the left, a large preview on the right, and the results below." },
+            { title: "Final merge and translation", body: "Original and translated versions as tabs, with export settings beside the player." },
+            { title: "Timeline editor", body: "A media library, the preview, and video, image and audio tracks." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "decisions",
+      nav: "Decisions",
+      title: "Key design decisions",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "A step tracker on every long page", body: "People always know where they are in a job that takes minutes." },
+            { title: "Scene cards with model labels", body: "Each clip shows its length and AI model, with regenerate and download actions." },
+            { title: "Help in the header", body: "Prompt guidelines and a quick tutorial are one click away on every page." },
+            { title: "Project details on demand", body: "A modal shows the mode, duration, resolution, scenes and credits used." },
+            { title: "Usage up front", body: "The minutes tracker stays in the header, next to the upgrade button." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "visual",
+      nav: "Visual system",
+      title: "Visual system",
+      blocks: [
+        {
+          kind: "list",
+          items: [
+            "Shares the Dubbix brand: a dark base, the magenta to violet gradient, and green for ready states.",
+            "Rich imagery in cards makes the generated content the focus of each page.",
+          ],
+        },
+      ],
+    },
+  ],
+};
+
+/** The product deep dives, in the order the Dubbix page links them. */
+export const dubbixProducts: Project[] = [dubbixMobile, dubbixWeb, dubbixStudio];
+
 export const projects: Project[] = [dubbix, qordenate, qsap, hofcrm, marketpro, iranzameen];
 
 /** The hero deck is designed for four cards. */
 export const featured: Project[] = [dubbix, qordenate, marketpro, iranzameen];
 
-export const getProject = (slug: string) => projects.find((p) => p.slug === slug);
+/** Every case study page in reading order: each project, followed by its product deep dives. */
+export const caseStudies: Project[] = projects.flatMap((p) => [p, ...dubbixProducts.filter((c) => c.parent === p.slug)]);
+
+export const getProject = (slug: string) => caseStudies.find((p) => p.slug === slug);
 
 /** The cover plus every cropped screenshot in the case study, for card media. */
 export const getMedia = (p: Project, max = 4): Shot[] => {
@@ -1377,7 +1871,7 @@ export const getAllShots = (): ProjectShot[] => {
     seen.add(shot.src.src);
     out.push({ shot, project });
   };
-  for (const p of projects) {
+  for (const p of caseStudies) {
     add(p.cover, p);
     for (const sec of p.sections)
       for (const b of sec.blocks) {
@@ -1391,8 +1885,8 @@ export const getAllShots = (): ProjectShot[] => {
 };
 
 export const getNextProject = (slug: string) => {
-  const i = projects.findIndex((p) => p.slug === slug);
-  return projects[(i + 1) % projects.length];
+  const i = caseStudies.findIndex((p) => p.slug === slug);
+  return caseStudies[(i + 1) % caseStudies.length];
 };
 
 export const dubbixTiers = {

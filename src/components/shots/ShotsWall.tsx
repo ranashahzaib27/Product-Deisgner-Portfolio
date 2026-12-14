@@ -24,7 +24,7 @@ export function ShotsWall() {
   const reduced = useReduced();
   const [filter, setFilter] = useState("all");
   const [open, setOpen] = useState<number | null>(null);
-  const visible = useMemo(() => shots.filter((s) => filter === "all" || s.project.slug === filter), [filter]);
+  const visible = useMemo(() => shots.filter((s) => filter === "all" || (s.project.parent ?? s.project.slug) === filter), [filter]);
 
   return (
     <>
