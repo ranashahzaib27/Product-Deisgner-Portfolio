@@ -83,10 +83,10 @@ const results = [
 export function MarketProResults() {
   return (
     <section aria-labelledby="results-title" className="mx-auto max-w-6xl px-6 py-24">
-      <Reveal className="rounded-3xl border border-surface-3 bg-black p-6 sm:p-10">
+      <Reveal className="theme-dark rounded-3xl border border-surface-3 bg-bg p-6 sm:p-10">
         <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
           <div className="max-w-[680px]">
-            <p className="caption-1 inline-flex items-center gap-2 rounded-full bg-marketpro px-3 py-1 text-black">
+            <p className="caption-1 inline-flex items-center gap-2 rounded-full bg-marketpro px-3 py-1 text-pure-black">
               Market Pro, 2023 to 2024
             </p>
             <h2 id="results-title" className="heading-4 sm:heading-3 lg:heading-2 mt-6">

@@ -148,7 +148,7 @@ export function Toolkit() {
           {/* Canvas */}
           <div
             className="relative min-h-[340px] bg-surface-2 p-6 sm:p-10"
-            style={{ backgroundImage: "radial-gradient(#313131 1px, transparent 1px)", backgroundSize: "20px 20px" }}
+            style={{ backgroundImage: "radial-gradient(var(--surface-3) 1px, transparent 1px)", backgroundSize: "20px 20px" }}
           >
             <div
               role="tabpanel"

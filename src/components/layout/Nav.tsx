@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { ThemeToggle } from "@/components/layout/ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type MouseEvent } from "react";
@@ -163,6 +164,7 @@ export function Nav() {
                 Start a project
               </MagneticButton>
             </div>
+            <ThemeToggle />
             <MenuToggle ref={toggleRef} open={menuOpen} onToggle={() => setMenuOpen((o) => !o)} />
           </div>
         </nav>

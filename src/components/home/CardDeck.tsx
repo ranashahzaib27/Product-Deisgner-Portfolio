@@ -254,10 +254,10 @@ function DeckCard({
                 </div>
                 <div className="mt-auto px-1 pb-1">
                   <p className="title-2">{p.name}</p>
-                  <p className={`caption-2 mt-0.5 ${light ? "text-white" : "text-black/70"}`}>
+                  <p className={`caption-2 mt-0.5 ${light ? "text-pure-white" : "text-pure-black/70"}`}>
                     {p.discipline}
                   </p>
-                  <p className={`caption-4 mt-3 ${light ? "text-white" : "text-black/70"}`}>{p.years}</p>
+                  <p className={`caption-4 mt-3 ${light ? "text-pure-white" : "text-pure-black/70"}`}>{p.years}</p>
                 </div>
               </div>
             </ViewTransition>

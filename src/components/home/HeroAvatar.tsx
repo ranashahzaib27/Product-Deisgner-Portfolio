@@ -54,7 +54,7 @@ export function HeroAvatar() {
         if (active) stop();
         else play();
       }}
-      className="group relative mx-auto block aspect-square w-full max-w-[520px] cursor-pointer rounded-3xl bg-transparent"
+      className="group relative mx-auto block aspect-square w-full max-w-[520px] cursor-pointer rounded-3xl bg-transparent light:overflow-hidden light:bg-pure-black"
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- fixed public asset, blended over the hero */}
       <img
@@ -116,7 +116,7 @@ function Hello({ reduced }: { reduced: boolean }) {
               </motion.span>
             ))}
           </p>
-          <motion.p className="caption-1 mt-1 text-[#313131]" {...pop(0.36)}>
+          <motion.p className="caption-1 mt-1 text-black/70" {...pop(0.36)}>
             I&rsquo;m Shahzaib
           </motion.p>
           {/* Tail, pointing down toward him */}

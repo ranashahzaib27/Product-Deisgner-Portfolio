@@ -6,7 +6,7 @@ import { QuickViewProvider } from "@/components/hiring/QuickView";
 import { ToastProvider } from "@/components/ui/Toast";
 import { Cursor } from "@/components/layout/Cursor";
 import { Intro } from "@/components/layout/Intro";
-import { introHeadScript } from "@/lib/intro";
+import { introHeadScript, themeHeadScript } from "@/lib/head-scripts";
 import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
@@ -35,14 +35,14 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: "#000000",
-  colorScheme: "dark",
+  colorScheme: "dark light",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={geist.variable} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: introHeadScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeHeadScript + introHeadScript }} />
         <noscript>
           <style>{`.intro{display:none}`}</style>
         </noscript>

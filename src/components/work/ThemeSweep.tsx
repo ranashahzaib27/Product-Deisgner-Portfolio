@@ -40,12 +40,12 @@ export function ThemeSweep({ light, dark, caption }: { light: Theme; dark: Theme
           className="pointer-events-none absolute inset-0"
           style={{ x: reduced ? half.line : line, opacity: reduced ? 1 : lineOpacity }}
         >
-          <div className="absolute inset-y-0 left-0 w-0.5 -translate-x-1/2 bg-white" />
+          <div className="absolute inset-y-0 left-0 w-0.5 -translate-x-1/2 bg-pure-white" />
         </motion.div>
-        <span aria-hidden className="caption-2 absolute bottom-4 left-4 rounded-full bg-black px-3 py-1 text-white">
+        <span aria-hidden className="caption-2 absolute bottom-4 left-4 rounded-full bg-pure-black px-3 py-1 text-pure-white">
           Dark
         </span>
-        <span aria-hidden className="caption-2 absolute right-4 bottom-4 rounded-full bg-white px-3 py-1 text-black">
+        <span aria-hidden className="caption-2 absolute right-4 bottom-4 rounded-full bg-pure-white px-3 py-1 text-pure-black">
           Light
         </span>
       </div>

@@ -56,7 +56,7 @@ export function DubbixTiers({ color }: { color: string }) {
               onClick={() => setTab(k)}
               onKeyDown={(e) => onKey(e, i)}
               className={`title-4 relative inline-flex min-h-11 flex-1 items-center justify-center gap-2 rounded-full px-4 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] sm:flex-none ${
-                on ? "text-white" : "text-muted hover:text-fg"
+                on ? "text-pure-white" : "text-muted hover:text-fg"
               }`}
             >
               {on && (

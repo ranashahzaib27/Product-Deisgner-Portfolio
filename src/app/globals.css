@@ -4,18 +4,73 @@
 /* Design tokens                                                       */
 /* ------------------------------------------------------------------ */
 
+/* Theme values. Dark is the default; light swaps every one of them. */
+:root {
+  --bg: #000000;
+  --surface-1: #181818;
+  --surface-2: #1f1f1f;
+  --surface-3: #313131;
+  --fg: #ffffff;
+  --muted: #a3a3a3;
+  /* The strongest colour and its opposite: white buttons with black text in dark */
+  --ink: #ffffff;
+  --paper: #000000;
+  --ink-hover: #e6e6e6;
+  --hero-to: #9b9b9b;
+  color-scheme: dark;
+}
+/* light: styles that apply only in the light theme */
+@custom-variant light (&:where([data-theme="light"], [data-theme="light"] *));
+
+:root[data-theme="light"] {
+  --bg: #ffffff;
+  --surface-1: #f5f5f5;
+  --surface-2: #ededed;
+  --surface-3: #dedede;
+  --fg: #000000;
+  --muted: #595959;
+  --ink: #000000;
+  --paper: #ffffff;
+  --ink-hover: #262626;
+  --hero-to: #6b6b6b;
+  color-scheme: light;
+}
+
+/* A block that stays dark in both themes, such as a brand moment */
+.theme-dark {
+  --bg: #000000;
+  --surface-1: #181818;
+  --surface-2: #1f1f1f;
+  --surface-3: #313131;
+  --fg: #ffffff;
+  --muted: #a3a3a3;
+  --ink: #ffffff;
+  --paper: #000000;
+  --ink-hover: #e6e6e6;
+  color: var(--fg);
+  color-scheme: dark;
+}
+
+
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
 
-  /* Backgrounds (the only four allowed) */
-  --color-bg: #000000;
-  --color-surface-1: #181818;
-  --color-surface-2: #1f1f1f;
-  --color-surface-3: #313131;
+  /* Backgrounds (four per theme) */
+  --color-bg: var(--bg);
+  --color-surface-1: var(--surface-1);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
 
   /* Text */
-  --color-fg: #ffffff;
-  --color-muted: #a3a3a3;
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+
+  /* white and black follow the theme, so inverted buttons flip with it.
+     pure-white and pure-black stay fixed, for text on images and project colours. */
+  --color-white: var(--ink);
+  --color-black: var(--paper);
+  --color-pure-white: #ffffff;
+  --color-pure-black: #000000;
 
   /* Project colours (colour only ever comes from the work) */
   --color-dubbix: #3d5afe;
@@ -151,7 +206,7 @@
 
 /* Hero heading gradient: the only gradient on the site, text only */
 @utility text-hero {
-  background-image: linear-gradient(90deg, #ffffff 0%, #9b9b9b 100%);
+  background-image: linear-gradient(90deg, var(--fg) 0%, var(--hero-to) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -165,7 +220,6 @@
   html {
     background: var(--color-bg);
     color: var(--color-fg);
-    color-scheme: dark;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -192,11 +246,11 @@
     font-style: normal;
   }
   ::selection {
-    background: #ffffff;
-    color: #000000;
+    background: var(--ink);
+    color: var(--paper);
   }
   :focus-visible {
-    outline: 2px solid #ffffff;
+    outline: 2px solid var(--ink);
     outline-offset: 3px;
     border-radius: 8px;
   }
@@ -342,4 +396,32 @@ html[data-intro="skip"] .intro-mascot:not([data-flying]) {
   .intro-mascot {
     display: none;
   }
+}
+
+/* Theme switch: a short crossfade of the whole page, skipped for reduced motion */
+html.theme-switching::view-transition-old(root),
+html.theme-switching::view-transition-new(root) {
+  animation-duration: 0.35s;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+html.theme-switching::view-transition-old(root) {
+  animation-name: theme-out;
+}
+html.theme-switching::view-transition-new(root) {
+  animation-name: theme-in;
+}
+@keyframes theme-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes theme-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* The white mascot needs a soft edge to read on a white page */
+:root[data-theme="light"] .mascot-edge {
+  filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.25));
 }

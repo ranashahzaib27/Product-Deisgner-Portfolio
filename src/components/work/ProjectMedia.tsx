@@ -57,11 +57,11 @@ export function ProjectMedia({
       </AnimatePresence>
 
       {shots.length > 1 && !reduced && (
-        <div aria-hidden className="absolute bottom-3 left-3 flex gap-1 rounded-full bg-black/50 px-2 py-2 backdrop-blur-md">
+        <div aria-hidden className="absolute bottom-3 left-3 flex gap-1 rounded-full bg-pure-black/50 px-2 py-2 backdrop-blur-md">
           {shots.map((_, n) => (
             <span
               key={n}
-              className="h-1 w-4 rounded-full bg-white transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="h-1 w-4 rounded-full bg-pure-white transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
               style={{ opacity: n === i ? 1 : 0.35 }}
             />
           ))}

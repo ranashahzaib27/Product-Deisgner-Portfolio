@@ -9,9 +9,12 @@ import {
   Hash,
   IdentificationBadge,
   MagnifyingGlass,
+  Moon,
+  Sun,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
+import { toggleTheme, useTheme } from "@/lib/theme";
 import {
   createContext,
   useCallback,
@@ -112,6 +115,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
     [onClose, pathname, lenis, go],
   );
 
+  const theme = useTheme();
   const commands = useMemo<Command[]>(
     () => [
       ...projects.map((p) => ({
@@ -187,6 +191,18 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
           window.open(site.socials[0].href, "_blank", "noreferrer");
         },
       },
+      {
+        id: "a-theme",
+        group: "Actions",
+        label: theme === "light" ? "Switch to dark theme" : "Switch to light theme",
+        hint: theme === "light" ? "Black background" : "White background",
+        keywords: "theme light dark mode appearance colour color",
+        icon: theme === "light" ? <Moon size={18} aria-hidden /> : <Sun size={18} aria-hidden />,
+        run: () => {
+          onClose();
+          toggleTheme();
+        },
+      },
       ...[
         { id: "work", label: "Selected work" },
         { id: "experience", label: "Experience" },
@@ -200,7 +216,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
         run: () => goSection(s.id),
       })),
     ],
-    [go, goSection, onClose, openQuickView, copyEmail, openContact],
+    [go, goSection, onClose, openQuickView, copyEmail, openContact, theme],
   );
 
   const results = useMemo(() => {

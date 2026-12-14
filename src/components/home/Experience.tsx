@@ -98,7 +98,7 @@ export function Experience() {
                   <span
                     aria-hidden
                     className="absolute top-2 -left-8 size-3 rounded-full border-2 border-black transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)]"
-                    style={{ backgroundColor: on || i < active ? "#FFFFFF" : "#313131", transform: `translateX(-5px) scale(${on ? 1.4 : 1})` }}
+                    style={{ backgroundColor: on || i < active ? "var(--ink)" : "var(--surface-3)", transform: `translateX(-5px) scale(${on ? 1.4 : 1})` }}
                   />
                   <motion.div
                     className="rounded-3xl border border-surface-3 p-6"

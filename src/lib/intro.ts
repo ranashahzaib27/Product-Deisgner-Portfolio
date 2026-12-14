@@ -36,8 +36,6 @@ export function useIntroDone() {
   );
 }
 
-/** Runs before paint: repeat visits and reduced motion never see the intro. */
-export const introHeadScript = `try{if(sessionStorage.getItem("intro-seen")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="skip"}catch(e){}`;
 
 /**
  * The intro's mascot flies up into the nav logo's place. While it is in the

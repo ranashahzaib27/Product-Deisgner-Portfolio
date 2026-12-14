@@ -12,7 +12,7 @@ const base =
   "group relative inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-3 py-2 select-none transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-white text-black hover:bg-[#e6e6e6]",
+  primary: "bg-white text-black hover:bg-[var(--ink-hover)]",
   secondary: "bg-surface-2 text-fg border border-surface-3 hover:bg-surface-3",
 };
 

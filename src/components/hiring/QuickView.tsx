@@ -29,7 +29,7 @@ import { useReduced } from "@/lib/hooks";
 import { useIntroDone } from "@/lib/intro";
 import { projectHref } from "@/lib/links";
 import { dur, ease } from "@/lib/motion";
-import { getProject } from "@/lib/projects";
+import { getProject, textOnDark } from "@/lib/projects";
 import { quickView, site } from "@/lib/site";
 
 type Ctx = { open: () => void };
@@ -205,7 +205,7 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
                           onClick={onClose}
                           className="group flex items-center gap-4 rounded-2xl border border-surface-3 p-3 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2"
                         >
-                          <span className="heading-6 w-20 shrink-0 tabular-nums" style={{ color: project.color === "#F2F2F2" ? "#FFFFFF" : project.color }}>
+                          <span className="heading-6 w-20 shrink-0 tabular-nums" style={{ color: textOnDark(project.color) }}>
                             {p.value}
                           </span>
                           <span className="body-6 flex-1 text-muted">{p.label}</span>

@@ -1410,8 +1410,9 @@ export const dubbixTiers = {
 } as const;
 
 /**
- * The project colour when it reads on the dark #181818 cards (3:1, large
- * text), otherwise white. Navy and other dark brand colours fall back.
+ * The project colour when it reads on cards in both themes (3:1, large
+ * text), otherwise the theme's text colour. Navy, near white and other
+ * colours that fail one theme fall back.
  */
 export function textOnDark(hex: string): string {
   const lum = (h: string) => {
@@ -1421,7 +1422,9 @@ export function textOnDark(hex: string): string {
     });
     return 0.2126 * r + 0.7152 * g + 0.0722 * b;
   };
-  if (hex.toUpperCase() === "#F2F2F2") return "#FFFFFF";
-  const ratio = (lum(hex) + 0.05) / (lum("#181818") + 0.05);
-  return ratio >= 3 ? hex : "#FFFFFF";
+  // The colour has to read on the darkest and the lightest card of both themes
+  const c = lum(hex) + 0.05;
+  const onDark = c / (lum("#181818") + 0.05);
+  const onLight = (lum("#F5F5F5") + 0.05) / c;
+  return onDark >= 3 && onLight >= 3 ? hex : "var(--color-fg)";
 }

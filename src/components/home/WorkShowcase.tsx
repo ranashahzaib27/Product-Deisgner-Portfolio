@@ -138,7 +138,7 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
             {projects.map((q, i) => (
               <Cover key={q.slug} project={q} index={i} s={s} />
             ))}
-            <span className="caption-2 absolute right-4 bottom-4 rounded-full bg-black/60 px-3 py-1 tabular-nums text-white">
+            <span className="caption-2 absolute right-4 bottom-4 rounded-full bg-pure-black/60 px-3 py-1 tabular-nums text-pure-white">
               {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
             </span>
           </Link>

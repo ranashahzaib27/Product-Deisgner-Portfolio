@@ -11,8 +11,7 @@ export function PointerArrow({ fill, stroke }: { fill: string; stroke: string })
     <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden className="block" style={{ marginLeft: -4, marginTop: -2 }}>
       <path
         d="M5.5 3.21V18.8c0 .45.54.67.85.35l3.86-3.86a.5.5 0 0 1 .35-.15h5.87a.5.5 0 0 0 .35-.85L6.35 2.85a.5.5 0 0 0-.85.36Z"
-        fill={fill}
-        stroke={stroke}
+        style={{ fill, stroke }}
         strokeWidth="1.4"
         strokeLinejoin="round"
       />
@@ -86,7 +85,7 @@ export function Cursor() {
         animate={{ opacity: visible ? 1 : 0, scale: pressed ? 0.9 : 1 }}
         transition={{ duration: 0.15, ease }}
       >
-        <PointerArrow fill="#FFFFFF" stroke="#000000" />
+        <PointerArrow fill="var(--ink)" stroke="var(--paper)" />
         <AnimatePresence mode="popLayout" initial={false}>
           <motion.div
             key={label ?? "you"}
@@ -96,7 +95,7 @@ export function Cursor() {
             transition={{ duration: 0.15, ease }}
             className="origin-top-left"
           >
-            <NameTag bg="#FFFFFF" fg="#000000">
+            <NameTag bg="var(--ink)" fg="var(--paper)">
               {label ?? "You"}
             </NameTag>
           </motion.div>

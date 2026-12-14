@@ -14,7 +14,7 @@ export function Portrait() {
   const y = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
 
   return (
-    <div ref={frame} className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-black">
+    <div ref={frame} className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-pure-black">
       <motion.div className="absolute inset-0" style={reduced ? undefined : { y, scale: 1.14 }}>
         <Image
           src={avatar}
