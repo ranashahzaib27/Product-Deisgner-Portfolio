@@ -49,6 +49,7 @@ import hofTeamView from "@/assets/images/hof-team-view.webp";
 import hofDocuments from "@/assets/images/hof-documents.webp";
 import hofSignIn from "@/assets/images/hof-sign-in.webp";
 import hofReports from "@/assets/images/hof-reports.webp";
+import hofUserFlow from "@/assets/images/hof-user-flow.webp";
 import hofLight from "@/assets/images/hof-light.webp";
 import hofDark from "@/assets/images/hof-dark.webp";
 import marketproCover from "@/assets/images/marketpro-cover.webp";
@@ -1047,15 +1048,24 @@ const hofcrm: Project = {
           ],
         },
         {
+          kind: "shot",
+          shot: {
+            src: hofUserFlow,
+            natural: true,
+            alt: "HOF CRM user flow in twelve numbered screens. The consultant row: sign in with email or Google, verify a six digit code, My Workspace, leads, client profile, log activity, deals and documents. An arrow labelled case handed to manager review leads to the manager row: Managers View, Deal Risk Monitor, Analytics and Reports",
+          },
+        },
+        {
           kind: "steps",
           title: "The consultant journey",
           items: [
-            { title: "Sign in and verify", body: "Sign in with an email, then confirm a code sent to it." },
+            { title: "Sign in", body: "Email or Google, with the terms to accept." },
+            { title: "Verify the code", body: "A six digit code sent to their email." },
             { title: "Workspace", body: "The day starts with action items, follow ups and the calendar." },
-            { title: "Leads", body: "Open leads to find who to contact next." },
+            { title: "Leads", body: "Every lead with its stage, type and owner." },
             { title: "Client profile", body: "Personal, professional, family and immigration details in one record." },
             { title: "Log activity", body: "Calls, notes, emails, tasks, WhatsApp and meetings land in one timeline." },
-            { title: "Deals", body: "A client's case moves forward as a deal." },
+            { title: "Deals", body: "Open deals by priority, owner and company." },
             { title: "Documents", body: "Every file carries its status, AI verification and compliance check." },
           ],
         },
