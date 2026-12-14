@@ -1,13 +1,13 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, X } from "@phosphor-icons/react";
-import { AnimatePresence, animate, motion, useMotionValue } from "framer-motion";
+import { AnimatePresence, animate, motion, useAnimationFrame, useMotionValue, useTransform, type MotionValue } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type WheelEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLenis } from "@/components/layout/SmoothScroll";
 import { ArrowChip } from "@/components/ui/ArrowChip";
-import { useMediaQuery, useReduced } from "@/lib/hooks";
+import { useReduced } from "@/lib/hooks";
 import { projectHref } from "@/lib/links";
 import { ease, tLayout } from "@/lib/motion";
 import { getAllShots, projects, type ProjectShot } from "@/lib/projects";
@@ -17,30 +17,11 @@ const filters = [{ slug: "all", name: "All" }, ...projects.map((p) => ({ slug: p
 
 const CARD = 340;
 const GAP = 20;
-const COLS = 6;
-/** Every other column sits lower, so the wall reads as a scattered board, not a table. */
+/** Every other column starts lower, so the wall reads as a scattered board, not a table. */
 const STAGGER = 90;
-
-type Placed = ProjectShot & { i: number; x: number; y: number; w: number; h: number };
-
-/** Shortest column first, so the columns end at roughly the same height. */
-function layout(items: ProjectShot[]) {
-  // A short filter gets fewer columns, so the few shots sit together in the middle
-  const cols = Math.min(COLS, Math.max(3, items.length));
-  const heights: number[] = Array.from({ length: cols }, (_, c) => (c % 2 ? STAGGER : 0));
-  const placed: Placed[] = items.map((it, i) => {
-    const c = heights.indexOf(Math.min(...heights));
-    const h = Math.round((CARD * it.shot.src.height) / it.shot.src.width);
-    const p = { ...it, i, x: c * (CARD + GAP), y: heights[c], w: CARD, h };
-    heights[c] += h + GAP;
-    return p;
-  });
-  return { placed, width: cols * (CARD + GAP) - GAP, height: Math.max(...heights) - GAP };
-}
 
 export function ShotsWall() {
   const reduced = useReduced();
-  const wide = useMediaQuery("(min-width: 1024px) and (min-height: 640px)");
   const [filter, setFilter] = useState("all");
   const [open, setOpen] = useState<number | null>(null);
   const visible = useMemo(() => shots.filter((s) => filter === "all" || s.project.slug === filter), [filter]);
@@ -82,7 +63,7 @@ export function ShotsWall() {
         </p>
       </div>
 
-      {wide && !reduced ? (
+      {!reduced ? (
         <Wall key={filter} items={visible} onOpen={setOpen} />
       ) : (
         <Grid items={visible} onOpen={setOpen} />
@@ -97,45 +78,156 @@ export function ShotsWall() {
   );
 }
 
-/** Desktop: a board larger than the screen. Drag it, or scroll and swipe with the trackpad. */
+/** Card width and gap for the stage width: two columns and a bit on phones, bigger cards on desktop. */
+function sizing(w: number) {
+  if (w < 640) return { card: 170, gap: 12 };
+  if (w < 1024) return { card: 260, gap: 16 };
+  return { card: CARD, gap: GAP };
+}
+
+type Tile = ProjectShot & { k: number; i: number; x: number; y: number; w: number; h: number; period: number; copy: boolean };
+
+/**
+ * Lays the shots out as a tile that repeats in every direction. Each column is filled until it is taller
+ * than the stage plus one card, so it can wrap on itself without a gap showing; the columns together are
+ * wider than the stage plus one card, so they can wrap sideways too. Every shot appears at least once.
+ */
+function tile(items: ProjectShot[], w: number, h: number) {
+  const { card, gap } = sizing(w);
+  const step = card + gap;
+  const cols = Math.max(3, Math.ceil(w / step) + 2);
+  const sized = items.map((it) => Math.round((card * it.shot.src.height) / it.shot.src.width));
+  const pad = Math.max(...sized) + gap;
+  const heights: number[] = Array.from({ length: cols }, (_, c) => (c % 2 ? STAGGER : 0));
+  const start = [...heights];
+  const tiles: Omit<Tile, "period">[] = [];
+  const need = h + pad;
+  for (let k = 0; k < items.length || heights.some((v, c) => v - start[c] < need); k++) {
+    const i = k % items.length;
+    const c = heights.indexOf(Math.min(...heights));
+    tiles.push({ ...items[i], k, i, x: c * step, y: heights[c], w: card, h: sized[i], copy: k >= items.length });
+    heights[c] += sized[i] + gap;
+  }
+  // Each column wraps on its own period, so columns of different heights still repeat seamlessly
+  const period = heights.map((v, c) => v - start[c]);
+  return {
+    card,
+    step,
+    pad,
+    width: cols * step,
+    tiles: tiles.map((t) => ({ ...t, period: period[t.x / step] })) as Tile[],
+  };
+}
+
+const mod = (a: number, n: number) => ((a % n) + n) % n;
+const DRIFT = 0.02; // px per ms, a slow upward drift while nobody is touching the wall
+
+/** An endless wall: drag it, flick it, scroll it with a wheel or trackpad. It wraps in every direction. */
 function Wall({ items, onOpen }: { items: ProjectShot[]; onOpen: (i: number) => void }) {
   const stage = useRef<HTMLDivElement>(null);
-  const { placed, width, height } = useMemo(() => layout(items), [items]);
+  const [size, setSize] = useState<{ w: number; h: number } | null>(null);
+  const board = useMemo(() => (size ? tile(items, size.w, size.h) : null), [items, size]);
   const x = useMotionValue(0);
   const y = useMotionValue(0);
-  const [bounds, setBounds] = useState({ left: 0, right: 0, top: 0, bottom: 0 });
-  const moved = useRef(0);
+  const [dragging, setDragging] = useState(false);
+  const moved = useRef(false);
+  const hover = useRef(false);
+  const focused = useRef(false);
+  const busy = useRef(false);
+  const pan = useRef<{ id: number; sx: number; sy: number; lx: number; ly: number; lt: number; vx: number; vy: number; on: boolean } | null>(null);
 
-  // Start centred horizontally, and keep the board inside the stage on resize
   useLayoutEffect(() => {
-    const measure = () => {
-      const el = stage.current;
-      if (!el) return;
-      const b = { left: Math.min(0, el.clientWidth - width - 96), right: 96, top: Math.min(0, el.clientHeight - height - 96), bottom: 48 };
-      setBounds(b);
-      x.set((el.clientWidth - width) / 2);
-      y.set(48);
-    };
-    measure();
-    window.addEventListener("resize", measure);
-    return () => window.removeEventListener("resize", measure);
-  }, [width, height, x, y]);
-
-  const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
-
-  const onWheel = (e: WheelEvent) => {
-    x.set(clamp(x.get() - e.deltaX, bounds.left, bounds.right));
-    y.set(clamp(y.get() - e.deltaY, bounds.top, bounds.bottom));
-  };
-
-  // Keyboard users tab through the shots; bring each one into view as it takes focus
-  const reveal = (p: Placed) => {
     const el = stage.current;
     if (!el) return;
-    const tx = clamp(el.clientWidth / 2 - (p.x + p.w / 2), bounds.left, bounds.right);
-    const ty = clamp(el.clientHeight / 2 - (p.y + p.h / 2), bounds.top, bounds.bottom);
-    animate(x, tx, { duration: 0.5, ease });
-    animate(y, ty, { duration: 0.5, ease });
+    const measure = () => setSize((s) => (s && s.w === el.clientWidth && s.h === el.clientHeight ? s : { w: el.clientWidth, h: el.clientHeight }));
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+
+  // Wheel and trackpad pan the wall in both directions. Native listener so the page does not scroll as well.
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const onWheel = (e: globalThis.WheelEvent) => {
+      e.preventDefault();
+      x.stop();
+      y.stop();
+      const k = e.deltaMode === 1 ? 32 : 1;
+      if (e.shiftKey && !e.deltaX) x.set(x.get() - e.deltaY * k);
+      else {
+        x.set(x.get() - e.deltaX * k);
+        y.set(y.get() - e.deltaY * k);
+      }
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => el.removeEventListener("wheel", onWheel);
+  }, [x, y]);
+
+  useAnimationFrame((_, delta) => {
+    if (hover.current || focused.current || busy.current || pan.current?.on || document.hidden) return;
+    y.set(y.get() - Math.min(delta, 50) * DRIFT);
+  });
+
+  const onPointerDown = (e: React.PointerEvent) => {
+    if (e.button !== 0) return;
+    x.stop();
+    y.stop();
+    busy.current = false;
+    moved.current = false;
+    pan.current = { id: e.pointerId, sx: e.clientX, sy: e.clientY, lx: e.clientX, ly: e.clientY, lt: e.timeStamp, vx: 0, vy: 0, on: false };
+  };
+
+  const onPointerMove = (e: React.PointerEvent) => {
+    const p = pan.current;
+    if (!p || p.id !== e.pointerId) return;
+    // Only take over once the pointer really moves, so a plain tap still reaches the shot under it
+    if (!p.on && Math.hypot(e.clientX - p.sx, e.clientY - p.sy) > 6) {
+      p.on = true;
+      moved.current = true;
+      stage.current?.setPointerCapture(e.pointerId);
+      setDragging(true);
+    }
+    if (!p.on) return;
+    const dx = e.clientX - p.lx;
+    const dy = e.clientY - p.ly;
+    const dt = Math.max(1, e.timeStamp - p.lt);
+    x.set(x.get() + dx);
+    y.set(y.get() + dy);
+    p.vx = p.vx * 0.6 + (dx / dt) * 0.4;
+    p.vy = p.vy * 0.6 + (dy / dt) * 0.4;
+    p.lx = e.clientX;
+    p.ly = e.clientY;
+    p.lt = e.timeStamp;
+  };
+
+  const onPointerUp = (e: React.PointerEvent) => {
+    const p = pan.current;
+    if (!p || p.id !== e.pointerId) return;
+    pan.current = null;
+    if (!p.on) return;
+    setDragging(false);
+    // A flick keeps going and eases to a stop
+    const still = e.timeStamp - p.lt > 80;
+    const vx = still ? 0 : p.vx;
+    const vy = still ? 0 : p.vy;
+    if (Math.hypot(vx, vy) < 0.05) return;
+    busy.current = true;
+    const opts = { duration: 0.9, ease };
+    animate(x, x.get() + vx * 350, opts);
+    animate(y, y.get() + vy * 350, { ...opts, onComplete: () => (busy.current = false) });
+  };
+
+  // Keyboard users tab through the shots once each; bring the focused shot to the middle of the stage
+  const reveal = (t: Tile) => {
+    if (!board || !size) return;
+    if (stage.current) stage.current.scrollLeft = stage.current.scrollTop = 0;
+    const left = mod(t.x + x.get() + board.step, board.width) - board.step;
+    const top = mod(t.y + y.get() + board.pad, t.period) - board.pad;
+    busy.current = true;
+    animate(x, x.get() + size.w / 2 - (left + t.w / 2), { duration: 0.5, ease });
+    animate(y, y.get() + size.h / 2 - (top + t.h / 2), { duration: 0.5, ease, onComplete: () => (busy.current = false) });
   };
 
   return (
@@ -143,45 +235,85 @@ function Wall({ items, onOpen }: { items: ProjectShot[]; onOpen: (i: number) => 
       ref={stage}
       data-lenis-prevent
       data-cursor="Drag"
-      onWheel={onWheel}
-      className="relative mt-8 h-[78dvh] cursor-grab touch-none overflow-hidden overscroll-contain active:cursor-grabbing [mask-image:linear-gradient(to_bottom,transparent,black_6%,black_90%,transparent)]"
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onPointerEnter={(e) => e.pointerType === "mouse" && (hover.current = true)}
+      onPointerLeave={() => (hover.current = false)}
+      onFocus={() => (focused.current = true)}
+      // Focus would scroll the clipped stage itself; the wall moves by transform only, so keep it at zero
+      onScroll={(e) => {
+        e.currentTarget.scrollLeft = 0;
+        e.currentTarget.scrollTop = 0;
+      }}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && (focused.current = false)}
+      className={`relative mt-8 h-[70dvh] touch-none overflow-hidden overscroll-contain select-none lg:h-[78dvh] [mask-image:linear-gradient(to_bottom,transparent,black_6%,black_92%,transparent)] ${
+        dragging ? "cursor-grabbing" : "cursor-grab"
+      }`}
     >
-      <motion.ul
-        className="absolute top-0 left-0"
-        style={{ x, y, width, height }}
-        drag
-        dragConstraints={bounds}
-        dragElastic={0.08}
-        dragTransition={{ power: 0.25, timeConstant: 260 }}
-        onPointerDown={() => (moved.current = 0)}
-        onDrag={(_, info) => (moved.current += Math.abs(info.delta.x) + Math.abs(info.delta.y))}
-      >
-        {placed.map((p) => (
-          <motion.li
-            key={p.shot.src.src}
-            className="absolute"
-            style={{ left: p.x, top: p.y, width: p.w, height: p.h }}
-            initial={{ opacity: 0, scale: 0.94 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.6, ease, delay: Math.min(p.i * 0.02, 0.4) }}
-          >
-            <ShotButton
-              item={p}
-              sizes={`${CARD}px`}
-              onFocus={() => reveal(p)}
-              onClick={() => {
-                if (moved.current > 6) return; // a drag, not a click
-                onOpen(p.i);
-              }}
+      {board && (
+        <motion.ul
+          className="absolute inset-0"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.6, ease }}
+        >
+          {board.tiles.map((t) => (
+            <WallTile
+              key={t.k}
+              t={t}
+              x={x}
+              y={y}
+              step={board.step}
+              width={board.width}
+              pad={board.pad}
+              sizes={`${board.card}px`}
+              onFocus={() => reveal(t)}
+              onClick={() => !moved.current && onOpen(t.i)}
             />
-          </motion.li>
-        ))}
-      </motion.ul>
+          ))}
+        </motion.ul>
+      )}
     </div>
   );
 }
 
-/** Phones, tablets and reduced motion: a plain two column board that scrolls with the page. */
+function WallTile({
+  t,
+  x,
+  y,
+  step,
+  width,
+  pad,
+  sizes,
+  onFocus,
+  onClick,
+}: {
+  t: Tile;
+  x: MotionValue<number>;
+  y: MotionValue<number>;
+  step: number;
+  width: number;
+  pad: number;
+  sizes: string;
+  onFocus: () => void;
+  onClick: () => void;
+}) {
+  const tx = useTransform(x, (v) => mod(t.x + v + step, width) - step);
+  const ty = useTransform(y, (v) => mod(t.y + v + pad, t.period) - pad);
+  return (
+    <motion.li
+      aria-hidden={t.copy || undefined}
+      className="absolute top-0 left-0"
+      style={{ x: tx, y: ty, width: t.w, height: t.h }}
+    >
+      <ShotButton item={t} sizes={sizes} onFocus={onFocus} onClick={onClick} tabIndex={t.copy ? -1 : undefined} />
+    </motion.li>
+  );
+}
+
+/** Reduced motion: a plain board that scrolls with the page. */
 function Grid({ items, onOpen }: { items: ProjectShot[]; onOpen: (i: number) => void }) {
   return (
     <ul className="mx-auto mt-8 max-w-6xl columns-2 gap-3 px-6 sm:columns-3">
@@ -199,17 +331,20 @@ function ShotButton({
   sizes,
   onClick,
   onFocus,
+  tabIndex,
 }: {
   item: ProjectShot;
   sizes: string;
   onClick: () => void;
   onFocus?: () => void;
+  tabIndex?: number;
 }) {
   return (
     <button
       type="button"
       onClick={onClick}
       onFocus={onFocus}
+      tabIndex={tabIndex}
       aria-label={`Open shot from ${item.project.name}: ${item.shot.alt}`}
       className="group relative block size-full overflow-hidden rounded-2xl border border-surface-3 bg-surface-1 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1"
     >
