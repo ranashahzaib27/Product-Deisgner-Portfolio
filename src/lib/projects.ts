@@ -1661,6 +1661,7 @@ const qordenWebsite: Project = {
   slug: "qorden-website",
   headline: "Redesigned the Qorden.ai website, one desktop site that explains four AI language products and the shared engine underneath them",
   role: "Web designer",
+  status: "Live",
   platforms: ["Website"],
   sector: "AI language technology",
   glance: {
@@ -1688,6 +1689,7 @@ const qordenWebsite: Project = {
     { label: "Platform", value: "Desktop web" },
     { label: "Industry", value: "AI language technology" },
   ],
+  link: { label: "qorden.ai", href: "https://qorden.ai/" },
   sections: [
     {
       id: "overview",
@@ -1859,7 +1861,7 @@ const qordenWebsite: Project = {
         {
           kind: "text",
           body: [
-            "Qorden now has a website design that presents four products as one platform. A visitor can understand the shared engine, find the product and industry page that fits them, compare plans and reach sales in a few steps, across 25 desktop pages built on one system.",
+            "Qorden now has a website design that presents four products as one platform. A visitor can understand the shared engine, find the product and industry page that fits them, compare plans and reach sales in a few steps, across 25 desktop pages built on one system, live at qorden.ai.",
           ],
         },
       ],
