@@ -635,7 +635,7 @@ const qsap: Project = {
   onColor: "light",
   summary: "Speech analytics for contact centres: transcripts, QA scores, red flags and coaching in Arabic, English and Urdu.",
   subtitle: "A speech analytics platform that turns recorded calls into scores, red flags and coaching",
-  cover: { src: qsapCover, alt: "Qorden QSAP Moments Board with compliance and Arabic call red flags, on a MacBook against a blue background" },
+  cover: { src: qsapCover, alt: "Qorden AI call quality and compliance web app on a desk setup: a call transcription with agent scores on a monitor, the analytics dashboard on a laptop and the QA scorecard on a tablet" },
   meta: [
     { label: "Role", value: "UI and UX designer, Qorden AI" },
     { label: "Service", value: "Web app design" },
