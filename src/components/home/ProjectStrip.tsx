@@ -1,10 +1,7 @@
 "use client";
 
-import { motion, useScroll, useTransform } from "framer-motion";
 import { withBase } from "@/lib/base";
 import Link from "next/link";
-import { useRef } from "react";
-import { useReduced } from "@/lib/hooks";
 import { projectHref } from "@/lib/links";
 import { projects } from "@/lib/projects";
 
@@ -14,14 +11,11 @@ const turns = [0, 5, 31, 2, 33, 6];
 
 /**
  * Every product in the portfolio as one monochrome strip, the way a studio
- * shows client logos. Names are links to the case studies. It drifts with
- * the scroll and stops when you stop, so nothing moves on its own.
+ * shows client logos. Names are links to the case studies. It glides on its
+ * own in a slow loop, pauses on hover or keyboard focus, and stands still
+ * for reduced motion.
  */
 export function ProjectStrip() {
-  const ref = useRef<HTMLElement>(null);
-  const reduced = useReduced();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ["start end", "end start"] });
-  const x = useTransform(scrollYProgress, [0, 1], ["0%", "-30%"]);
 
   const row = (copy: boolean) =>
     projects.map((p, i) => (
@@ -38,16 +32,18 @@ export function ProjectStrip() {
     ));
 
   return (
-    <section ref={ref} aria-labelledby="strip-title" className="overflow-hidden border-y border-surface-3 py-8">
+    <section aria-labelledby="strip-title" className="overflow-hidden border-y border-surface-3 py-8">
       <div className="mx-auto mb-4 max-w-6xl px-6">
         <h2 id="strip-title" className="caption-1 text-muted">
-          Products I designed
+          Case studies
         </h2>
       </div>
-      <motion.ul className="flex w-max items-center" style={reduced ? undefined : { x }}>
-        {row(false)}
-        {row(true)}
-      </motion.ul>
+      <div className="group">
+        <ul className="flex w-max items-center animate-[marquee_60s_linear_infinite_reverse] group-focus-within:[animation-play-state:paused] group-hover:[animation-play-state:paused] motion-reduce:animate-none">
+          {row(false)}
+          {row(true)}
+        </ul>
+      </div>
     </section>
   );
 }

@@ -132,7 +132,7 @@ export const education = [
   { title: "Certification in UI and UX design principles, research and practice", place: "LUMS", years: "2025" },
 ] as const;
 
-/** Products Shahzaib has worked on, shown as a logo row. Files live in /public/images/logos. */
+/** Products Shahzaib designed, shown as a logo row. Files live in /public/images/logos. */
 export const productLogos = [
   { name: "Shufti", src: "/images/logos/shufti.svg", width: 495, height: 150 },
   { name: "AML Watcher", src: "/images/logos/aml-watcher.svg", width: 143, height: 27 },

@@ -65,9 +65,9 @@ const base: Answer[] = [
   },
   {
     id: "products",
-    q: "Which products has he worked on?",
-    keys: ["shufti", "aml", "aml watcher", "facia", "media watcher", "clients", "brands", "logos", "companies worked", "products worked"],
-    a: `Products he has worked on include ${list(productLogos.map((l) => l.name))}, alongside the case studies on this site.`,
+    q: "Which products has he designed?",
+    keys: ["shufti", "aml", "aml watcher", "facia", "media watcher", "clients", "brands", "logos", "companies worked", "products worked", "products designed", "designed for"],
+    a: `Products he designed include ${list(productLogos.map((l) => l.name))}, alongside the case studies on this site.`,
     links: [{ label: "See all projects", href: workHref }],
     next: ["work", "results"],
   },
