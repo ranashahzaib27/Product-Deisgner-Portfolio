@@ -1,32 +1,25 @@
+import { withBase } from "@/lib/base";
 import type { Project } from "@/lib/projects";
 
-/** Letters for a project's badge: its own mark if set, else the initials of its first two words. */
-export function badgeLetters(p: Pick<Project, "name" | "mark">) {
-  if (p.mark) return p.mark;
-  return p.name
-    .split(" ")
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-}
-
-/** A round monogram in the project's brand colour, shown next to its name. */
+/** The product's logo mark in a round chip, shown next to its name. Renders nothing for projects without a logo. */
 export function ProjectBadge({ project: p, size = 32 }: { project: Project; size?: number }) {
-  const letters = badgeLetters(p);
+  if (!p.logo) return null;
   return (
     <span
       aria-hidden
-      className="inline-flex shrink-0 items-center justify-center rounded-full border border-white/15 font-semibold tracking-tight"
-      style={{
-        width: size,
-        height: size,
-        backgroundColor: p.color,
-        color: p.onColor === "dark" ? "#000" : "#fff",
-        fontSize: Math.round(size * (letters.length > 2 ? 0.3 : 0.38)),
-      }}
+      className="inline-flex shrink-0 items-center justify-center rounded-full border border-black/10 bg-white"
+      style={{ width: size, height: size }}
     >
-      {letters}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={withBase(p.logo)}
+        alt=""
+        width={Math.round(size * 0.6)}
+        height={Math.round(size * 0.6)}
+        className="object-contain select-none"
+        style={{ width: Math.round(size * 0.6), height: Math.round(size * 0.6) }}
+        draggable={false}
+      />
     </span>
   );
 }

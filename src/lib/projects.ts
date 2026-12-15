@@ -152,8 +152,8 @@ export type Project = {
   color: string;
   /** Text colour that passes AA on the project colour */
   onColor: "light" | "dark";
-  /** Letters on the project badge; defaults to the initials of the name. */
-  mark?: string;
+  /** Product logo mark shown next to the project name. Projects without one show no badge. */
+  logo?: string;
   summary: string;
   subtitle: string;
   cover: Shot;
@@ -179,6 +179,7 @@ export type Project = {
 
 const dubbix: Project = {
   slug: "dubbix",
+  logo: "/images/logos/dubbix.svg",
   headline: "Cut video production from weeks to minutes with AI dubbing in 100+ languages",
   role: "UX and UI designer",
   status: "Live",
@@ -711,8 +712,8 @@ const qordenate: Project = {
 /* ------------------------------------------------------------------ */
 
 const qsap: Project = {
-  mark: "QS",
   slug: "qsap",
+  logo: "/images/logos/qorden.svg",
   headline: "Turned thousands of recorded calls into scores, red flags and coaching for QA teams",
   role: "Product design",
   platforms: ["Web app"],
@@ -960,7 +961,6 @@ const qsap: Project = {
 /* ------------------------------------------------------------------ */
 
 const hofcrm: Project = {
-  mark: "HOF",
   slug: "hofcrm",
   headline: "Designed a CRM that surfaces at risk immigration cases before their deadlines breach",
   role: "Product design",
@@ -1239,6 +1239,7 @@ const hofcrm: Project = {
 
 const marketpro: Project = {
   slug: "marketpro",
+  logo: "/images/logos/marketpro-mark.svg",
   headline: "Rebranded a marketing agency and drove 320% more contact form submissions",
   role: "UI and UX designer, brand designer",
   status: "Live",
@@ -1458,8 +1459,8 @@ const marketpro: Project = {
 /* ------------------------------------------------------------------ */
 
 const kyb: Project = {
-  mark: "KYB",
   slug: "thekyb",
+  logo: "/images/logos/the-kyb-mark.png",
   headline: "Designed the website for The KYB, a business verification platform that pulls company data from official registries in real time",
   role: "Web designer",
   status: "Live",
@@ -1663,8 +1664,8 @@ const kyb: Project = {
 /* ------------------------------------------------------------------ */
 
 const qordenWebsite: Project = {
-  mark: "Q",
   slug: "qorden-website",
+  logo: "/images/logos/qorden.svg",
   headline: "Redesigned the Qorden.ai website, one desktop site that explains four AI language products and the shared engine underneath them",
   role: "Web designer",
   status: "Live",
@@ -2006,6 +2007,7 @@ const DUBBIX_FAMILY = "#7C4DFF";
 
 const dubbixMobile: Project = {
   slug: "dubbix-mobile",
+  logo: "/images/logos/dubbix.svg",
   parent: "dubbix",
   headline: "Every Dubbix tool in one app, where a dub or a voiceover starts in a few taps",
   role: "Product designer, UX and UI",
@@ -2164,6 +2166,7 @@ const dubbixMobile: Project = {
 
 const dubbixWeb: Project = {
   slug: "dubbix-web",
+  logo: "/images/logos/dubbix.svg",
   parent: "dubbix",
   headline: "A desktop studio where creators see, fix and voice every line of a dub before they generate",
   role: "Product designer, UX and UI",
@@ -2332,6 +2335,7 @@ const dubbixWeb: Project = {
 
 const dubbixStudio: Project = {
   slug: "dubbix-studio",
+  logo: "/images/logos/dubbix.svg",
   parent: "dubbix",
   headline: "From a prompt to a finished, translated video in one guided studio",
   role: "Product designer, UX and UI",
