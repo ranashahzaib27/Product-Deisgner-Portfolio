@@ -962,6 +962,7 @@ const qsap: Project = {
 
 const hofcrm: Project = {
   slug: "hofcrm",
+  logo: "/images/logos/hof.svg",
   headline: "Designed a CRM that surfaces at risk immigration cases before their deadlines breach",
   role: "Product design",
   platforms: ["Web app", "Light and dark themes"],
