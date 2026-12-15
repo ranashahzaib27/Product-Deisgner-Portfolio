@@ -1,15 +1,14 @@
 "use client";
 
-import { AnimatePresence, LayoutGroup, motion, useInView } from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { ArrowChip } from "@/components/ui/ArrowChip";
 import { Counter } from "@/components/ui/Counter";
 import { MascotSticker } from "@/components/ui/MascotSticker";
 import { ProjectTags } from "@/components/ui/ProjectTags";
 import { ProjectBadge } from "@/components/ui/ProjectBadge";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { StickerLabels, type Sticker } from "@/components/ui/StickerLabels";
 import { ProjectMedia } from "@/components/work/ProjectMedia";
 import { useMediaQuery, useReduced } from "@/lib/hooks";
 import { WorkShowcase } from "./WorkShowcase";
@@ -209,42 +208,33 @@ function WorkCard({ project: p, priority }: { project: Project; priority: boolea
 
 const numberWords = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 
-/**
- * The close of the home list: a big line pointing to the Work page, with labels that drop on
- * once it is in view. The labels are worked out from the projects not shown on home.
- */
+/** The close of the home list: one calm panel naming the projects that live on the Work page. */
 function MoreWork() {
   const rest = projects.filter((p) => !featured.includes(p));
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { once: true, margin: "0px 0px -25% 0px" });
   if (rest.length === 0) return null;
   const count = numberWords[rest.length] ?? String(rest.length);
-  const kinds = (["Web", "Branding", "Product"] as Tag[]).filter((t) => rest.some((p) => p.tags.includes(t)));
-  const kindLabel: Record<Tag, string> = { Web: "Websites", Branding: "Brands", Product: "Products" };
-  const stickers: Sticker[] = [
-    { text: `${count[0].toUpperCase()}${count.slice(1)} more case studies`, x: 4, y: -18, rotate: -5 },
-    ...kinds.slice(0, 2).map((t, i) => ({
-      text: `${kindLabel[t]} too`,
-      x: i === 0 ? 74 : 14,
-      y: i === 0 ? -14 : 98,
-      rotate: i === 0 ? 6 : -3,
-    })),
-  ];
   return (
-    <div className="mt-24 flex flex-col items-center text-center">
-      <div ref={ref} className="relative flex max-w-[760px] flex-col items-center px-2 py-4">
-        <p className="heading-4 sm:heading-2 text-balance">
-          Those are the highlights. The other {count} live on the Work page.
+    <Link
+      href={workHref}
+      className="group mt-16 flex flex-col gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-6 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2 sm:flex-row sm:items-center sm:justify-between sm:p-8"
+    >
+      <div>
+        <p className="heading-6 sm:heading-5">
+          {count[0].toUpperCase() + count.slice(1)} more projects on the Work page
         </p>
-        <StickerLabels items={stickers} show={inView} />
+        <ul className="mt-4 flex flex-wrap gap-x-5 gap-y-3">
+          {rest.map((p) => (
+            <li key={p.slug} className="flex items-center gap-2">
+              <ProjectBadge project={p} size={28} />
+              <span className="body-6 text-muted">{p.name}</span>
+            </li>
+          ))}
+        </ul>
       </div>
-      <Link
-        href={workHref}
-        className="button-md group mt-10 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-black"
-      >
+      <span className="button-md inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full bg-white px-5 text-black sm:self-auto">
         See all projects
         <ArrowChip tone="dark" />
-      </Link>
-    </div>
+      </span>
+    </Link>
   );
 }

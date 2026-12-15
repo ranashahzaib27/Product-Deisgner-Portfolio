@@ -131,3 +131,13 @@ export const education = [
   { title: "BS Computer Science", place: "Virtual University of Pakistan", years: "2017 to 2021" },
   { title: "Certification in UI and UX design principles, research and practice", place: "LUMS", years: "2025" },
 ] as const;
+
+/** Products Shahzaib has worked on, shown as a logo row. Files live in /public/images/logos. */
+export const productLogos = [
+  { name: "Shufti", src: "/images/logos/shufti.svg", width: 495, height: 150 },
+  { name: "AML Watcher", src: "/images/logos/aml-watcher.svg", width: 143, height: 27 },
+  { name: "Facia", src: "/images/logos/facia.svg", width: 170, height: 48 },
+  { name: "Media Watcher", src: "/images/logos/media-watcher.svg", width: 162, height: 28 },
+  { name: "The KYB", src: "/images/logos/the-kyb.png", width: 543, height: 138 },
+  { name: "MarketPro", src: "/images/logos/marketpro.svg", width: 191, height: 37 },
+] as const;

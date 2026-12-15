@@ -1,6 +1,6 @@
 import { projectHref, resumeHref, workHref } from "@/lib/links";
 import { featured, projects, type Project } from "@/lib/projects";
-import { education, experience, quickView, site } from "@/lib/site";
+import { education, experience, productLogos, quickView, site } from "@/lib/site";
 
 /**
  * The knowledge behind the "Ask me" assistant. Every answer is built from content
@@ -61,7 +61,15 @@ const base: Answer[] = [
     keys: ["work", "projects", "portfolio", "case studies", "case study", "products", "built", "designed", "examples", "show"],
     a: `${projects.length} case studies so far. The highlights are ${list(featured.map((p) => `${p.name} (${p.sector.toLowerCase()})`))}. There are also websites and a food brand on the Work page.`,
     links: [{ label: "See all projects", href: workHref }],
-    next: ["results", "ai", "web"],
+    next: ["products", "results", "ai"],
+  },
+  {
+    id: "products",
+    q: "Which products has he worked on?",
+    keys: ["shufti", "aml", "aml watcher", "facia", "media watcher", "clients", "brands", "logos", "companies worked", "products worked"],
+    a: `Products he has worked on include ${list(productLogos.map((l) => l.name))}, alongside the case studies on this site.`,
+    links: [{ label: "See all projects", href: workHref }],
+    next: ["work", "results"],
   },
   {
     id: "results",

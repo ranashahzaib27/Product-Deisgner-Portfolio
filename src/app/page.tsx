@@ -8,6 +8,7 @@ import { Toolkit } from "@/components/home/Toolkit";
 import { Playground } from "@/components/home/Playground";
 import { WorkList } from "@/components/home/WorkList";
 import { ProjectStrip } from "@/components/home/ProjectStrip";
+import { LogoRow } from "@/components/home/LogoRow";
 import { Page } from "@/components/layout/Page";
 import { faqs, site } from "@/lib/site";
 
@@ -40,6 +41,7 @@ export default function Home() {
     <Page>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <Hero />
+      <LogoRow />
       <ProjectStrip />
       <WorkList />
       <Tagline />
