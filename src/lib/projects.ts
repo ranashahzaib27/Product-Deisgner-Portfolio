@@ -5,6 +5,18 @@ import dubbixMobileHome from "@/assets/images/dubbix-mobile-home.webp";
 import dubbixMobileRenderQueue from "@/assets/images/dubbix-mobile-render-queue.webp";
 import dubbixMobileDubbing from "@/assets/images/dubbix-mobile-dubbing.webp";
 import dubbixMobileTutorial from "@/assets/images/dubbix-mobile-tutorial.webp";
+import dubbixMobileSketch from "@/assets/images/dubbix-mobile-sketch.webp";
+import dubbixMobileWireframe from "@/assets/images/dubbix-mobile-wireframe.webp";
+import dubbixWebSketch from "@/assets/images/dubbix-web-sketch.webp";
+import dubbixWebWireframe from "@/assets/images/dubbix-web-wireframe.webp";
+import dubbixStudioSketch from "@/assets/images/dubbix-studio-sketch.webp";
+import dubbixStudioWireframe from "@/assets/images/dubbix-studio-wireframe.webp";
+import qordenateSketch from "@/assets/images/qordenate-sketch.webp";
+import qordenateWireframe from "@/assets/images/qordenate-wireframe.webp";
+import qsapSketch from "@/assets/images/qsap-sketch.webp";
+import qsapWireframe from "@/assets/images/qsap-wireframe.webp";
+import hofcrmSketch from "@/assets/images/hofcrm-sketch.webp";
+import hofcrmWireframe from "@/assets/images/hofcrm-wireframe.webp";
 import dubbixWebLogin from "@/assets/images/dubbix-web-login.webp";
 import dubbixAppMockup from "@/assets/images/dubbix-app-mockup.webp";
 import dubbixStudioMockup from "@/assets/images/dubbix-studio-mockup.webp";
@@ -509,6 +521,35 @@ const qordenate: Project = {
       ],
     },
     {
+      id: "did",
+      nav: "What I did",
+      title: "What I did",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "I designed the meeting experience and web interface for a platform where translation is the foundation: live voice, captions, chat, VoiceBridge, webinars, recaps and a podcast studio.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "changed",
+      nav: "What changed",
+      title: "What I changed",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Translation as a setting became the foundation", body: "Other platforms added translation later. Here each person sets their own language once and it follows them through voice, captions, chat and recap." },
+            { title: "Voice or captions became both", body: "Translated audio keeps people looking at faces, captions catch what the ear misses, and chat closes the written gap." },
+            { title: "A separate mode became the main meeting", body: "VoiceBridge sits inside the main interface, so people who type are heard like everyone else." },
+          ],
+        },
+      ],
+    },
+    {
       id: "features",
       nav: "Features",
       title: "Eight features, one meeting",
@@ -552,6 +593,31 @@ const qordenate: Project = {
           shots: [
             { src: qordenateRecap, alt: "A meeting summary card in Arabic and English" },
             { src: qordenatePodcast, alt: "A podcast recording in the browser with two guests on screen" },
+          ],
+        },
+      ],
+    },
+    {
+      id: "layout",
+      nav: "Layout",
+      title: "About the screen: why this layout",
+      blocks: [
+        {
+          kind: "text",
+          body: ["After the requirements and research, the meeting screen was wireframed: first as a rough sketch to settle what goes where, then as a cleaner wireframe, before the UI design and prototype in Figma."],
+        },
+        { kind: "shot", shot: { src: qordenateSketch, natural: true, alt: "Pencil sketch of the Qordenate meeting screen on graph paper, with handwritten notes on the translation label, live captions, multilingual chat, VoiceBridge, the video grid and smart recap, with a row of rough thumbnails of the screens around it, joined by arrows" } },
+        { kind: "shot", shot: { src: qordenateWireframe, natural: true, alt: "Low fidelity wireframe of the Qordenate meeting screen with six yellow sticky notes: translation label, live captions, multilingual chat, VoiceBridge, one grid and smart recap" } },
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "A label on the tile", body: "Who is being translated, and from which language, shows on the video tile without covering the face." },
+            { title: "Captions under the video", body: "Captions run under the grid, close to the faces people are watching." },
+            { title: "Chat on the right", body: "Messages arrive in the reader's language, beside the meeting instead of over it." },
+            { title: "VoiceBridge in the chat panel", body: "Typing to speak lives in the main interface, not in a separate mode." },
+            { title: "One grid for any size", body: "The same grid works for a two person call and a 300 person meeting." },
+            { title: "Smart recap in the header", body: "An AI summary is one click away and arrives after every session." },
           ],
         },
       ],
@@ -707,6 +773,23 @@ const qordenate: Project = {
         },
       ],
     },
+    {
+      id: "result",
+      nav: "Result",
+      title: "About the solution",
+      blocks: [
+        {
+          kind: "items",
+          title: "What went right",
+          columns: 3,
+          items: [
+            { title: "Language belongs to the person", body: "Each participant joins and follows in their own language." },
+            { title: "Scale without a second product", body: "The same interface carries a two person call, a 300 person meeting and a 6 language webinar." },
+            { title: "Nothing to install", body: "People join from the browser." },
+          ],
+        },
+      ],
+    },
   ],
 };
 
@@ -782,6 +865,35 @@ const qsap: Project = {
           body: [
             "Quality teams in contact centres review calls by hand. It is slow, the useful signal is buried in thousands of recordings, and problems surface long after the call has ended.",
             "One product also had to serve very different jobs: analysts reviewing a single call, team leads coaching agents, and managers reading trends across teams.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "did",
+      nav: "What I did",
+      title: "What I did",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "I designed the web app end to end: persona research, product structure, and 88 screens across about 30 flows.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "changed",
+      nav: "What changed",
+      title: "What I changed",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Listening one by one became review by exception", body: "Red flags and compliance moments are found across every call, scored and turned into coaching." },
+            { title: "Separate jobs became one workspace", body: "Analysts, team leads and managers each get their view in one product." },
+            { title: "Scores became actions", body: "Training is assigned straight from the scorecard row, next to the score that led to it." },
           ],
         },
       ],
@@ -907,6 +1019,30 @@ const qsap: Project = {
       ],
     },
     {
+      id: "layout",
+      nav: "Layout",
+      title: "About the screen: why this layout",
+      blocks: [
+        {
+          kind: "text",
+          body: ["After the requirements and research, the dashboard was wireframed: first as a rough sketch to settle what goes where, then as a cleaner wireframe, before the UI design and prototype in Figma."],
+        },
+        { kind: "shot", shot: { src: qsapSketch, natural: true, alt: "Ink sketch of the Qorden QSAP dashboard on brown kraft paper, with white handwritten notes on the filters, the key numbers, team comparison, the sentiment donut and the top navigation, with a row of rough thumbnails of the screens around it, joined by arrows" } },
+        { kind: "shot", shot: { src: qsapWireframe, natural: true, alt: "Spec style wireframe of the Qorden QSAP dashboard with red dimension lines and five numbered tags: scope first, key numbers, team comparison, sentiment donut and top navigation" } },
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Scope first", body: "Language, agent and date range are set before any chart is read, so every number answers the same question." },
+            { title: "Numbers managers ask for", body: "Call volume, conversion, NPS and CSAT sit together in one block at the top." },
+            { title: "Teams side by side", body: "Each moment type per team in one stacked chart." },
+            { title: "Sentiment in one shape", body: "A single donut shows the positive and negative split across all calls." },
+            { title: "The same top bar", body: "Moments board, calls, QA scorecard and dashboard sit in one navigation on every page." },
+          ],
+        },
+      ],
+    },
+    {
       id: "process",
       nav: "Process",
       title: "Design process",
@@ -952,6 +1088,23 @@ const qsap: Project = {
             { title: "QA analysts", body: "Review a call in one place: transcript, summary and score side by side, with every flagged moment marked on the audio timeline." },
             { title: "Team leads", body: "Go from a low score to assigned training straight from the scorecard row, and coach with playbooks per team and language." },
             { title: "Managers", body: "Read call volume, conversion, NPS and CSAT across teams and languages on one dashboard, instead of sampling recordings." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "result",
+      nav: "Result",
+      title: "About the solution",
+      blocks: [
+        {
+          kind: "items",
+          title: "What went right",
+          columns: 3,
+          items: [
+            { title: "One workspace", body: "QA analysts, team leads and managers work in one product." },
+            { title: "Three languages in one product", body: "Arabic, English and Urdu run through filters, keyword clouds and playbooks." },
+            { title: "Faster handoff", body: "Built on the shared design system, which cut design to developer handoff time by about 35%." },
           ],
         },
       ],
@@ -1046,6 +1199,35 @@ const hofcrm: Project = {
       ],
     },
     {
+      id: "did",
+      nav: "What I did",
+      title: "What I did",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "I designed the CRM end to end on a contract: 79 light mode screens across 13 areas, AI document verification, risk monitoring and analytics, plus a full dark theme.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "changed",
+      nav: "What changed",
+      title: "What I changed",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Many places became one workspace", body: "Contacts, cases, documents, deadlines and conversations moved out of spreadsheets, inboxes and chat into one CRM." },
+            { title: "Finding out late became seeing it coming", body: "Each case shows its stage window as a progress bar, so time running out is visible before a breach." },
+            { title: "A blank start became a clear day", body: "The workspace opens on what is urgent, who needs a follow up and what is next on the calendar." },
+          ],
+        },
+      ],
+    },
+    {
       id: "product",
       nav: "Product",
       title: "What the CRM does",
@@ -1118,6 +1300,30 @@ const hofcrm: Project = {
               { x: 49.8, y: 78.8, title: "A way out", body: "Take a break instead links the check to the break schedule already in the sidebar." },
             ],
           },
+        },
+      ],
+    },
+    {
+      id: "layout",
+      nav: "Layout",
+      title: "About the screen: why this layout",
+      blocks: [
+        {
+          kind: "text",
+          body: ["After the requirements and research, My Workspace was wireframed: first as a rough sketch to settle what goes where, then as a cleaner wireframe, before the UI design and prototype in Figma."],
+        },
+        { kind: "shot", shot: { src: hofcrmSketch, natural: true, alt: "Fineliner sketch of the HOF CRM My Workspace screen on white paper, with orange handwritten notes on the monthly target, action items, follow ups, the calendar and attendance, with a row of rough thumbnails of the screens around it, joined by arrows" } },
+        { kind: "shot", shot: { src: hofcrmWireframe, natural: true, alt: "Grayscale wireframe of the HOF CRM My Workspace screen over a pink 12 column grid, with five purple numbered pins and sticky notes: today, action items, follow ups, calendar and attendance" } },
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Today across the top", body: "The monthly target and progress open the day." },
+            { title: "What is urgent, top left", body: "Action items lead with the most urgent client, with call and view details on the card." },
+            { title: "Follow ups with overdue time", body: "Each name shows how overdue it is, so the oldest follow ups stand out." },
+            { title: "Calendar in the middle", body: "The day's meetings and tasks sit beside the work." },
+            { title: "Attendance on the right", body: "Talk time, the timer, take a break and sign out live together." },
+          ],
         },
       ],
     },
@@ -1230,6 +1436,23 @@ const hofcrm: Project = {
             { title: "Agents", body: "Start the day from one screen that shows what is urgent, who needs a follow up and what is next on the calendar." },
             { title: "Case managers", body: "See every document's status at a glance, with AI checks flagging missing, unverified and expiring files before filing." },
             { title: "Managers", body: "Spot breached and at risk cases against each stage's SLA window before a client is let down, not after." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "result",
+      nav: "Result",
+      title: "About the solution",
+      blocks: [
+        {
+          kind: "items",
+          title: "What went right",
+          columns: 3,
+          items: [
+            { title: "One place to work", body: "Spreadsheets, inboxes and chat are replaced by one workspace." },
+            { title: "Risk before it breaches", body: "A missed deadline becomes a progress bar agents can see running down." },
+            { title: "Delivered on time", body: "The full CRM was delivered in Figma within the June to August 2026 contract, in light and dark themes." },
           ],
         },
       ],
@@ -2059,6 +2282,35 @@ const dubbixMobile: Project = {
       ],
     },
     {
+      id: "did",
+      nav: "What I did",
+      title: "What I did",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "I designed the consumer app end to end: onboarding, sign in, five AI tools, pricing, settings, notifications, feedback and empty states, in a dark theme with a light variant.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "changed",
+      nav: "What changed",
+      title: "What I changed",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Several tools became one app", body: "Before, voicing, translating and dubbing needed a desktop and several tools. Now all five tools live in one app on the phone." },
+            { title: "Hidden cost became upfront cost", body: "Before, it was unclear what a job would cost. Now a credits ring sits in every header and a confirm sheet states the credits before anything runs." },
+            { title: "A new form per tool became one form", body: "Every tool now uses the same form: title, languages, file, terms and a primary button, so learning one tool teaches the rest." },
+          ],
+        },
+      ],
+    },
+    {
       id: "users",
       nav: "Users",
       title: "Who it is for",
@@ -2114,6 +2366,33 @@ const dubbixMobile: Project = {
       ],
     },
     {
+      id: "layout",
+      nav: "Layout",
+      title: "About the screen: why this layout",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "After the requirements and research, the home screen was wireframed: first as a rough sketch to settle what goes where, then as a cleaner wireframe, before the UI design and prototype in Figma.",
+          ],
+        },
+        { kind: "shot", shot: { src: dubbixMobileSketch, natural: true, alt: "Pencil sketch of the Dubbix home screen on paper, with handwritten notes on the credits, the create project card, project status, tool chips, file progress and the tab bar, and two small layout options, a list only version crossed out and a cards plus list version circled, with a row of rough thumbnails of the screens around it, joined by arrows" } },
+        { kind: "shot", shot: { src: dubbixMobileWireframe, natural: true, alt: "Grayscale wireframe of the Dubbix home screen with six numbered annotations: credits, create new project, recent project, tool switcher, file progress and tab bar" } },
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Credits in the header", body: "The cost of a job was the biggest unknown, so the credit balance stays in view on every screen." },
+            { title: "Create first", body: "Starting a dub or a voiceover in a few taps was the goal, so the create card is the first thing on the left." },
+            { title: "Status on the card", body: "Recent projects show whether they are dubbed or still processing, so nobody has to open a project to check." },
+            { title: "Tool chips under the cards", body: "Switching between tools happens on the home screen, without a trip through menus." },
+            { title: "Progress on every file", body: "Each file shows its processing time and progress, so a long job never feels like a black box." },
+            { title: "Tab bar at the bottom", body: "The app is built for one thumb, so the main tools sit where the thumb already rests." },
+          ],
+        },
+      ],
+    },
+    {
       id: "screens",
       nav: "Key screens",
       title: "Key screens",
@@ -2159,6 +2438,23 @@ const dubbixMobile: Project = {
             "A dark base with a magenta to violet gradient for primary actions and highlights.",
             "Green for success and the current plan, amber for credits and warnings, red for limits.",
             "Rounded cards, soft glows and the same bottom tab bar on every screen.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "result",
+      nav: "Result",
+      title: "About the solution",
+      blocks: [
+        {
+          kind: "items",
+          title: "What went right",
+          columns: 3,
+          items: [
+            { title: "One form pattern", body: "Every tool uses the same form, so learning one tool teaches the rest." },
+            { title: "Seven steps to a dub", body: "A clear path from sign in to an exported, dubbed video." },
+            { title: "No surprise costs", body: "The cost of every job is shown before it runs." },
           ],
         },
       ],
@@ -2222,6 +2518,35 @@ const dubbixWeb: Project = {
       ],
     },
     {
+      id: "did",
+      nav: "What I did",
+      title: "What I did",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "I designed the desktop web app: sign up and login, onboarding, home, six tools, the voice library, settings and render states, in a dark theme with a light variant.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "changed",
+      nav: "What changed",
+      title: "What I changed",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "One button became a line by line editor", body: "Before, most tools hid the work behind one translate button, so results were hard to correct. Now every translated line is shown for each speaker and can be fixed first." },
+            { title: "One voice became a voice per speaker", body: "Each speaker gets their own voice, picked from a visual library filtered by language and gender." },
+            { title: "Fixing after became checking before", body: "Guidelines come before the upload and the preview sits beside the script, so problems are caught before a minute is spent." },
+          ],
+        },
+      ],
+    },
+    {
       id: "users",
       nav: "Users",
       title: "Who it is for",
@@ -2272,6 +2597,31 @@ const dubbixWeb: Project = {
             natural: true,
             alt: "User flow of the Dubbix web app with wireframe screens. The user opens Dubbix, signs in, reaches home, then picks a tool: text to speech, speech to speech, accent, create new project, video summarizer, all voices or settings. Dubbing continues by adding the video from upload, YouTube, Google Drive or record, then guidelines, the dubbing editor and generating the dub",
           },
+        },
+      ],
+    },
+    {
+      id: "layout",
+      nav: "Layout",
+      title: "About the screen: why this layout",
+      blocks: [
+        {
+          kind: "text",
+          body: ["After the requirements and research, the dubbing editor was wireframed: first as a rough sketch to settle what goes where, then as a cleaner wireframe, before the UI design and prototype in Figma."],
+        },
+        { kind: "shot", shot: { src: dubbixWebSketch, natural: true, alt: "Ballpoint sketch of the Dubbix dubbing editor on lined notebook paper, with handwritten notes on the minutes tracker, language tabs, a voice for each speaker, editable lines, the preview, the generate button and the tool rail, with a row of rough thumbnails of the screens around it, joined by arrows" } },
+        { kind: "shot", shot: { src: dubbixWebWireframe, natural: true, alt: "Blueprint style wireframe of the Dubbix dubbing editor with seven numbered annotations: minutes tracker, language tabs, voice per speaker, line by line script, preview, generate and tool rail" } },
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Minutes in the header", body: "Usage is always visible, next to the upgrade button, so the cost of a dub is never a surprise." },
+            { title: "Language tabs on top", body: "Each dub language gets its own tab above the script." },
+            { title: "Script on the left", body: "Reading and fixing lines is the main job, so the script for each speaker gets the most space." },
+            { title: "Preview on the right", body: "The video stays in view while lines change." },
+            { title: "Generate last", body: "The button sits at the end of the right column, once the script and settings are right." },
+            { title: "Tools in a left rail", body: "One click between tools, with the active tool highlighted." },
+          ],
         },
       ],
     },
@@ -2332,6 +2682,23 @@ const dubbixWeb: Project = {
         },
       ],
     },
+    {
+      id: "result",
+      nav: "Result",
+      title: "About the solution",
+      blocks: [
+        {
+          kind: "items",
+          title: "What went right",
+          columns: 3,
+          items: [
+            { title: "Edit before you spend", body: "Every line of a dub can be checked and fixed before a single minute is spent." },
+            { title: "Six tools, one workspace", body: "Text to speech, speech to speech, dubbing, accent and more sit in one left rail." },
+            { title: "Six steps to a dub", body: "A clear path from sign in to a dubbed video." },
+          ],
+        },
+      ],
+    },
   ],
 };
 
@@ -2382,6 +2749,35 @@ const dubbixStudio: Project = {
           body: [
             "AI video generation takes many steps: a prompt, a script, images, a clip for each scene, then joining and editing. Doing this across separate tools loses context, and long jobs feel like a black box.",
             "The goal was to turn a prompt into a finished, translated video in one guided studio, where every step is visible and any scene can be regenerated without starting over.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "did",
+      nav: "What I did",
+      title: "What I did",
+      blocks: [
+        {
+          kind: "text",
+          body: [
+            "I designed the video generation web app: home, Auto mode, Ad Maker, Manual mode, image generation, the final merge and translation, a timeline editor, and pricing and subscription states.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "changed",
+      nav: "What changed",
+      title: "What I changed",
+      blocks: [
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Separate tools became one studio", body: "A prompt, a script, images, clips, the merge and translation now happen in one guided studio." },
+            { title: "A black box became a step tracker", body: "Every long page shows where the job is, so a render that takes minutes stays easy to follow." },
+            { title: "Starting over became one scene", body: "Any scene can be regenerated on its own, without starting the whole job again." },
           ],
         },
       ],
@@ -2441,6 +2837,31 @@ const dubbixStudio: Project = {
       ],
     },
     {
+      id: "layout",
+      nav: "Layout",
+      title: "About the screen: why this layout",
+      blocks: [
+        {
+          kind: "text",
+          body: ["After the requirements and research, the Ad Maker screen was wireframed: first as a rough sketch to settle what goes where, then as a cleaner wireframe, before the UI design and prototype in Figma."],
+        },
+        { kind: "shot", shot: { src: dubbixStudioSketch, natural: true, alt: "Marker sketch of the Dubbix Studio Ad Maker on dotted paper, with yellow highlights and handwritten notes on the step tracker, help in the header, inputs in order, a big preview, results below and the proceed button, with a row of rough thumbnails of the screens around it, joined by arrows" } },
+        { kind: "shot", shot: { src: dubbixStudioWireframe, natural: true, alt: "Dark wireframe of the Dubbix Studio Ad Maker with six numbered annotations: step tracker, help in the header, inputs in order, large preview, results below and proceed next" } },
+        {
+          kind: "items",
+          columns: 3,
+          items: [
+            { title: "Step tracker at the top", body: "People always know where they are in a job that takes minutes." },
+            { title: "Help in the header", body: "Prompt guidelines and a quick tutorial are one click away." },
+            { title: "Inputs in order", body: "Prompt, image, model and aspect ratio run top to bottom on the left, in the order they are needed." },
+            { title: "A large preview", body: "Results are judged at a useful size, on the right." },
+            { title: "Results below", body: "Generated images sit under the inputs, each with its own actions." },
+            { title: "Proceed when ready", body: "Moving the job to the next step is its own button, under the results." },
+          ],
+        },
+      ],
+    },
+    {
       id: "screens",
       nav: "Key screens",
       title: "Long pages that stay easy to follow",
@@ -2493,6 +2914,23 @@ const dubbixStudio: Project = {
           items: [
             "Shares the Dubbix brand: a dark base, the magenta to violet gradient, and green for ready states.",
             "Rich imagery in cards makes the generated content the focus of each page.",
+          ],
+        },
+      ],
+    },
+    {
+      id: "result",
+      nav: "Result",
+      title: "About the solution",
+      blocks: [
+        {
+          kind: "items",
+          title: "What went right",
+          columns: 3,
+          items: [
+            { title: "Three ways to create", body: "Auto mode, Ad Maker and Manual mode start from one home screen." },
+            { title: "Visible progress", body: "A step tracker on every long page shows where a job is." },
+            { title: "Every version translated", body: "The final merge offers the original and each translated version as tabs." },
           ],
         },
       ],
