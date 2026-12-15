@@ -130,7 +130,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
       {
         id: "a-quick",
         group: "Actions",
-        label: "Hiring quick view",
+        label: "60 second quick view",
         hint: "Experience, proof and skills",
         keywords: "recruiter cv resume summary hire",
         icon: <IdentificationBadge size={18} aria-hidden />,

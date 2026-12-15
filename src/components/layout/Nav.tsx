@@ -200,7 +200,7 @@ export function Nav() {
           >
             <nav aria-label="Mobile">
               <ul className="space-y-2">
-                {[...links, { id: "resume", label: "Resume", href: "/resume" }, { id: "contact", label: "Start a project" }, { id: "quick", label: "Hiring quick view" }].map((l, i) => (
+                {[...links, { id: "resume", label: "Resume", href: "/resume" }, { id: "contact", label: "Start a project" }, { id: "quick", label: "60 second view" }].map((l, i) => (
                   <motion.li
                     key={l.id}
                     initial={{ opacity: 0, y: reduced ? 0 : rise.menu }}

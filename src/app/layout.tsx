@@ -3,6 +3,7 @@ import { Geist } from "next/font/google";
 import { ContactProvider } from "@/components/contact/ContactProvider";
 import { CommandMenuProvider } from "@/components/hiring/CommandMenu";
 import { QuickViewProvider } from "@/components/hiring/QuickView";
+import { AskMe } from "@/components/assistant/AskMe";
 import { ToastProvider } from "@/components/ui/Toast";
 import { Cursor } from "@/components/layout/Cursor";
 import { Intro } from "@/components/layout/Intro";
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   {children}
                   <Footer />
                   <Cursor />
+                  <AskMe />
                 </CommandMenuProvider>
               </QuickViewProvider>
             </ContactProvider>

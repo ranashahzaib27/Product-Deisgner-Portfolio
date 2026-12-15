@@ -98,7 +98,7 @@ function QuickViewButton({ hidden, onOpen }: { hidden: boolean; onOpen: () => vo
             <IdentificationBadge size={18} weight="fill" aria-hidden />
           </span>
           <span className="sm:hidden">60 second view</span>
-          <span className="hidden sm:inline">Hiring? Meet me in 60 seconds</span>
+          <span className="hidden sm:inline">Meet me in 60 seconds</span>
         </motion.button>
       )}
     </AnimatePresence>
