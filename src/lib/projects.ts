@@ -420,6 +420,7 @@ const dubbix: Project = {
 
 const qordenate: Project = {
   slug: "qordenate",
+  logo: "/images/logos/qordenate.png",
   headline: "Designed meetings where everyone takes part in their own language, for up to 300 people",
   role: "Product designer, web designer",
   status: "Live",
