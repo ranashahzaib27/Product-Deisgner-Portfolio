@@ -1682,7 +1682,7 @@ const qordenWebsite: Project = {
   onColor: "light",
   summary: "The marketing website for Qorden, an AI platform for multilingual meetings, dubbing, voice translation and speech analytics.",
   subtitle: "One website for four products and the engine they share",
-  cover: { src: qordenWebCover, focus: "right center", alt: "The Qorden website on three devices: the homepage reading Communication now has an ecosystem on a monitor, the Qordenate product page on a laptop, and the QSAP product page on a tablet" },
+  cover: { src: qordenWebCover, focus: "left center", alt: "The Qorden website on three devices: the homepage reading Communication now has an ecosystem on a monitor, the Qordenate product page on a laptop, and the QSAP product page on a tablet" },
   meta: [
     { label: "Role", value: "Web designer" },
     { label: "Service", value: "Website design" },

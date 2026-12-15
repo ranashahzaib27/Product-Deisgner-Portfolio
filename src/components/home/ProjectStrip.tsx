@@ -1,6 +1,7 @@
 "use client";
 
 import { motion, useScroll, useTransform } from "framer-motion";
+import { withBase } from "@/lib/base";
 import Link from "next/link";
 import { useRef } from "react";
 import { useReduced } from "@/lib/hooks";
@@ -57,7 +58,7 @@ function MascotTurn({ frame }: { frame: number }) {
     <span aria-hidden className="mx-8 inline-block size-9 shrink-0 overflow-hidden opacity-70 sm:mx-12">
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/mascot-logo.webp"
+        src={withBase("/images/mascot-logo.webp")}
         alt=""
         width={FRAMES * 96}
         height={96}

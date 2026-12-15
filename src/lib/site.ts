@@ -1,3 +1,4 @@
+import { withBase } from "@/lib/base";
 export const site = {
   name: "Shahzaib",
   role: "Product designer",
@@ -6,7 +7,7 @@ export const site = {
   description:
     "Shahzaib is a product and UX/UI designer with 8+ years of experience, designing AI products at Qorden AI, with a background in brand and graphic design.",
   /** A file in /public. Set to null to hide every resume button. */
-  cvUrl: "/shahzaib-resume.pdf" as string | null,
+  cvUrl: withBase("/shahzaib-resume.pdf") as string | null,
   location: "Lahore, Pakistan",
   timeZone: "Asia/Karachi",
   current: { role: "UI and UX designer", company: "Qorden AI" },

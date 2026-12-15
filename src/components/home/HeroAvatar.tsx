@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
+import { withBase } from "@/lib/base";
 import { useRef, useState } from "react";
 import { useReduced } from "@/lib/hooks";
 
@@ -58,7 +59,7 @@ export function HeroAvatar() {
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- fixed public asset, blended over the hero */}
       <img
-        src="/images/avatar-3d.png"
+        src={withBase("/images/avatar-3d.png")}
         alt=""
         width={1024}
         height={1024}
@@ -69,7 +70,7 @@ export function HeroAvatar() {
       />
       <video
         ref={video}
-        src="/videos/avatar-wave.mp4"
+        src={withBase("/videos/avatar-wave.mp4")}
         muted
         playsInline
         preload="auto"

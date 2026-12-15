@@ -9,6 +9,7 @@ import {
   useTransform,
 } from "framer-motion";
 import { useEffect, useRef } from "react";
+import { withBase } from "@/lib/base";
 import { useReduced } from "@/lib/hooks";
 import { useHandoff, useIntroDone } from "@/lib/intro";
 import { ease } from "@/lib/motion";
@@ -145,7 +146,7 @@ export function NavLogo({ children }: { children: React.ReactNode }) {
             transition={{ duration: handoff === "landed" ? 0 : 0.2, ease }}
           >
             <motion.img
-              src="/images/mascot-logo.webp"
+              src={withBase("/images/mascot-logo.webp")}
               alt=""
               width={FRAMES * 96}
               height={96}

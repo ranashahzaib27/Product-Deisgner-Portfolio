@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion, useMotionValue, useTransform, animate, type MotionValue } from "framer-motion";
+import { withBase } from "@/lib/base";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { markIntroDone, setHandoff, useIntroDone } from "@/lib/intro";
 import { ease } from "@/lib/motion";
@@ -188,7 +189,7 @@ export function Intro() {
               >
                 <motion.div ref={mascot} className="relative size-full overflow-hidden" style={{ x, y, scale }}>
                   <motion.img
-                    src="/images/mascot-logo.webp"
+                    src={withBase("/images/mascot-logo.webp")}
                     alt=""
                     width={FRAMES * 96}
                     height={96}
