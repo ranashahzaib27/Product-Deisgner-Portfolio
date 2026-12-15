@@ -11,6 +11,7 @@ import { useCommandMenu } from "@/components/hiring/CommandMenu";
 import { useQuickView } from "@/components/hiring/QuickView";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { NavLogo } from "./NavLogo";
+import { withBase } from "@/lib/base";
 import { useReduced } from "@/lib/hooks";
 import { dur, ease, rise, stagger } from "@/lib/motion";
 import { site } from "@/lib/site";
@@ -115,7 +116,18 @@ export function Nav() {
             className="title-4 inline-flex min-h-11 items-center gap-2 rounded-full px-3"
             aria-current={isHome ? "page" : undefined}
           >
-            <NavLogo>{site.name}</NavLogo>
+            <NavLogo>
+              {/* The handwritten signature is the wordmark; white on transparent, inverted on the light theme */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={withBase("/images/shahzaib-signature.png")}
+                alt={site.name}
+                width={683}
+                height={313}
+                draggable={false}
+                className="-my-1 block h-10 w-auto select-none light:invert"
+              />
+            </NavLogo>
           </Link>
 
           <ul className="hidden items-center md:flex">
