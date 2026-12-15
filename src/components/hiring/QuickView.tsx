@@ -30,7 +30,8 @@ import { useIntroDone } from "@/lib/intro";
 import { projectHref } from "@/lib/links";
 import { dur, ease } from "@/lib/motion";
 import { getProject, textOnDark } from "@/lib/projects";
-import { quickView, site } from "@/lib/site";
+import { experience, quickView, site } from "@/lib/site";
+import { ProjectBadge } from "@/components/ui/ProjectBadge";
 
 type Ctx = { open: () => void };
 const QuickViewContext = createContext<Ctx>({ open: () => {} });
@@ -96,8 +97,8 @@ function QuickViewButton({ hidden, onOpen }: { hidden: boolean; onOpen: () => vo
           <span className="inline-flex size-8 items-center justify-center rounded-full bg-white text-black">
             <IdentificationBadge size={18} weight="fill" aria-hidden />
           </span>
-          <span className="sm:hidden">Quick view</span>
-          <span className="hidden sm:inline">Hiring? 60 second view</span>
+          <span className="sm:hidden">60 second view</span>
+          <span className="hidden sm:inline">Hiring? Meet me in 60 seconds</span>
         </motion.button>
       )}
     </AnimatePresence>
@@ -166,7 +167,11 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
                     <h2 id={titleId} className="heading-6">
                       {site.name}
                     </h2>
-                    <p className="body-6 text-muted">Product and UX/UI designer</p>
+                    <p className="body-6 text-muted">Product designer, UI and UX</p>
+                    <p className="caption-2 mt-1.5 inline-flex items-center gap-1.5 text-fg">
+                      <span aria-hidden className="size-2 rounded-full bg-[#34C759]" />
+                      Available for work
+                    </p>
                   </div>
                 </div>
                 <button
@@ -179,12 +184,20 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
                 </button>
               </motion.div>
 
+              {/* The short version */}
+              <motion.p variants={item} className="body-4 mt-6">
+                {quickView.pitch}
+              </motion.p>
+
               {/* Facts */}
-              <motion.dl variants={item} className="mt-8 grid grid-cols-3 gap-2">
+              <motion.dl variants={item} className="mt-6 grid grid-cols-2 gap-2">
                 {quickView.facts.map((f) => (
                   <div key={f.k} className="rounded-2xl bg-surface-2 p-3">
                     <dt className="caption-4 text-muted">{f.k}</dt>
-                    <dd className="body-5 mt-1">{f.v}</dd>
+                    <dd className="body-6 mt-1">
+                      {f.v}
+                      {f.k === "Based in" && <LocalTime />}
+                    </dd>
                   </div>
                 ))}
               </motion.dl>
@@ -192,7 +205,7 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
               {/* Proof */}
               <motion.section variants={item} className="mt-8" aria-labelledby={`${titleId}-proof`}>
                 <h3 id={`${titleId}-proof`} className="title-3">
-                  Proof in three numbers
+                  Results from shipped work
                 </h3>
                 <ul className="mt-3 space-y-2">
                   {quickView.proof.map((p) => {
@@ -205,10 +218,16 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
                           onClick={onClose}
                           className="group flex items-center gap-4 rounded-2xl border border-surface-3 p-3 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2"
                         >
-                          <span className="heading-6 w-20 shrink-0 tabular-nums" style={{ color: textOnDark(project.color) }}>
-                            {p.value}
+                          <ProjectBadge project={project} size={36} />
+                          <span className="flex flex-1 flex-col">
+                            <span className="flex items-baseline gap-2">
+                              <span className="title-1 tabular-nums" style={{ color: textOnDark(project.color) }}>
+                                {p.value}
+                              </span>
+                              <span className="body-6">{p.short}</span>
+                            </span>
+                            <span className="caption-2 text-muted">{project.name} case study</span>
                           </span>
-                          <span className="body-6 flex-1 text-muted">{p.label}</span>
                           <ArrowRight
                             size={16}
                             aria-hidden
@@ -224,7 +243,7 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
               {/* Skills */}
               <motion.section variants={item} className="mt-8" aria-labelledby={`${titleId}-skills`}>
                 <h3 id={`${titleId}-skills`} className="title-3">
-                  What I do
+                  What I can own
                 </h3>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {quickView.skills.map((s) => (
@@ -233,6 +252,14 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
                     </li>
                   ))}
                 </ul>
+              </motion.section>
+
+              {/* Teams */}
+              <motion.section variants={item} className="mt-8" aria-labelledby={`${titleId}-teams`}>
+                <h3 id={`${titleId}-teams`} className="title-3">
+                  Teams I have designed for
+                </h3>
+                <p className="body-6 mt-2 text-muted">{experience.map((e) => e.company).join(", ")}</p>
               </motion.section>
 
               {/* Actions */}
@@ -245,7 +272,7 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
                   }}
                   className="button-md inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-3 py-2 text-black transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e6e6e6] active:scale-[0.98]"
                 >
-                  Start a project
+                  Get in touch
                 </button>
                 <button
                   type="button"
@@ -284,4 +311,18 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
       )}
     </AnimatePresence>
   );
+}
+
+/** Shahzaib's local time, so someone in another time zone can tell when a reply is likely. */
+function LocalTime() {
+  const [time, setTime] = useState<string | null>(null);
+  useEffect(() => {
+    const fmt = new Intl.DateTimeFormat("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: site.timeZone });
+    const tick = () => setTime(fmt.format(new Date()));
+    tick();
+    const t = setInterval(tick, 30_000);
+    return () => clearInterval(t);
+  }, []);
+  if (!time) return null;
+  return <span className="block text-muted tabular-nums">{time} local time</span>;
 }

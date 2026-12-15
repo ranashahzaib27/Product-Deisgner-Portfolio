@@ -1,19 +1,21 @@
 "use client";
 
-import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { AnimatePresence, LayoutGroup, motion, useInView } from "framer-motion";
 import Link from "next/link";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { ArrowChip } from "@/components/ui/ArrowChip";
 import { Counter } from "@/components/ui/Counter";
 import { MascotSticker } from "@/components/ui/MascotSticker";
 import { ProjectTags } from "@/components/ui/ProjectTags";
+import { ProjectBadge } from "@/components/ui/ProjectBadge";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import { StickerLabels, type Sticker } from "@/components/ui/StickerLabels";
 import { ProjectMedia } from "@/components/work/ProjectMedia";
 import { useMediaQuery, useReduced } from "@/lib/hooks";
 import { WorkShowcase } from "./WorkShowcase";
 import { projectHref, workHref } from "@/lib/links";
 import { ease, tLayout } from "@/lib/motion";
-import { featured, getMedia, type Project, type Tag } from "@/lib/projects";
+import { featured, getMedia, projects, type Project, type Tag } from "@/lib/projects";
 
 const filters: ("All" | Tag)[] = ["All", "Product", "Web", "Branding"];
 
@@ -140,17 +142,7 @@ export function WorkList({ items = featured, page = false }: WorkListProps) {
       </motion.ul>
       )}
 
-      {!page && (
-        <div className="mt-12 flex justify-center">
-          <Link
-            href={workHref}
-            className="button-md group inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-3 px-5 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2"
-          >
-            View all work
-            <ArrowChip />
-          </Link>
-        </div>
-      )}
+      {!page && <MoreWork />}
     </section>
   );
 }
@@ -177,10 +169,12 @@ function WorkCard({ project: p, priority }: { project: Project; priority: boolea
       {/* Story */}
       <div className="flex flex-col px-3 pb-3 md:py-3 md:pr-6 md:pl-0">
         <div className="flex flex-wrap items-center gap-2">
-          <span aria-hidden className="size-2.5 rounded-full" style={{ backgroundColor: p.color }} />
-          <span className="title-4">{p.name}</span>
-          <span className="caption-2 text-muted">
-            {[p.role, p.years].filter(Boolean).join(" · ")}
+          <ProjectBadge project={p} />
+          <span className="flex flex-col">
+            <span className="title-4">{p.name}</span>
+            <span className="caption-2 text-muted">
+              {[p.sector, p.role, p.years].filter(Boolean).join(" · ")}
+            </span>
           </span>
         </div>
 
@@ -210,5 +204,47 @@ function WorkCard({ project: p, priority }: { project: Project; priority: boolea
         </span>
       </div>
     </Link>
+  );
+}
+
+const numberWords = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+
+/**
+ * The close of the home list: a big line pointing to the Work page, with labels that drop on
+ * once it is in view. The labels are worked out from the projects not shown on home.
+ */
+function MoreWork() {
+  const rest = projects.filter((p) => !featured.includes(p));
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, margin: "0px 0px -25% 0px" });
+  if (rest.length === 0) return null;
+  const count = numberWords[rest.length] ?? String(rest.length);
+  const kinds = (["Web", "Branding", "Product"] as Tag[]).filter((t) => rest.some((p) => p.tags.includes(t)));
+  const kindLabel: Record<Tag, string> = { Web: "Websites", Branding: "Brands", Product: "Products" };
+  const stickers: Sticker[] = [
+    { text: `${count[0].toUpperCase()}${count.slice(1)} more case studies`, x: 4, y: -18, rotate: -5 },
+    ...kinds.slice(0, 2).map((t, i) => ({
+      text: `${kindLabel[t]} too`,
+      x: i === 0 ? 74 : 14,
+      y: i === 0 ? -14 : 98,
+      rotate: i === 0 ? 6 : -3,
+    })),
+  ];
+  return (
+    <div className="mt-24 flex flex-col items-center text-center">
+      <div ref={ref} className="relative flex max-w-[760px] flex-col items-center px-2 py-4">
+        <p className="heading-4 sm:heading-2 text-balance">
+          Those are the highlights. The other {count} live on the Work page.
+        </p>
+        <StickerLabels items={stickers} show={inView} />
+      </div>
+      <Link
+        href={workHref}
+        className="button-md group mt-10 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-black"
+      >
+        See all projects
+        <ArrowChip tone="dark" />
+      </Link>
+    </div>
   );
 }

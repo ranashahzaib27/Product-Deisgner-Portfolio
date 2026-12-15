@@ -57,10 +57,14 @@ export const faqs = [
 
 /** Content for the recruiter quick view. Every number comes from a case study. */
 export const quickView = {
+  /** One line a recruiter can repeat. Every claim here is backed by the resume and case studies. */
+  pitch:
+    "Product designer with 8+ years of experience. At Qorden AI I design AI products end to end, from research and flows to the design system and developer handoff.",
   facts: [
     { k: "Experience", v: "8+ years" },
-    { k: "Now", v: "UI and UX designer, Qorden AI" },
-    { k: "Status", v: "Available for work" },
+    { k: "Now", v: "UI and UX designer at Qorden AI" },
+    { k: "Open to", v: "Full time, contract, freelance and remote" },
+    { k: "Based in", v: "Lahore, Pakistan" },
   ],
   proof: [
     { slug: "marketpro", value: "320%", short: "more enquiries", label: "more contact form submissions after the Market Pro rebrand" },

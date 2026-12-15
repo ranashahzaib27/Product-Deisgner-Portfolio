@@ -6,17 +6,24 @@ import { MagneticButton } from "@/components/ui/MagneticButton";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { site, tagline } from "@/lib/site";
-import { WordReveal } from "./WordReveal";
+import { TaglineText, type Sticker } from "./TaglineText";
 import { Portrait } from "./Portrait";
 
 /* ---------------------------------------------------------------- */
+
+/** Labels that drop onto the principle once it has been read. Attitudes, not claims. */
+const taglineStickers: Sticker[] = [
+  { text: "Users first", x: 90, y: 4, rotate: -6 },
+  { text: "Detail obsessed", x: 83, y: 30, rotate: 5 },
+  { text: "Fewer clicks", x: 79, y: 56, rotate: -4 },
+];
 
 export function Tagline() {
   const lines = ["Clear beats clever.", "If people can see", "what to do next,", "the design is working."];
   if (lines.join(" ") !== tagline) throw new Error("Tagline lines are out of sync with lib/site.ts");
   return (
     <section aria-label="Design principle" className="mx-auto max-w-6xl px-6 flex min-h-[80vh] items-center py-24">
-      <WordReveal lines={lines} className="heading-3 sm:heading-2 lg:heading-1 max-w-[680px]" />
+      <TaglineText lines={lines} stickers={taglineStickers} />
     </section>
   );
 }

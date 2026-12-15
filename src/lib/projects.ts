@@ -152,6 +152,8 @@ export type Project = {
   color: string;
   /** Text colour that passes AA on the project colour */
   onColor: "light" | "dark";
+  /** Letters on the project badge; defaults to the initials of the name. */
+  mark?: string;
   summary: string;
   subtitle: string;
   cover: Shot;
@@ -709,6 +711,7 @@ const qordenate: Project = {
 /* ------------------------------------------------------------------ */
 
 const qsap: Project = {
+  mark: "QS",
   slug: "qsap",
   headline: "Turned thousands of recorded calls into scores, red flags and coaching for QA teams",
   role: "Product design",
@@ -957,6 +960,7 @@ const qsap: Project = {
 /* ------------------------------------------------------------------ */
 
 const hofcrm: Project = {
+  mark: "HOF",
   slug: "hofcrm",
   headline: "Designed a CRM that surfaces at risk immigration cases before their deadlines breach",
   role: "Product design",
@@ -1454,6 +1458,7 @@ const marketpro: Project = {
 /* ------------------------------------------------------------------ */
 
 const kyb: Project = {
+  mark: "KYB",
   slug: "thekyb",
   headline: "Designed the website for The KYB, a business verification platform that pulls company data from official registries in real time",
   role: "Web designer",
@@ -1658,6 +1663,7 @@ const kyb: Project = {
 /* ------------------------------------------------------------------ */
 
 const qordenWebsite: Project = {
+  mark: "Q",
   slug: "qorden-website",
   headline: "Redesigned the Qorden.ai website, one desktop site that explains four AI language products and the shared engine underneath them",
   role: "Web designer",

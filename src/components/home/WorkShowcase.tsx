@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useMotionValueEvent, useScroll, useTransform, 
 import { ProjectTags } from "@/components/ui/ProjectTags";
 import Image from "next/image";
 import Link from "next/link";
+import { ProjectBadge } from "@/components/ui/ProjectBadge";
 import { useRef, useState } from "react";
 import { useLenis } from "@/components/layout/SmoothScroll";
 import { ArrowChip } from "@/components/ui/ArrowChip";
@@ -92,9 +93,12 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
                   exit={{ opacity: 0, y: -8, transition: { duration: 0.18, ease } }}
                   transition={{ duration: 0.35, ease }}
                 >
-                  <p className="caption-2 text-muted">
-                    {[p.role, p.years].filter(Boolean).join(" · ")}
-                  </p>
+                  <div className="flex items-center gap-3">
+                    <ProjectBadge project={p} />
+                    <p className="caption-2 text-muted">
+                      {[p.sector, p.role, p.years].filter(Boolean).join(" · ")}
+                    </p>
+                  </div>
                   <h3 className="heading-6 mt-2">{p.headline}</h3>
                   <ProjectTags project={p} className="mt-4" />
                   {p.highlights.length > 0 && (

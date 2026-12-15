@@ -7,6 +7,8 @@ type Props = {
   /** Lines of the statement. Each line is broken on wider screens. */
   lines: string[];
   className?: string;
+  /** Called with true once every word is lit, and false when the reader scrolls back above it. */
+  onDone?: (done: boolean) => void;
 };
 
 /**
@@ -15,7 +17,7 @@ type Props = {
  * staggered 40ms apart so a whole line never flips at once. One
  * IntersectionObserver, no scroll listeners.
  */
-export function WordReveal({ lines, className = "" }: Props) {
+export function WordReveal({ lines, className = "", onDone }: Props) {
   const reduced = useReduced();
   const words = lines.flatMap((line, li) =>
     line.split(" ").map((w, wi, arr) => ({ w, br: wi === arr.length - 1 && li < lines.length - 1 })),
@@ -56,6 +58,11 @@ export function WordReveal({ lines, className = "" }: Props) {
     refs.current.forEach((el) => el && io.observe(el));
     return () => io.disconnect();
   }, [reduced]);
+
+  const allLit = reduced || lit.every(Boolean);
+  useEffect(() => {
+    onDone?.(allLit);
+  }, [allLit, onDone]);
 
   const text = lines.join(" ");
 
