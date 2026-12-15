@@ -15,8 +15,6 @@ import { getAllShots, projects, type ProjectShot } from "@/lib/projects";
 const shots = getAllShots();
 const filters = [{ slug: "all", name: "All" }, ...projects.map((p) => ({ slug: p.slug, name: p.name }))];
 
-const CARD = 340;
-const GAP = 28;
 
 export function ShotsWall() {
   const reduced = useReduced();
@@ -26,11 +24,17 @@ export function ShotsWall() {
 
   return (
     <>
-      <div className="mx-auto max-w-6xl px-6">
+      {!reduced ? (
+        <Wall key={filter} items={visible} onOpen={setOpen} />
+      ) : (
+        <Grid items={visible} onOpen={setOpen} />
+      )}
+
+      <div className="mx-auto flex max-w-6xl flex-col items-center px-6">
         <div
           role="group"
           aria-label="Filter shots by project"
-          className="mt-10 flex flex-wrap gap-1 rounded-3xl border border-surface-3 bg-surface-1 p-1 sm:inline-flex sm:rounded-full"
+          className="mt-10 flex flex-wrap justify-center gap-1 rounded-3xl border border-surface-3 bg-surface-1 p-1 sm:inline-flex sm:rounded-full"
         >
           {filters.map((f) => {
             const on = f.slug === filter;
@@ -61,12 +65,6 @@ export function ShotsWall() {
         </p>
       </div>
 
-      {!reduced ? (
-        <Wall key={filter} items={visible} onOpen={setOpen} />
-      ) : (
-        <Grid items={visible} onOpen={setOpen} />
-      )}
-
       <AnimatePresence>
         {open !== null && visible[open] && (
           <Lightbox items={visible} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />
@@ -76,11 +74,16 @@ export function ShotsWall() {
   );
 }
 
-/** Card size for the stage width: two cards and a bit on phones, bigger cards on desktop. All cards share one 16:10 frame. */
+/**
+ * Card size and spacing for the stage width, after the reference: four cards fill a desktop row with about
+ * 62 px between cards and 45 px between rows at 1896 px, scaled with the width. Three on tablets, two on phones.
+ * All cards share one 16:10 frame.
+ */
 function sizing(w: number) {
-  if (w < 640) return { card: 190, gap: 20 };
-  if (w < 1024) return { card: 280, gap: 20 };
-  return { card: CARD, gap: GAP };
+  const perRow = w < 640 ? 2 : w < 1024 ? 3 : 4;
+  const gapX = w < 640 ? 16 : Math.round(w * 0.033);
+  const gapY = w < 640 ? 14 : Math.round(w * 0.024);
+  return { card: Math.round((w - gapX * (perRow - 1)) / perRow), gapX, gapY };
 }
 
 type Tile = ProjectShot & { k: number; i: number; x: number; y: number; copy: boolean };
@@ -91,19 +94,19 @@ type Tile = ProjectShot & { k: number; i: number; x: number; y: number; copy: bo
  * least once; later cells repeat earlier shots and are hidden from assistive tech.
  */
 function tile(items: ProjectShot[], w: number, h: number) {
-  const { card, gap } = sizing(w);
+  const { card, gapX, gapY } = sizing(w);
   const ch = Math.round(card / RATIO);
-  const sx = card + gap;
-  const sy = ch + gap;
+  const sx = card + gapX;
+  const sy = ch + gapY;
   const rows = Math.max(3, Math.ceil(h / sy) + 2);
   const cols = Math.max(Math.ceil(w / sx) + 2, Math.ceil(items.length / rows));
   const tiles: Tile[] = [];
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const k = r * cols + c;
-      // Rows shift by a few shots, so the same shot never sits right below itself
+      // Rows line up in columns. Each row starts a few shots on, so the same shot never sits right below itself
       const i = (k + r * 3) % items.length;
-      tiles.push({ ...items[i], k, i, x: c * sx + (r % 2 ? sx / 2 : 0), y: r * sy, copy: k >= items.length });
+      tiles.push({ ...items[i], k, i, x: c * sx, y: r * sy, copy: k >= items.length });
     }
   }
   return { card, ch, sx, sy, width: cols * sx, height: rows * sy, tiles };
@@ -111,7 +114,7 @@ function tile(items: ProjectShot[], w: number, h: number) {
 
 const mod = (a: number, n: number) => ((a % n) + n) % n;
 const RATIO = 1.6;
-const DRIFT = 0.018; // px per ms, a slow sideways drift while nobody is touching the wall
+const DRIFT = 0.000034; // share of the stage width per ms: about 64 px a second at 1896 px, as in the reference, while nobody is touching the wall
 const FOLLOW = 0.06; // share of the remaining distance covered per frame at 60 fps: eased wheel and flicks
 const GLIDE = 320; // ms of momentum carried after a flick
 
@@ -188,7 +191,7 @@ function Wall({ items, onOpen }: { items: ProjectShot[]; onOpen: (i: number) => 
     // The drift eases in and out instead of stopping dead when the pointer arrives
     const calm = !hover.current && !focused.current && !pan.current?.on;
     s.drift += ((calm ? 1 : 0) - s.drift) * (1 - Math.pow(0.94, dt / 16.7));
-    s.tx -= s.drift * DRIFT * dt;
+    s.tx -= s.drift * DRIFT * (size?.w ?? 0) * dt;
     const f = pan.current?.on ? 0.4 : FOLLOW;
     const k = 1 - Math.pow(1 - f, dt / 16.7);
     const dx = s.tx - s.x;
@@ -269,7 +272,7 @@ function Wall({ items, onOpen }: { items: ProjectShot[]; onOpen: (i: number) => 
         e.currentTarget.scrollTop = 0;
       }}
       onBlur={(e) => !e.currentTarget.contains(e.relatedTarget as Node) && (focused.current = false)}
-      className={`relative mt-8 h-[70dvh] touch-none overflow-hidden overscroll-contain select-none [perspective:1400px] lg:h-[78dvh] [mask-image:linear-gradient(to_bottom,transparent,black_8%,black_90%,transparent),linear-gradient(to_right,transparent,black_4%,black_96%,transparent)] [mask-composite:intersect] ${
+      className={`relative mt-11 h-[72dvh] bg-[radial-gradient(rgba(255,255,255,0.07)_1px,transparent_1.5px)] [background-size:22px_22px] touch-none overflow-hidden overscroll-contain select-none [perspective:1400px] lg:h-[78dvh] [mask-image:linear-gradient(to_bottom,transparent,black_4%,black_90%,transparent)] ${
         dragging ? "cursor-grabbing" : "cursor-grab"
       }`}
     >
@@ -342,7 +345,7 @@ function ShotButton({
       onFocus={onFocus}
       tabIndex={tabIndex}
       aria-label={`Open shot from ${item.project.name}: ${item.shot.alt}`}
-      className="group relative block size-full overflow-hidden rounded-2xl border border-surface-3 bg-surface-1 shadow-[0_18px_40px_-24px_rgba(0,0,0,0.6)] transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1"
+      className={`group relative block size-full overflow-hidden border border-surface-3 bg-surface-1 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 ${cover ? "rounded-xl shadow-[0_20px_40px_-20px_rgba(0,0,0,0.55)]" : "rounded-2xl shadow-[0_18px_40px_-24px_rgba(0,0,0,0.6)]"}`}
     >
       <Image
         src={item.shot.src}
