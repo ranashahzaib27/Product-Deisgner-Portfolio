@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "@phosphor-icons/react/ssr";
 import { Page } from "@/components/layout/Page";
-import { Fill } from "@/components/ui/Fill";
 import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -24,7 +23,7 @@ export default function Privacy() {
             This site has one form. When you send a message, your name, email address and message are delivered to{" "}
             {site.name} by email through Resend, an email delivery service. They are used only to reply to you.
           </p>
-          <p>The site does not use advertising or tracking cookies, and your details are never sold or shared.</p>
+          <p>The site does not use cookies, and your details are never sold or shared.</p>
           <p>
             To have a message deleted, email{" "}
             <a href={`mailto:${site.email}`} className="text-fg underline underline-offset-4">
@@ -32,8 +31,9 @@ export default function Privacy() {
             </a>
             .
           </p>
-          <p className="caption-2">
-            <Fill text="{{Review this page against your hosting and analytics setup before launch.}}" />
+          <p>
+            There are no analytics. Your browser only stores a few small settings on your own device: your light or
+            dark theme choice, and whether you have already seen the intro and the chat hint.
           </p>
         </div>
       </article>
