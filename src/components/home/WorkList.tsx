@@ -11,59 +11,109 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProjectMedia } from "@/components/work/ProjectMedia";
 import { useMediaQuery, useReduced } from "@/lib/hooks";
 import { WorkShowcase } from "./WorkShowcase";
-import { projectHref } from "@/lib/links";
+import { projectHref, workHref } from "@/lib/links";
 import { ease, tLayout } from "@/lib/motion";
-import { getMedia, projects, type Project, type Tag } from "@/lib/projects";
+import { featured, getMedia, type Project, type Tag } from "@/lib/projects";
 
 const filters: ("All" | Tag)[] = ["All", "Product", "Web", "Branding"];
 
-export function WorkList() {
+type WorkListProps = {
+  /** Projects to show. The home page shows the featured few; the Work page shows them all. */
+  items?: Project[];
+  /** The Work page has its own page title, so the list heading is left out there. */
+  page?: boolean;
+};
+
+export function WorkList({ items = featured, page = false }: WorkListProps) {
   const reduced = useReduced();
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
-  const visible = projects.filter((p) => filter === "All" || p.tags.includes(filter));
+  // Only offer filters that have projects behind them
+  const options = filters.filter((f) => f === "All" || items.some((p) => p.tags.includes(f)));
+  const visible = items.filter((p) => filter === "All" || p.tags.includes(filter));
   // The pinned showcase needs room and motion; phones and reduced motion get the card list
   const wide = useMediaQuery("(min-width: 1024px) and (min-height: 640px)");
   const showcase = wide && !reduced && visible.length > 1;
 
   return (
-    <section aria-labelledby="work-title" id="work" className="mx-auto max-w-6xl px-6 py-24">
-      <SectionHeading
-        id="work-title"
-        title="Selected work"
-        intro="Products and brands I designed, and what changed because of them."
-      >
-        <div
-          role="group"
-          aria-label="Filter projects"
-          className="flex flex-wrap gap-1 rounded-full border border-surface-3 bg-surface-1 p-1"
-        >
-          <LayoutGroup id="filters">
-            {filters.map((f) => {
-              const on = f === filter;
-              return (
-                <button
-                  key={f}
-                  type="button"
-                  aria-pressed={on}
-                  onClick={() => setFilter(f)}
-                  className={`title-4 relative inline-flex min-h-11 items-center rounded-full px-4 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    on ? "text-black" : "text-muted hover:text-fg"
-                  }`}
-                >
-                  {on && (
-                    <motion.span
-                      layoutId="filter-pill"
-                      className="absolute inset-0 rounded-full bg-white"
-                      transition={reduced ? { duration: 0 } : tLayout}
-                    />
-                  )}
-                  <span className="relative">{f}</span>
-                </button>
-              );
-            })}
-          </LayoutGroup>
+    <section
+      aria-label={page ? "All projects" : undefined}
+      aria-labelledby={page ? undefined : "work-title"}
+      id={page ? undefined : "work"}
+      className={`mx-auto max-w-6xl px-6 ${page ? "pb-24" : "py-24"}`}
+    >
+      {page ? (
+        <div className="flex">
+          <div
+            role="group"
+            aria-label="Filter projects"
+            className="flex flex-wrap gap-1 rounded-full border border-surface-3 bg-surface-1 p-1"
+          >
+            <LayoutGroup id="filters">
+              {options.map((f) => {
+                const on = f === filter;
+                return (
+                  <button
+                    key={f}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setFilter(f)}
+                    className={`title-4 relative inline-flex min-h-11 items-center rounded-full px-4 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      on ? "text-black" : "text-muted hover:text-fg"
+                    }`}
+                  >
+                    {on && (
+                      <motion.span
+                        layoutId="filter-pill"
+                        className="absolute inset-0 rounded-full bg-white"
+                        transition={reduced ? { duration: 0 } : tLayout}
+                      />
+                    )}
+                    <span className="relative">{f}</span>
+                  </button>
+                );
+              })}
+            </LayoutGroup>
+          </div>
         </div>
-      </SectionHeading>
+      ) : (
+        <SectionHeading
+          id="work-title"
+          title="Selected work"
+          intro="Five products I designed, and what changed because of them."
+        >
+          <div
+            role="group"
+            aria-label="Filter projects"
+            className="flex flex-wrap gap-1 rounded-full border border-surface-3 bg-surface-1 p-1"
+          >
+            <LayoutGroup id="filters">
+              {options.map((f) => {
+                const on = f === filter;
+                return (
+                  <button
+                    key={f}
+                    type="button"
+                    aria-pressed={on}
+                    onClick={() => setFilter(f)}
+                    className={`title-4 relative inline-flex min-h-11 items-center rounded-full px-4 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      on ? "text-black" : "text-muted hover:text-fg"
+                    }`}
+                  >
+                    {on && (
+                      <motion.span
+                        layoutId="filter-pill"
+                        className="absolute inset-0 rounded-full bg-white"
+                        transition={reduced ? { duration: 0 } : tLayout}
+                      />
+                    )}
+                    <span className="relative">{f}</span>
+                  </button>
+                );
+              })}
+            </LayoutGroup>
+          </div>
+        </SectionHeading>
+      )}
 
       <p className="sr-only" aria-live="polite">
         Showing {visible.length} {visible.length === 1 ? "project" : "projects"}
@@ -88,6 +138,18 @@ export function WorkList() {
           ))}
         </AnimatePresence>
       </motion.ul>
+      )}
+
+      {!page && (
+        <div className="mt-12 flex justify-center">
+          <Link
+            href={workHref}
+            className="button-md group inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-3 px-5 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2"
+          >
+            View all work
+            <ArrowChip />
+          </Link>
+        </div>
       )}
     </section>
   );

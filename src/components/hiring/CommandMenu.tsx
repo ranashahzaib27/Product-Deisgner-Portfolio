@@ -216,6 +216,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
         run: () => goSection(s.id),
       })),
       ...[
+        { href: "/work", label: "Work", hint: "Every project and case study" },
         { href: "/shots", label: "Shots", hint: "Every screen, on one wall" },
         { href: "/resume", label: "Resume", hint: "Experience, skills and PDF" },
       ].map((pg) => ({

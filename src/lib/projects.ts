@@ -2493,8 +2493,8 @@ export const dubbixProducts: Project[] = [dubbixMobile, dubbixWeb, dubbixStudio]
 
 export const projects: Project[] = [dubbix, qordenate, qsap, hofcrm, marketpro, kyb, qordenWebsite, iranzameen];
 
-/** The hero deck is designed for four cards. */
-export const featured: Project[] = [dubbix, qordenate, marketpro, iranzameen];
+/** The strongest five, shown on the home page. The Work page lists every project. */
+export const featured: Project[] = [dubbix, qordenate, qsap, hofcrm, marketpro];
 
 /** Every case study page in reading order: each project, followed by its product deep dives. */
 export const caseStudies: Project[] = projects.flatMap((p) => [p, ...dubbixProducts.filter((c) => c.parent === p.slug)]);

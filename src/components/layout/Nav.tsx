@@ -18,7 +18,7 @@ import { scrollToId, useLenis } from "./SmoothScroll";
 
 /** Home sections are anchors; pages carry their own href. */
 const links: readonly { id: "work" | "shots" | "about" | "faq"; label: string; href?: string }[] = [
-  { id: "work", label: "Work" },
+  { id: "work", label: "Work", href: "/work" },
   { id: "shots", label: "Shots", href: "/shots" },
   { id: "about", label: "About" },
   { id: "faq", label: "FAQ" },

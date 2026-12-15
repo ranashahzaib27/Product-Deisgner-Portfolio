@@ -31,7 +31,7 @@ export function CaseStudy({ project: p }: { project: Project }) {
         </Link>
       ) : (
         <Link
-          href="/#work"
+          href="/work"
           className="body-5 inline-flex min-h-11 items-center gap-2 rounded-full text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg"
         >
           <ArrowLeft size={16} aria-hidden />
