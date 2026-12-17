@@ -527,6 +527,9 @@ html.theme-switching::view-transition-new(root) {
   [data-glass] {
     background-color: var(--surface-1) !important;
   }
+  [data-edge-blur] {
+    display: none;
+  }
 }
 
 /* Large text: long words wrap inside their box instead of pushing the page sideways */

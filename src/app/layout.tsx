@@ -11,6 +11,7 @@ import { introHeadScript, themeHeadScript } from "@/lib/head-scripts";
 import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
+import { EdgeBlur } from "@/components/layout/EdgeBlur";
 import { site } from "@/lib/site";
 import "./globals.css";
 
@@ -64,6 +65,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <Nav />
                   {children}
                   <Footer />
+                  <EdgeBlur />
                   <Cursor />
                   <AskMe />
                 </CommandMenuProvider>
