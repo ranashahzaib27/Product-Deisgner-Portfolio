@@ -12,7 +12,7 @@ type Props = {
 };
 
 /**
- * Each word goes from 30% to full opacity, in reading order, as it crosses a
+ * Each word goes from 60% to full opacity, in reading order, as it crosses a
  * trigger line 60% down the viewport. Words that cross in the same frame are
  * staggered 40ms apart so a whole line never flips at once. One
  * IntersectionObserver, no scroll listeners.
@@ -77,7 +77,7 @@ export function WordReveal({ lines, className = "", onDone }: Props) {
             }}
             data-i={i}
             style={{
-              opacity: reduced || lit[i] ? 1 : 0.3,
+              opacity: reduced || lit[i] ? 1 : 0.6,
               transition: reduced ? "none" : "opacity 600ms cubic-bezier(0.22,1,0.36,1)",
               transitionDelay: `${delays[i]}ms`,
             }}

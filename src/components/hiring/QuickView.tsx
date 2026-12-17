@@ -25,7 +25,7 @@ import portrait from "@/assets/images/portrait-3d-color.webp";
 import { useOpenContact } from "@/components/contact/ContactProvider";
 import { useCopyEmail } from "@/components/ui/Toast";
 import { useDialog } from "@/lib/dialog";
-import { useReduced } from "@/lib/hooks";
+import { useReduced, useScrolledPast } from "@/lib/hooks";
 import { useIntroDone } from "@/lib/intro";
 import { projectHref } from "@/lib/links";
 import { dur, ease } from "@/lib/motion";
@@ -78,6 +78,8 @@ function QuickViewButton({ hidden, onOpen }: { hidden: boolean; onOpen: () => vo
     };
   }, [introDone]);
 
+  // Labelled at the top of the page; a small round button once the content starts, so it covers nothing
+  const compact = useScrolledPast(600);
   const show = ready && !hidden && !footerVisible;
 
   return (
@@ -87,7 +89,8 @@ function QuickViewButton({ hidden, onOpen }: { hidden: boolean; onOpen: () => vo
           type="button"
           onClick={onOpen}
           aria-haspopup="dialog"
-          className="button-sm fixed right-3 bottom-3 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-3 bg-surface-1/90 py-2 pr-4 pl-2 text-fg shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 sm:right-6 sm:bottom-6"
+          aria-label="60 second view"
+          data-glass className={`button-sm fixed right-3 bottom-3 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-3 bg-surface-1/90 text-fg ${compact ? "p-1.5" : "p-1.5 sm:py-2 sm:pr-4 sm:pl-2"} shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 sm:right-6 sm:bottom-6`}
           initial={{ opacity: 0, y: reduced ? 0 : 16 }}
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: reduced ? 0 : 12, transition: { duration: 0.2, ease } }}
@@ -97,8 +100,7 @@ function QuickViewButton({ hidden, onOpen }: { hidden: boolean; onOpen: () => vo
           <span className="inline-flex size-8 items-center justify-center rounded-full bg-white text-black">
             <IdentificationBadge size={18} weight="fill" aria-hidden />
           </span>
-          <span className="sm:hidden">60 second view</span>
-          <span className="hidden sm:inline">Meet me in 60 seconds</span>
+          <span className={compact ? "sr-only" : "hidden sm:inline"}>60 second view</span>
         </motion.button>
       )}
     </AnimatePresence>

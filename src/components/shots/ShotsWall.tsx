@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, Pause, Play, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useAnimationFrame } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -20,21 +20,33 @@ export function ShotsWall() {
   const reduced = useReduced();
   const [filter, setFilter] = useState("all");
   const [open, setOpen] = useState<number | null>(null);
+  const [still, setStill] = useState(false);
   const visible = useMemo(() => shots.filter((s) => filter === "all" || (s.project.parent ?? s.project.slug) === filter), [filter]);
 
   return (
     <>
       {!reduced ? (
-        <Wall key={filter} items={visible} onOpen={setOpen} />
+        <Wall key={filter} items={visible} onOpen={setOpen} still={still} />
       ) : (
         <Grid items={visible} onOpen={setOpen} />
       )}
 
       <div className="mx-auto flex max-w-6xl flex-col items-center px-6">
+        {!reduced && (
+          <button
+            type="button"
+            onClick={() => setStill((v) => !v)}
+            aria-pressed={still}
+            className="button-sm m-press mt-6 inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-muted hover:text-fg"
+          >
+            {still ? <Play size={14} weight="fill" aria-hidden /> : <Pause size={14} weight="fill" aria-hidden />}
+            {still ? "Play the wall" : "Pause the wall"}
+          </button>
+        )}
         <div
           role="group"
           aria-label="Filter shots by project"
-          className="mt-10 flex flex-wrap justify-center gap-1 rounded-3xl border border-surface-3 bg-surface-1 p-1 sm:inline-flex sm:rounded-full"
+          className="mt-4 flex flex-wrap justify-center gap-1 rounded-3xl border border-surface-3 bg-surface-1 p-1 sm:inline-flex sm:rounded-full"
         >
           {filters.map((f) => {
             const on = f.slug === filter;
@@ -123,7 +135,11 @@ const GLIDE = 320; // ms of momentum carried after a flick
  * target that the wall eases towards, so every move glides to a stop. Cards grow and turn a little towards
  * the edges, as if the wall were curved. Only transform is animated.
  */
-function Wall({ items, onOpen }: { items: ProjectShot[]; onOpen: (i: number) => void }) {
+function Wall({ items, onOpen, still }: { items: ProjectShot[]; onOpen: (i: number) => void; still: boolean }) {
+  const stillRef = useRef(still);
+  useEffect(() => {
+    stillRef.current = still;
+  }, [still]);
   const stage = useRef<HTMLDivElement>(null);
   const cells = useRef<(HTMLLIElement | null)[]>([]);
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
@@ -189,7 +205,7 @@ function Wall({ items, onOpen }: { items: ProjectShot[]; onOpen: (i: number) => 
     s.last = time;
     if (document.hidden) return;
     // The drift eases in and out instead of stopping dead when the pointer arrives
-    const calm = !hover.current && !focused.current && !pan.current?.on;
+    const calm = !stillRef.current && !hover.current && !focused.current && !pan.current?.on;
     s.drift += ((calm ? 1 : 0) - s.drift) * (1 - Math.pow(0.94, dt / 16.7));
     s.tx -= s.drift * DRIFT * (size?.w ?? 0) * dt;
     const f = pan.current?.on ? 0.4 : FOLLOW;
@@ -355,7 +371,7 @@ function ShotButton({
         draggable={false}
         className={`pointer-events-none size-full object-cover ${cover ? "object-top" : ""} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]`}
       />
-      <span className="caption-4 absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-pure-black/70 px-2 py-1 text-pure-white opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
+      <span data-glass className="caption-4 absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-pure-black/70 px-2 py-1 text-pure-white opacity-0 backdrop-blur-md transition-opacity duration-300 group-hover:opacity-100 group-focus-visible:opacity-100">
         <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: item.project.color }} />
         {item.project.name}
       </span>
@@ -470,7 +486,7 @@ function Lightbox({
           </button>
           <Link
             href={projectHref(item.project.slug)}
-            className="button-md group inline-flex min-h-11 items-center gap-2 rounded-full bg-pure-white px-4 text-pure-black"
+            className="button-md group m-press inline-flex min-h-11 items-center gap-2 rounded-full bg-pure-white px-4 text-pure-black"
           >
             Read the case study
             <ArrowChip tone="dark" />

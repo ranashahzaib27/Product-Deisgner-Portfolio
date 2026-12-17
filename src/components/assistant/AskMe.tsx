@@ -7,14 +7,13 @@ import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import portrait from "@/assets/images/portrait-3d-color.webp";
 import { useOpenContact } from "@/components/contact/ContactProvider";
-import { useReduced } from "@/lib/hooks";
+import { useReduced, useScrolledPast } from "@/lib/hooks";
 import { useIntroDone } from "@/lib/intro";
 import { answer, byId, fallback, greeting, starters, type Answer, type AnswerLink } from "@/lib/assistant";
 import { ease } from "@/lib/motion";
 
 type Message = { id: number; from: "me" | "bot"; text: string; links?: AnswerLink[] };
 
-const PEEK_KEY = "ask-me-peeked";
 
 /**
  * "Ask me": a small chat about Shahzaib's work. Answers come from the portfolio's own content
@@ -27,7 +26,6 @@ export function AskMe() {
   const openContact = useOpenContact();
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
-  const [peek, setPeek] = useState(false);
   const [footerVisible, setFooterVisible] = useState(false);
   const [messages, setMessages] = useState<Message[]>([{ id: 0, from: "bot", text: greeting }]);
   const [chips, setChips] = useState<string[]>(starters);
@@ -55,21 +53,6 @@ export function AskMe() {
       io?.disconnect();
     };
   }, [introDone]);
-
-  // One gentle hint per visit, a while after arriving, gone on its own
-  useEffect(() => {
-    if (!ready || open) return;
-    if (sessionStorage.getItem(PEEK_KEY)) return;
-    const show = setTimeout(() => {
-      sessionStorage.setItem(PEEK_KEY, "1");
-      setPeek(true);
-    }, 9000);
-    const hide = setTimeout(() => setPeek(false), 16000);
-    return () => {
-      clearTimeout(show);
-      clearTimeout(hide);
-    };
-  }, [ready, open]);
 
   useEffect(() => {
     if (!open) return;
@@ -119,6 +102,8 @@ export function AskMe() {
     ask(q, answer(q));
   }
 
+  // Labelled at the top of the page; a small round button once the content starts, so it covers nothing
+  const compact = useScrolledPast(600);
   const show = ready && !footerVisible;
 
   return (
@@ -135,34 +120,17 @@ export function AskMe() {
             <button
               ref={launcher}
               type="button"
-              onClick={() => {
-                setPeek(false);
-                setOpen(true);
-              }}
+              onClick={() => setOpen(true)}
               aria-expanded={open}
               aria-controls={titleId}
               aria-label="Ask about Shahzaib’s work"
-              className="button-sm inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-3 bg-surface-1/90 p-1.5 text-fg shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 sm:py-2 sm:pr-4 sm:pl-2"
+              data-glass className={`button-sm inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-3 bg-surface-1/90 p-1.5 text-fg shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 ${compact ? "" : "sm:py-2 sm:pr-4 sm:pl-2"}`}
             >
               <span className="inline-flex size-8 items-center justify-center rounded-full bg-white text-black">
                 <ChatCircleDots size={18} weight="fill" aria-hidden />
               </span>
-              <span className="hidden sm:inline">Ask me anything</span>
+              <span className={compact ? "sr-only" : "hidden sm:inline"}>Ask me anything</span>
             </button>
-            <AnimatePresence>
-              {peek && (
-                <motion.p
-                  role="status"
-                  className="caption-1 mb-1 hidden max-w-[220px] rounded-2xl rounded-bl-md border border-surface-3 bg-surface-1 px-3 py-2 text-fg shadow-[0_16px_40px_rgba(0,0,0,0.5)] sm:block"
-                  initial={{ opacity: 0, x: reduced ? 0 : -8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, transition: { duration: 0.2, ease } }}
-                  transition={{ duration: 0.4, ease }}
-                >
-                  Curious about a project? Ask me.
-                </motion.p>
-              )}
-            </AnimatePresence>
           </motion.div>
         )}
       </AnimatePresence>

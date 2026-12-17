@@ -17,6 +17,8 @@
   --paper: #000000;
   --ink-hover: #e6e6e6;
   --hero-to: #9b9b9b;
+  /* Edge of a text field: 3:1 or more against every surface it sits on */
+  --field-border: #737373;
   color-scheme: dark;
 }
 /* light: styles that apply only in the light theme */
@@ -33,6 +35,7 @@
   --paper: #ffffff;
   --ink-hover: #262626;
   --hero-to: #6b6b6b;
+  --field-border: #808080;
   color-scheme: light;
 }
 
@@ -47,6 +50,7 @@
   --ink: #ffffff;
   --paper: #000000;
   --ink-hover: #e6e6e6;
+  --field-border: #737373;
   color: var(--fg);
   color-scheme: dark;
 }
@@ -259,15 +263,8 @@
   }
 }
 
-/* Lenis */
-html.lenis,
-html.lenis body {
-  height: auto;
-}
-.lenis:not(.lenis-autoToggle).lenis-stopped {
-  overflow: clip;
-}
-.lenis [data-lenis-prevent] {
+/* Scrollable panels inside dialogs keep their scroll to themselves */
+[data-lenis-prevent] {
   overscroll-behavior: contain;
 }
 
@@ -433,5 +430,100 @@ html.theme-switching::view-transition-new(root) {
   }
   to {
     transform: translate3d(-50%, 0, 0);
+  }
+}
+
+/* Hover layer. Answers the pointer only where there is a fine one; focus gets
+   the same state so keyboard users see where they are. 150ms in, 120ms out. */
+.m-press {
+  transition-property: transform, background-color, border-color, color;
+  transition-duration: 120ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.m-press:active {
+  transform: translateY(1px) scale(0.985);
+  transition-duration: 90ms;
+}
+.m-lift {
+  transition-property: transform, border-color, background-color;
+  transition-duration: 120ms;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.m-zoom img {
+  transition: transform 400ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.m-arrow {
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) {
+  .m-press:hover {
+    transform: translateY(-1px);
+    transition-duration: 150ms;
+  }
+  .m-press:active {
+    transform: translateY(1px) scale(0.985);
+  }
+  .m-lift:hover {
+    transform: translateY(-2px);
+    border-color: var(--muted);
+    transition-duration: 150ms;
+  }
+  .m-zoom:hover img,
+  .group:hover .m-zoom img {
+    transform: scale(1.03);
+    transition-duration: 600ms;
+  }
+  .group:hover .m-arrow,
+  .m-arrow-host:hover .m-arrow {
+    transform: translateX(3px);
+    transition-duration: 150ms;
+  }
+}
+.m-lift:focus-visible {
+  transform: translateY(-2px);
+}
+@media (prefers-reduced-motion: reduce) {
+  .m-press:hover,
+  .m-press:active,
+  .m-lift:hover,
+  .m-lift:focus-visible,
+  .m-zoom:hover img,
+  .group:hover .m-zoom img,
+  .group:hover .m-arrow {
+    transform: none;
+  }
+}
+
+/* Increase Contrast: quieter text steps up and card edges become visible */
+@media (prefers-contrast: more) {
+  :root,
+  .theme-dark {
+    --muted: #c7c7c7;
+    --hero-to: #d4d4d4;
+  }
+  :root[data-theme="light"] {
+    --muted: #404040;
+    --hero-to: #262626;
+  }
+  .border-surface-3 {
+    border-color: var(--field-border);
+  }
+}
+
+/* Reduce Transparency: floating bars and dialogs go solid, nothing blurs */
+@media (prefers-reduced-transparency: reduce) {
+  [class*="backdrop-blur"] {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+  [data-glass] {
+    background-color: var(--surface-1) !important;
+  }
+}
+
+/* Large text: long words wrap inside their box instead of pushing the page sideways */
+@layer base {
+  h1, h2, h3, h4, h5, h6, p, li, dt, dd, figcaption, label {
+    overflow-wrap: break-word;
   }
 }

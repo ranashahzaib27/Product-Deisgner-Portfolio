@@ -1,17 +1,13 @@
 "use client";
 
-import { AnimatePresence, motion, useInView } from "framer-motion";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { FitImage } from "@/components/ui/FitImage";
-import { useReduced } from "@/lib/hooks";
-import { ease } from "@/lib/motion";
 import type { Shot } from "@/lib/projects";
 
-const HOLD = 3600; // ms each screen stays on
-
 /**
- * Product in motion: cycles through real screens from the project with a slow
- * push in, only while visible. Reduced motion shows the cover, still.
+ * Real screens from the project. The cover rests; moving a mouse across the
+ * frame steps through the other screens, left to right, and leaving it
+ * brings the cover back. Touch and keyboard users see the cover.
  */
 export function ProjectMedia({
   shots,
@@ -24,44 +20,48 @@ export function ProjectMedia({
   sizes: string;
   priority?: boolean;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const inView = useInView(ref, { margin: "0px 0px -20% 0px" });
-  const reduced = useReduced();
   const [i, setI] = useState(0);
-  const playing = inView && !reduced && shots.length > 1;
+  // The other screens load on the first hover, not with the page
+  const [woke, setWoke] = useState(false);
+  const many = shots.length > 1;
 
-  useEffect(() => {
-    if (!playing) return;
-    const t = setInterval(() => setI((n) => (n + 1) % shots.length), HOLD);
-    return () => clearInterval(t);
-  }, [playing, shots.length]);
-
-  const shot = shots[reduced ? 0 : i];
+  const onMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!many || e.pointerType !== "mouse") return;
+    const r = e.currentTarget.getBoundingClientRect();
+    const n = Math.min(shots.length - 1, Math.max(0, Math.floor(((e.clientX - r.left) / r.width) * shots.length)));
+    if (!woke) setWoke(true);
+    if (n !== i) setI(n);
+  };
 
   return (
-    <div ref={ref} className="relative size-full overflow-hidden" style={{ backgroundColor: color }}>
-      <AnimatePresence initial={false}>
-        <motion.div
-          key={i}
-          className="absolute inset-0"
-          initial={{ opacity: 0, scale: 1.02 }}
-          animate={{ opacity: 1, scale: playing ? 1.06 : 1.02 }}
-          exit={{ opacity: 0 }}
-          transition={{
-            opacity: { duration: 0.8, ease },
-            scale: { duration: (HOLD + 800) / 1000, ease },
-          }}
+    <div
+      className="relative size-full overflow-hidden"
+      style={{ backgroundColor: color }}
+      onPointerMove={onMove}
+      onPointerLeave={() => setI(0)}
+    >
+      {shots.map((shot, n) => (
+        <div
+          key={n}
+          className="absolute inset-0 transition-opacity duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ opacity: n === i ? 1 : 0 }}
+          aria-hidden={n !== 0}
         >
-          <FitImage src={shot.src} alt={i === 0 ? shot.alt : ""} sizes={sizes} priority={priority && i === 0} />
-        </motion.div>
-      </AnimatePresence>
+          {(n === 0 || woke) && (
+            <FitImage src={shot.src} alt={n === 0 ? shot.alt : ""} sizes={sizes} priority={priority && n === 0} />
+          )}
+        </div>
+      ))}
 
-      {shots.length > 1 && !reduced && (
-        <div aria-hidden className="absolute bottom-3 left-3 flex gap-1 rounded-full bg-pure-black/50 px-2 py-2 backdrop-blur-md">
+      {many && (
+        <div
+          aria-hidden
+          className="pointer-events-none absolute bottom-3 left-3 hidden gap-1 rounded-full bg-pure-black/60 px-2 py-2 [@media(hover:hover)_and_(pointer:fine)]:flex"
+        >
           {shots.map((_, n) => (
             <span
               key={n}
-              className="h-1 w-4 rounded-full bg-pure-white transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="h-1 w-4 rounded-full bg-pure-white transition-opacity duration-150"
               style={{ opacity: n === i ? 1 : 0.35 }}
             />
           ))}

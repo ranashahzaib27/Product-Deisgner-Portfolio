@@ -95,7 +95,7 @@ export function Nav() {
     e.preventDefault();
     setMenuOpen(false);
     history.replaceState(null, "", `#${id}`);
-    // Wait a frame so Lenis is running again after the menu closes
+    // Wait a frame so the scroll lock is released after the menu closes
     requestAnimationFrame(() => scrollToId(lenis, id));
   };
 
@@ -109,7 +109,7 @@ export function Nav() {
       <header className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-4">
         <nav
           aria-label="Main"
-          className="pointer-events-auto flex w-full max-w-xl items-center justify-between gap-2 rounded-full border border-surface-3 bg-black/60 p-1 backdrop-blur-xl md:w-auto md:max-w-none"
+          data-glass className="pointer-events-auto flex w-full max-w-xl items-center justify-between gap-2 rounded-full border border-surface-3 bg-black/60 p-1 backdrop-blur-xl md:w-auto md:max-w-none"
         >
           <Link
             href="/"

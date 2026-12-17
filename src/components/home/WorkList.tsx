@@ -150,7 +150,7 @@ function WorkCard({ project: p, priority }: { project: Project; priority: boolea
   return (
     <Link
       href={projectHref(p.slug)}
-      className="group grid gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-3 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2 focus-visible:bg-surface-2 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-8"
+      className="group m-lift grid gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-3 hover:bg-surface-2 focus-visible:bg-surface-2 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-8"
     >
       {/* Media */}
       <div className="relative">
@@ -216,7 +216,7 @@ function MoreWork() {
   return (
     <Link
       href={workHref}
-      className="group mt-16 flex flex-col gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-6 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2 sm:flex-row sm:items-center sm:justify-between sm:p-8"
+      className="group m-lift mt-16 flex flex-col gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-6 hover:bg-surface-2 sm:flex-row sm:items-center sm:justify-between sm:p-8"
     >
       <div>
         <p className="heading-6 sm:heading-5">

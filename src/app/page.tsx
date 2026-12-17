@@ -1,10 +1,9 @@
-import { About, MarketProResults, Tagline, WhatIBring } from "@/components/home/Sections";
+import { About, Tagline, WhatIBring } from "@/components/home/Sections";
 import { HowIWork } from "@/components/home/HowIWork";
 import { Faq } from "@/components/home/Faq";
 import { FinalCta } from "@/components/home/FinalCta";
 import { Experience } from "@/components/home/Experience";
 import { Hero } from "@/components/home/Hero";
-import { Toolkit } from "@/components/home/Toolkit";
 import { Playground } from "@/components/home/Playground";
 import { WorkList } from "@/components/home/WorkList";
 import { LogoRow } from "@/components/home/LogoRow";
@@ -43,13 +42,11 @@ export default function Home() {
       <LogoRow />
       <WorkList />
       <Tagline />
+      <About />
       <WhatIBring />
       <HowIWork />
-      <Toolkit />
       <Playground />
-      <MarketProResults />
       <Experience />
-      <About />
       <Faq />
       <FinalCta />
     </Page>

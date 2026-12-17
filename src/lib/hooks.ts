@@ -1,6 +1,6 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 /**
  * Media query hook that is safe across server render and hydration: the
@@ -41,4 +41,16 @@ export function useRichMotion() {
 
 export function useMediaQuery(query: string) {
   return useMedia(query);
+}
+
+/** True once the page has scrolled past `y` pixels. State only, nothing is tied to the scroll position. */
+export function useScrolledPast(y: number) {
+  const [past, setPast] = useState(false);
+  useEffect(() => {
+    const check = () => setPast(window.scrollY > y);
+    check();
+    window.addEventListener("scroll", check, { passive: true });
+    return () => window.removeEventListener("scroll", check);
+  }, [y]);
+  return past;
 }

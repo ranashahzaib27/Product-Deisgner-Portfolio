@@ -75,7 +75,7 @@ export function Hotspots({ notes, color }: { notes: Note[]; color: string }) {
                   <motion.div
                     id={`${id}-note-${i}`}
                     role="note"
-                    className={`pointer-events-auto absolute top-0 z-10 hidden w-64 -translate-y-1/2 rounded-2xl border border-white/10 bg-black/90 p-4 text-left backdrop-blur-md sm:block ${
+                    data-glass className={`pointer-events-auto absolute top-0 z-10 hidden w-64 -translate-y-1/2 rounded-2xl border border-white/10 bg-black/90 p-4 text-left backdrop-blur-md sm:block ${
                       left ? "right-6" : "left-6"
                     }`}
                     initial={{ opacity: 0, scale: reduced ? 1 : 0.96, x: reduced ? 0 : left ? 8 : -8 }}

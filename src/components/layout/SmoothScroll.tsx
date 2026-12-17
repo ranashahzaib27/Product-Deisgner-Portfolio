@@ -1,55 +1,56 @@
 "use client";
 
-import Lenis from "lenis";
-import { cubicBezier } from "framer-motion";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { useReduced } from "@/lib/hooks";
-import { ease } from "@/lib/motion";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 
-const LenisContext = createContext<Lenis | null>(null);
+/**
+ * Native scrolling only. The page is never steered by script: this is a small
+ * shim with the few calls the menus and dialogs need (lock, unlock, go to).
+ */
+export type ScrollControl = {
+  stop: () => void;
+  start: () => void;
+  scrollTo: (target: number | HTMLElement, opts?: { offset?: number; immediate?: boolean }) => void;
+};
 
-export const useLenis = () => useContext(LenisContext);
+const prefersReduced = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-const easing = cubicBezier(...ease);
+const control: ScrollControl = {
+  stop: () => {
+    document.documentElement.style.overflow = "hidden";
+  },
+  start: () => {
+    document.documentElement.style.overflow = "";
+  },
+  scrollTo: (target, { offset = 0, immediate = false } = {}) => {
+    const top = typeof target === "number" ? target : target.getBoundingClientRect().top + window.scrollY + offset;
+    window.scrollTo({ top, behavior: immediate || prefersReduced() ? "auto" : "smooth" });
+  },
+};
 
-/** Scroll smoothly to an element id, falling back to native scrolling. */
-export function scrollToId(lenis: Lenis | null, id: string) {
+const ScrollContext = createContext<ScrollControl>(control);
+
+export const useLenis = () => useContext(ScrollContext);
+
+/** Scroll to an element id, then hand it focus for keyboard and screen reader users. */
+export function scrollToId(scroll: ScrollControl | null, id: string) {
   const el = document.getElementById(id);
   if (!el) return;
-  if (lenis) lenis.scrollTo(el, { offset: -96, duration: 1.1, easing });
-  else el.scrollIntoView({ behavior: "auto", block: "start" });
-  // Move focus for keyboard and screen reader users without a second jump
+  (scroll ?? control).scrollTo(el, { offset: -96 });
   if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "-1");
   el.focus({ preventScroll: true });
 }
 
 export function SmoothScroll({ children }: { children: ReactNode }) {
-  const reduced = useReduced();
   const pathname = usePathname();
-  const [lenis, setLenis] = useState<Lenis | null>(null);
 
+  // A hash on arrival scrolls to its section below the fixed header
   useEffect(() => {
-    if (reduced) return;
-    const instance = new Lenis({ autoRaf: true, lerp: 0.1 });
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setLenis(instance);
-    return () => {
-      instance.destroy();
-      setLenis(null);
-    };
-  }, [reduced]);
+    if (!window.location.hash) return;
+    const id = window.location.hash.slice(1);
+    requestAnimationFrame(() => scrollToId(control, id));
+  }, [pathname]);
 
-  // New route: start at the top unless we are heading to an anchor
-  useEffect(() => {
-    if (!lenis) return;
-    if (window.location.hash) {
-      const id = window.location.hash.slice(1);
-      requestAnimationFrame(() => scrollToId(lenis, id));
-    } else {
-      lenis.scrollTo(0, { immediate: true, force: true });
-    }
-  }, [pathname, lenis]);
-
-  return <LenisContext.Provider value={lenis}>{children}</LenisContext.Provider>;
+  return <ScrollContext.Provider value={control}>{children}</ScrollContext.Provider>;
 }

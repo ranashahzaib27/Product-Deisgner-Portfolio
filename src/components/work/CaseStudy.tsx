@@ -157,11 +157,11 @@ export function CaseStudy({ project: p }: { project: Project }) {
         <Link
           href={`/work/${next.slug}`}
           data-cursor="View"
-          className="group flex items-center justify-between gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-6 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2 sm:p-10"
+          className="group m-lift flex items-center justify-between gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-6 hover:bg-surface-2 sm:p-10"
         >
-          <div>
+          <div className="min-w-0">
             <p className="body-5 text-muted">Next project</p>
-            <p className="heading-4 sm:heading-2 mt-2 flex items-center gap-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-2">
+            <p className="heading-4 sm:heading-2 mt-2 flex items-center gap-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-[3px]">
               <span aria-hidden className="size-4 shrink-0 rounded-full" style={{ backgroundColor: next.color }} />
               {next.name}
             </p>
@@ -224,7 +224,7 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
                 >
                   {i + 1}
                 </span>
-                <div>
+                <div className="min-w-0">
                   <h4 className="title-2">
                     <span className="sr-only">Step {i + 1}: </span>
                     {it.title}
@@ -390,14 +390,14 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
                 <Link
                   href={projectHref(r.slug)}
                   data-cursor="View"
-                  className="group flex h-full flex-col overflow-hidden rounded-3xl border border-surface-3 bg-surface-1 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2"
+                  className="group m-lift flex h-full flex-col overflow-hidden rounded-3xl border border-surface-3 bg-surface-1 hover:bg-surface-2"
                 >
                   <span className="relative block aspect-[16/10] overflow-hidden">
                     <FitImage
                       src={r.cover.src}
                       alt=""
                       sizes="(min-width: 1152px) 290px, (min-width: 768px) 33vw, 100vw"
-                      className="transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]"
+                      className="transition-transform duration-[600ms] ease-[cubic-bezier(0.22,1,0.36,1)] [@media(hover:hover)_and_(pointer:fine)]:group-hover:scale-[1.03]"
                     />
                   </span>
                   <span className="flex flex-1 flex-col p-5">

@@ -22,7 +22,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const toast = useCallback((message: string, tone: Tone = "success") => {
     if (timer.current) clearTimeout(timer.current);
     setCurrent({ id: Date.now(), message, tone });
-    timer.current = setTimeout(() => setCurrent(null), 2600);
+    timer.current = setTimeout(() => setCurrent(null), 5000);
   }, []);
 
   return (

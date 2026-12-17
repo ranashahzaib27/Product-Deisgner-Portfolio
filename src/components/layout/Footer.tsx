@@ -29,7 +29,7 @@ export function Footer() {
                   href={s.href}
                   target="_blank"
                   rel="noreferrer"
-                  className="body-5 group inline-flex min-h-11 items-center gap-2 text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg"
+                  className="body-5 group inline-flex min-h-11 min-w-11 items-center gap-2 text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg"
                 >
                   {s.label}
                   <ArrowChip direction="up-right" />

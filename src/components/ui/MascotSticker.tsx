@@ -19,7 +19,7 @@ export function MascotSticker({
   slug: string;
   className?: string;
   size?: number;
-  /** view: pop once when scrolled into view. mount: pop whenever it mounts. */
+  /** view: rests in place. mount: pops in whenever it mounts (on hover). */
   pop?: "view" | "mount";
 }) {
   const reduced = useReduced();
@@ -37,10 +37,9 @@ export function MascotSticker({
       aria-hidden
       className={`pointer-events-none absolute z-20 block ${className}`}
       style={{ width: size }}
-      initial={from}
-      {...(pop === "view"
-        ? { whileInView: rest, viewport: { once: true, amount: 0.6 } }
-        : { animate: rest, exit: reduced ? { opacity: 0 } : { opacity: 0, scale: 0.7, transition: { duration: 0.15 } } })}
+      initial={pop === "view" ? false : from}
+      animate={rest}
+      exit={reduced ? { opacity: 0 } : { opacity: 0, scale: 0.7, transition: { duration: 0.15 } }}
       transition={transition}
     >
       <span className="block transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:-translate-y-1 group-hover:scale-110 motion-reduce:transition-none">

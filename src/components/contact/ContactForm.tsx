@@ -32,7 +32,7 @@ const fade = {
 };
 
 const inputCls =
-  "body-3 mt-2 w-full rounded-xl border bg-surface-2 px-3 py-3 text-fg placeholder:text-muted/70 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus:border-white focus:outline-none focus-visible:outline-none";
+  "body-3 mt-2 w-full rounded-xl border bg-surface-2 px-3 py-3 text-fg placeholder:text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus:border-white focus:outline-none focus-visible:outline-none";
 
 export function ContactForm({ onClose }: { onClose: () => void }) {
   const [values, setValues] = useState<Values>({ name: "", email: "", message: "" });
@@ -135,7 +135,7 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
                 onBlur={() => setTouched((t) => ({ ...t, name: true }))}
                 aria-invalid={Boolean(show("name"))}
                 aria-describedby={show("name") ? "contact-name-error" : undefined}
-                className={`${inputCls} ${show("name") ? "border-white" : "border-surface-3"}`}
+                className={`${inputCls} ${show("name") ? "border-white" : "border-[var(--field-border)]"}`}
                 placeholder="Your name"
               />
             </FieldWrap>
@@ -152,7 +152,7 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
                 onBlur={() => setTouched((t) => ({ ...t, email: true }))}
                 aria-invalid={Boolean(show("email"))}
                 aria-describedby={show("email") ? "contact-email-error" : undefined}
-                className={`${inputCls} ${show("email") ? "border-white" : "border-surface-3"}`}
+                className={`${inputCls} ${show("email") ? "border-white" : "border-[var(--field-border)]"}`}
                 placeholder="name@company.com"
               />
             </FieldWrap>
@@ -167,7 +167,7 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
                 onBlur={() => setTouched((t) => ({ ...t, message: true }))}
                 aria-invalid={Boolean(show("message"))}
                 aria-describedby={show("message") ? "contact-message-error" : undefined}
-                className={`${inputCls} resize-y ${show("message") ? "border-white" : "border-surface-3"}`}
+                className={`${inputCls} resize-y ${show("message") ? "border-white" : "border-[var(--field-border)]"}`}
                 placeholder="What are you building, and what do you need help with?"
               />
             </FieldWrap>

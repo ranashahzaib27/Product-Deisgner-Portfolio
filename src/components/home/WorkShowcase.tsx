@@ -45,8 +45,7 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
     // the point where cover i has just been fully uncovered
     const at = i === 0 ? 0 : (i - 1 + REVEAL) / (n - 1);
     const target = top + range * at + 2;
-    if (lenis) lenis.scrollTo(target, { duration: 1 });
-    else window.scrollTo({ top: target });
+    lenis.scrollTo(target);
   };
 
   const p = projects[active] ?? projects[0];
@@ -54,7 +53,7 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
 
   return (
     <div ref={ref} className="relative mt-12" style={{ height: `calc(100dvh + ${(n - 1) * STEP}vh)` }}>
-      <div className="sticky top-0 flex h-dvh items-center">
+      <div className="sticky top-0 flex h-dvh items-start pt-24">
         <div className="grid w-full grid-cols-[minmax(0,4fr)_minmax(0,7fr)] items-center gap-10">
           {/* The story of the project in view */}
           <div className="flex min-h-[520px] flex-col">
@@ -71,7 +70,6 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
                         on ? "text-fg" : "text-muted hover:text-fg"
                       }`}
                     >
-                      <span className="caption-2 w-6 tabular-nums text-muted">{String(i + 1).padStart(2, "0")}</span>
                       <span
                         aria-hidden
                         className="size-2 rounded-full transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
@@ -117,7 +115,7 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
                   )}
                   <Link
                     href={projectHref(p.slug)}
-                    className="button-md group mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-black"
+                    className="button-md group m-press mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-black"
                   >
                     Read the {p.name} case study
                     <ArrowChip tone="dark" />

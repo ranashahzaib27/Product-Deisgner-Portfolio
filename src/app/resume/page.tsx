@@ -97,7 +97,7 @@ export default function ResumePage() {
                         <li key={slug}>
                           <Link
                             href={projectHref(slug)}
-                            className="caption-4 group inline-flex min-h-11 items-center gap-1.5 rounded-full border border-surface-3 px-3 transition-colors duration-300 hover:bg-surface-2"
+                            className="caption-4 group inline-flex min-h-11 items-center gap-1.5 rounded-full border border-surface-3 px-3 m-press hover:bg-surface-2"
                           >
                             <span aria-hidden className="size-2 rounded-full" style={{ backgroundColor: p.color }} />
                             {p.name}

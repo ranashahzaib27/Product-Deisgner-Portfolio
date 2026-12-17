@@ -20,11 +20,11 @@ export function Playground() {
         title="Details I care about"
         intro="Small interactions decide whether a product feels considered. Try these, they are live."
       />
-      <ul className="mt-12 grid gap-3 md:grid-cols-3">
+      <ul className="mt-12 grid grid-cols-1 gap-3 md:grid-cols-3">
         <Card
           i={0}
           title="State you can follow"
-          body="A sliding pill keeps your eye on the choice, not on a jump. 300ms, then it settles."
+          body="A sliding pill carries your eye to the choice. 300ms, then it settles."
         >
           <Segmented />
         </Card>
@@ -67,7 +67,7 @@ function Segmented() {
   const [v, setV] = useState<(typeof views)[number]>("Week");
   const reduced = useReduced();
   return (
-    <div role="radiogroup" aria-label="Time range" className="flex rounded-full bg-surface-2 p-1">
+    <div role="radiogroup" aria-label="Time range" className="flex flex-wrap justify-center rounded-full bg-surface-2 p-1">
       <LayoutGroup id="playground-seg">
         {views.map((x) => {
           const on = v === x;
@@ -184,8 +184,8 @@ function EmailField() {
           aria-invalid={error}
           aria-describedby={error ? `${id}-err` : undefined}
           placeholder="name@company"
-          className={`body-3 w-full rounded-xl border bg-surface-2 px-3 py-3 pr-12 text-fg placeholder:text-muted/70 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus:outline-none focus-visible:outline-none ${
-            error ? "border-white" : "border-surface-3 focus:border-white"
+          className={`body-3 w-full rounded-xl border bg-surface-2 px-3 py-3 pr-12 text-fg placeholder:text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus:outline-none focus-visible:outline-none ${
+            error ? "border-white" : "border-[var(--field-border)] focus:border-white"
           }`}
         />
         <AnimatePresence>
