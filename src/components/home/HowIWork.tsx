@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
 import { StepArt, type StepArtKind } from "@/components/home/StepArt";
 import { ArrowChip } from "@/components/ui/ArrowChip";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -94,18 +93,14 @@ export function HowIWork() {
 }
 
 function StepCard({ step: s, index: i }: { step: Step; index: number }) {
-  const [replay, setReplay] = useState(0);
   return (
     <li
-      onPointerEnter={(e) => {
-        if (e.pointerType === "mouse") setReplay((r) => r + 1);
-      }}
       className={`relative flex flex-col rounded-3xl border p-5 ${
         s.ai ? "border-white/40 bg-surface-2" : "border-surface-3 bg-surface-1"
       }`}
     >
       <div className="flex items-center justify-between">
-        <StepArt kind={s.art} replay={replay} />
+        <StepArt kind={s.art} />
         {s.ai ? (
           <span className="caption-4 rounded-full bg-white px-2 py-0.5 text-black">
             AI

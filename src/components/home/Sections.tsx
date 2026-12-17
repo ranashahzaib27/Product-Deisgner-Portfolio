@@ -1,4 +1,4 @@
-import { Browser, Eye, Package, PenNib } from "@phosphor-icons/react/ssr";
+import { StepArt } from "./StepArt";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { site, tagline } from "@/lib/site";
@@ -28,22 +28,22 @@ export function Tagline() {
 
 const services = [
   {
-    icon: PenNib,
+    art: "ux" as const,
     title: "UX and UI design",
     body: "Clear flows and simple interfaces for AI and SaaS products, from mobile apps to team dashboards.",
   },
   {
-    icon: Browser,
+    art: "web" as const,
     title: "Web design",
     body: "Results first websites that show proof early and turn visitors into enquiries.",
   },
   {
-    icon: Eye,
+    art: "visual" as const,
     title: "Visual communication",
     body: "Visuals that carry a message at a glance and tell the story behind a product.",
   },
   {
-    icon: Package,
+    art: "brand" as const,
     title: "Branding and packaging",
     body: "Identities and packaging that pair heritage with modern type and hold up on the shelf.",
   },
@@ -60,10 +60,8 @@ export function WhatIBring() {
       <ul className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {services.map((s, i) => (
           <Reveal as="li" key={s.title} delay={i * 0.08} className="rounded-3xl border border-surface-3 p-6">
-            <span className="inline-flex size-11 items-center justify-center rounded-xl bg-surface-3">
-              <s.icon size={22} aria-hidden />
-            </span>
-            <h3 className="heading-6 mt-8">{s.title}</h3>
+            <StepArt kind={s.art} />
+            <h3 className="heading-6 mt-6">{s.title}</h3>
             <p className="body-6 mt-2 text-muted">{s.body}</p>
           </Reveal>
         ))}

@@ -4,17 +4,19 @@ import { motion, useInView, useReducedMotion, type Transition } from "framer-mot
 import { useEffect, useRef, useState } from "react";
 import { ease } from "@/lib/motion";
 
-export type StepArtKind = "research" | "define" | "structure" | "ai" | "system";
+export type StepArtKind = "research" | "define" | "structure" | "ai" | "system" | "ux" | "web" | "visual" | "brand";
 
 /**
  * Small line drawings for the How I work steps. Each one draws itself when its
  * card scrolls into view, then acts out its step once: a magnifier finds the
  * insight in the notes, a scribble straightens into an arrow on target, boxes
  * snap into a layout, a chat thinks and sparks, a component splits into
- * tokens and gets a check. Hovering the card plays it again. With reduced
+ * tokens and gets a check. The What I bring cards use the same system: a tap
+ * on a phone button, a site whose results grow, an eye that looks and blinks,
+ * a box that closes and gets its brand mark. Hovering the card plays it again. With reduced
  * motion the finished drawing shows, still.
  */
-export function StepArt({ kind, replay = 0 }: { kind: StepArtKind; replay?: number }) {
+export function StepArt({ kind }: { kind: StepArtKind }) {
   const ref = useRef<SVGSVGElement>(null);
   const inView = useInView(ref, { amount: 0.8 });
   const reduce = useReducedMotion();
@@ -25,10 +27,16 @@ export function StepArt({ kind, replay = 0 }: { kind: StepArtKind; replay?: numb
     // eslint-disable-next-line react-hooks/set-state-in-effect
     if (inView) setRun((r) => r + 1);
   }, [inView]);
+  // Hovering the card it sits in, with a mouse, plays it again
   useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (replay) setRun((r) => r + 1);
-  }, [replay]);
+    const card = ref.current?.closest("li");
+    if (!card) return;
+    const again = (e: PointerEvent) => {
+      if (e.pointerType === "mouse") setRun((r) => r + 1);
+    };
+    card.addEventListener("pointerenter", again);
+    return () => card.removeEventListener("pointerenter", again);
+  }, []);
 
   const Art = arts[kind];
   return (
@@ -173,10 +181,124 @@ function System({ still }: ArtProps) {
   );
 }
 
+/** UX and UI design: a cursor glides in and taps the main button on a phone screen. */
+function Ux({ still }: ArtProps) {
+  return (
+    <>
+      <motion.rect x={26} y={2} width={34} height={60} rx={7} {...draw(still, 0, 0.55)} />
+      <motion.path d="M38 7H48" {...draw(still, 0.25, 0.2, 0.6)} />
+      {[16, 23, 30].map((y, i) => (
+        <motion.path key={y} d={`M32 ${y}H${i === 2 ? 46 : 54}`} {...draw(still, 0.3 + i * 0.06, 0.3, 0.45)} />
+      ))}
+      <motion.rect x={32} y={44} width={22} height={9} rx={4.5} {...draw(still, 0.5, 0.35)} />
+      {/* The tap: the button fills and a ring spreads from it */}
+      <motion.rect x={32} y={44} width={22} height={9} rx={4.5} fill="currentColor" stroke="none" {...move(still, { opacity: 0 }, { opacity: 1 }, 1.3, { duration: 0.15 })} />
+      {!still && (
+        <motion.circle cx={46} cy={48.5} r={6} initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: [0.4, 2.2], opacity: [0.8, 0] }} transition={{ duration: 0.6, ease, delay: 1.3 }} />
+      )}
+      <motion.g {...move(still, { x: 34, y: 14, opacity: 0 }, { x: [34, 0, 0, 0], y: [14, 0, 0, 0], scale: [1, 1, 0.85, 1], opacity: [0, 1, 1, 1] }, 0.45, { duration: 1, ease, times: [0, 0.7, 0.85, 1] })} style={{ originX: "47px", originY: "50px" }}>
+        <path d="M46 49l0 13 3.5-3.5 2.5 5.5 2.5-1-2.5-5.5h5z" fill="var(--bg, #000)" />
+      </motion.g>
+    </>
+  );
+}
+
+/** Web design: a browser opens on a results first page, and the results grow. */
+function Web({ still }: ArtProps) {
+  const bar = (i: number) =>
+    move(still, { scaleY: 0 }, { scaleY: 1 }, 0.6 + i * 0.1, { type: "spring", stiffness: 300, damping: 20 });
+  return (
+    <>
+      <motion.rect x={8} y={6} width={80} height={52} rx={6} {...draw(still, 0, 0.55)} />
+      <motion.path d="M8 16H88" {...draw(still, 0.2, 0.35, 0.6)} />
+      {[14, 20, 26].map((x, i) => (
+        <motion.circle key={x} cx={x} cy={11} r={1.4} fill="currentColor" stroke="none" {...move(still, { opacity: 0 }, { opacity: 0.7 }, 0.3 + i * 0.05, { duration: 0.2 })} />
+      ))}
+      <motion.path d="M16 26H44" strokeWidth={3.5} {...draw(still, 0.35, 0.3)} />
+      <motion.path d="M16 33H38" {...draw(still, 0.45, 0.25, 0.45)} />
+      <motion.rect x={16} y={40} width={16} height={7} rx={3.5} {...draw(still, 0.5, 0.3)} />
+      {/* Results, growing from the baseline */}
+      {[
+        [56, 10],
+        [64, 16],
+        [72, 24],
+      ].map(([x, h], i) => (
+        <motion.rect key={x} x={x} y={50 - h} width={5} height={h} rx={1} fill="currentColor" fillOpacity={0.15} style={{ originY: 1 }} {...bar(i)} />
+      ))}
+      <motion.path d="M54 42L62 36L70 30L80 22M75 22H80V27" {...draw(still, 1.0, 0.45)} />
+    </>
+  );
+}
+
+/** Visual communication: an eye opens, looks around and blinks; the message lands. */
+function Visual({ still }: ArtProps) {
+  return (
+    <>
+      <motion.g
+        style={{ originX: "48px", originY: "32px" }}
+        {...move(still, { scaleY: 1 }, { scaleY: [1, 1, 0.08, 1] }, 1.35, { duration: 0.35, ease, times: [0, 0.01, 0.5, 1] })}
+      >
+        <motion.path d="M10 32C20 16 34 10 48 10s28 6 38 22C76 48 62 54 48 54S20 48 10 32z" {...draw(still, 0, 0.6)} />
+        <motion.g {...move(still, { x: 0 }, { x: [0, -9, 9, 0] }, 0.55, { duration: 0.8, ease, times: [0, 0.3, 0.7, 1] })}>
+          <motion.circle cx={48} cy={32} r={12} {...draw(still, 0.3, 0.4)} />
+          <motion.circle cx={48} cy={32} r={5} fill="currentColor" stroke="none" {...move(still, { scale: 0 }, { scale: 1 }, 0.45, { duration: 0.3, ease })} />
+          <motion.circle cx={51} cy={29} r={1.5} fill="var(--bg, #000)" stroke="none" {...move(still, { opacity: 0 }, { opacity: 1 }, 0.6, { duration: 0.2 })} />
+        </motion.g>
+      </motion.g>
+      {/* Sparks around the eye once it has seen */}
+      {[
+        "M48 0v4",
+        "M22 6l2.5 3",
+        "M74 6l-2.5 3",
+      ].map((d, i) => (
+        <motion.path key={d} d={d} {...draw(still, 1.75 + i * 0.05, 0.2, 0.7)} />
+      ))}
+    </>
+  );
+}
+
+/** Branding and packaging: a box closes its flaps and the brand mark stamps on. */
+function Brand({ still }: ArtProps) {
+  return (
+    <>
+      {/* Box, front and side */}
+      <motion.path d="M22 24L48 34V60L22 50Z" {...draw(still, 0, 0.45)} />
+      <motion.path d="M48 34L74 24V50L48 60" {...draw(still, 0.12, 0.45)} />
+      {/* Flaps fold shut */}
+      <motion.path
+        d="M22 24L48 14L74 24L48 34Z"
+        {...draw(still, 0.4, 0.4, 0.6)}
+      />
+      <motion.path
+        d="M22 24L10 16"
+        style={{ originX: "22px", originY: "24px" }}
+        {...(still ? { initial: false as const, animate: { opacity: 0 } } : { initial: { opacity: 0, rotate: 0 }, animate: { opacity: [0, 1, 1, 0], rotate: [0, 0, 40, 40] }, transition: { duration: 0.7, ease, delay: 0.5, times: [0, 0.2, 0.8, 1] } })}
+      />
+      <motion.path
+        d="M74 24L86 16"
+        style={{ originX: "74px", originY: "24px" }}
+        {...(still ? { initial: false as const, animate: { opacity: 0 } } : { initial: { opacity: 0, rotate: 0 }, animate: { opacity: [0, 1, 1, 0], rotate: [0, 0, -40, -40] }, transition: { duration: 0.7, ease, delay: 0.55, times: [0, 0.2, 0.8, 1] } })}
+      />
+      {/* The mark stamps onto the front */}
+      <motion.g
+        style={{ originX: "35px", originY: "42px" }}
+        {...move(still, { scale: 1.8, opacity: 0 }, { scale: [1.8, 0.9, 1], opacity: [0, 1, 1] }, 1.2, { duration: 0.4, ease, times: [0, 0.7, 1] })}
+      >
+        <circle cx={35} cy={42} r={6} fill="currentColor" fillOpacity={0.15} />
+        <path d="M32.5 42.5l2 2 3.5-4" strokeWidth={1.75} />
+      </motion.g>
+    </>
+  );
+}
+
 const arts: Record<StepArtKind, (p: ArtProps) => React.ReactNode> = {
   research: Research,
   define: Define,
   structure: Structure,
   ai: Ai,
   system: System,
+  ux: Ux,
+  web: Web,
+  visual: Visual,
+  brand: Brand,
 };
