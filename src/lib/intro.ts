@@ -12,7 +12,8 @@ let done: boolean | null = null;
 const listeners = new Set<() => void>();
 
 function read() {
-  if (done === null) done = document.documentElement.dataset.intro === "skip";
+  // There is no intro any more, so the page counts as ready from the start
+  if (done === null) done = true;
   return done;
 }
 

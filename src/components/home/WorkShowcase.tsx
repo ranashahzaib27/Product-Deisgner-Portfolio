@@ -45,7 +45,8 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
     // the point where cover i has just been fully uncovered
     const at = i === 0 ? 0 : (i - 1 + REVEAL) / (n - 1);
     const target = top + range * at + 2;
-    lenis.scrollTo(target);
+    if (lenis) lenis.scrollTo(target, { duration: 1 });
+    else window.scrollTo({ top: target });
   };
 
   const p = projects[active] ?? projects[0];

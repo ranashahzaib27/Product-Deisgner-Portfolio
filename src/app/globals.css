@@ -263,6 +263,14 @@
   }
 }
 
+/* Lenis smooth scrolling */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis:not(.lenis-autoToggle).lenis-stopped {
+  overflow: clip;
+}
 /* Scrollable panels inside dialogs keep their scroll to themselves */
 [data-lenis-prevent] {
   overscroll-behavior: contain;
@@ -370,28 +378,6 @@ html.has-cursor textarea {
   }
   .skeleton {
     animation: none;
-  }
-}
-
-/* Opening intro: hidden for repeat visits, reduced motion and as a failsafe */
-html[data-intro="skip"] .intro,
-html[data-intro="skip"] .intro-mascot:not([data-flying]) {
-  display: none;
-}
-@keyframes intro-failsafe {
-  to {
-    opacity: 0;
-    visibility: hidden;
-  }
-}
-.intro,
-.intro-mascot:not([data-flying]) {
-  animation: intro-failsafe 0.4s cubic-bezier(0.22, 1, 0.36, 1) 3s forwards;
-}
-@media (prefers-reduced-motion: reduce) {
-  .intro,
-  .intro-mascot {
-    display: none;
   }
 }
 

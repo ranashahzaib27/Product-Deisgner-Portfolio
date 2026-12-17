@@ -6,8 +6,7 @@ import { QuickViewProvider } from "@/components/hiring/QuickView";
 import { AskMe } from "@/components/assistant/AskMe";
 import { ToastProvider } from "@/components/ui/Toast";
 import { Cursor } from "@/components/layout/Cursor";
-import { Intro } from "@/components/layout/Intro";
-import { introHeadScript, themeHeadScript } from "@/lib/head-scripts";
+import { themeHeadScript } from "@/lib/head-scripts";
 import { Footer } from "@/components/layout/Footer";
 import { Nav } from "@/components/layout/Nav";
 import { SmoothScroll } from "@/components/layout/SmoothScroll";
@@ -43,7 +42,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={geist.variable} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: themeHeadScript + introHeadScript }} />
+        <script dangerouslySetInnerHTML={{ __html: themeHeadScript }} />
         <noscript>
           <style>{`.intro{display:none}`}</style>
         </noscript>
@@ -60,7 +59,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <ContactProvider>
               <QuickViewProvider>
                 <CommandMenuProvider>
-                  <Intro />
                   <Nav />
                   {children}
                   <Footer />
