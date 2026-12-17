@@ -42,7 +42,7 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
 
   return (
     <div className="max-w-[680px]">
-      <motion.div {...item(0)} className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <motion.div {...item(0)} data-wire="status" className="flex flex-wrap items-center gap-x-4 gap-y-2">
       <p className="caption-1 inline-flex items-center gap-2 rounded-full border border-surface-3 bg-surface-1 px-3 py-1">
         <span aria-hidden className="inline-flex size-2 rounded-full bg-white" />
         Available for work
@@ -53,7 +53,7 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
         </p>
       </motion.div>
 
-      <div data-collab="heading">
+      <div data-collab="heading" data-wire="heading">
         <H className="heading-3 sm:heading-2 lg:heading-1 text-hero mt-6 max-w-[680px] pb-1">
           {hero.heading.map((part, i) => (
             <span key={i} className="inline-block overflow-hidden pb-[0.1em] align-top sm:block">
@@ -65,11 +65,11 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
         </H>
       </div>
 
-      <motion.p {...item(1)} className="body-3 sm:title-2 mt-6 max-w-[680px] text-muted">
+      <motion.p {...item(1)} data-wire="text" className="body-3 sm:title-2 mt-6 max-w-[680px] text-muted">
         {hero.sub}
       </motion.p>
 
-      <motion.div {...item(2)} data-collab="cta" className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
+      <motion.div {...item(2)} data-collab="cta" data-wire="button" className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
         <MagneticButton onClick={open}>
           {hero.cta}
           <ArrowChip tone="dark" />
@@ -80,7 +80,7 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
         {quickView.proof.map((o) => {
           const project = getProject(o.slug);
           return (
-            <li key={o.slug}>
+            <li key={o.slug} data-wire="card">
               <Link
                 href={projectHref(o.slug)}
                 className="group m-lift block h-full rounded-2xl border border-surface-3 p-3 hover:bg-surface-1 sm:p-4"
