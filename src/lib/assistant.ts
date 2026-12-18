@@ -1,5 +1,5 @@
 import { projectHref, resumeHref, workHref } from "@/lib/links";
-import { featured, projects, type Project } from "@/lib/projects";
+import { featured, projects } from "@/lib/projects";
 import { education, experience, productLogos, quickView, site } from "@/lib/site";
 
 /**
@@ -27,8 +27,6 @@ export type Answer = {
 
 const list = (items: readonly string[]) =>
   items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
-
-const metric = (h: Project["highlights"][number]) => `${h.prefix ?? ""}${h.value}${h.suffix ?? ""} ${h.label}`;
 
 const current = experience[0];
 
@@ -75,9 +73,9 @@ const base: Answer[] = [
     id: "results",
     q: "What results has his work had?",
     keys: ["results", "impact", "numbers", "metrics", "outcomes", "proof", "success", "roi", "improve", "improved"],
-    a: `A few from shipped work: ${list(quickView.proof.map((p) => `${p.value} ${p.label}`))}.`,
-    links: quickView.proof.slice(0, 2).map((p) => ({
-      label: `Read the ${projects.find((x) => x.slug === p.slug)?.name ?? p.slug} case study`,
+    a: `Each case study ends with what changed for the people who use the product. Start with ${list(featured.map((p) => p.name))}.`,
+    links: featured.slice(0, 2).map((p) => ({
+      label: `Read the ${p.name} case study`,
       href: projectHref(p.slug),
     })),
     next: ["process", "work", "contact"],
@@ -112,7 +110,7 @@ const base: Answer[] = [
     id: "web",
     q: "Does he design websites and brands?",
     keys: ["website", "websites", "web design", "landing", "branding", "brand", "logo", "identity", "packaging", "framer"],
-    a: "Yes. Recent websites include Market Pro, The KYB and the Qorden.ai website, and Iran Zameen is a food brand with packaging. The Market Pro rebrand brought 320% more contact form submissions.",
+    a: "Yes. Recent websites include Market Pro, The KYB and the Qorden.ai website, and Iran Zameen is a food brand with packaging. The Market Pro rebrand moved client results to the top of the homepage.",
     links: [{ label: "Read the Market Pro case study", href: projectHref("marketpro") }],
     next: ["results", "work"],
   },
@@ -134,7 +132,7 @@ const base: Answer[] = [
     id: "developers",
     q: "How does he work with developers?",
     keys: ["work with developers", "with developers", "developers", "developer", "engineers", "engineering", "handoff", "hand off", "design system", "specs", "build"],
-    a: "He delivers annotated, developer ready Figma specifications on a shared design system. At Qorden AI, the system he built cut design to developer handoff time by about 35%.",
+    a: "He delivers annotated, developer ready Figma specifications on a shared design system. At Qorden AI, he built the shared design system the products are designed on.",
     next: ["process", "tools"],
   },
   {
@@ -148,7 +146,7 @@ const base: Answer[] = [
     id: "available",
     q: "Is he available for work?",
     keys: ["available", "availability", "free", "open to", "freelance", "contract", "full time", "remote", "start", "rate", "rates", "price", "cost", "budget"],
-    a: `Yes. He is open to full time, contract, freelance and remote work, from ${site.location}. For timelines and budgets, the quickest way is a short note about your product and goal.`,
+    a: `Yes. He is interested in senior product design roles on AI and SaaS teams, and open to remote and contract opportunities, from ${site.location}. The quickest way is an email about the role and the problem your team is working on.`,
     links: [{ label: "Send a message", action: "contact" }],
     next: ["contact", "location"],
   },
@@ -198,7 +196,6 @@ const projectAnswers: Answer[] = projects.map((p) => ({
   keys: projectKeys[p.slug] ?? [p.name.toLowerCase()],
   a: [
     `${p.name}: ${p.summary}`,
-    p.highlights.length ? `Highlights: ${list(p.highlights.map(metric))}.` : "",
     `His role: ${p.role}${p.years ? `, ${p.years}` : ""}.`,
   ]
     .filter(Boolean)

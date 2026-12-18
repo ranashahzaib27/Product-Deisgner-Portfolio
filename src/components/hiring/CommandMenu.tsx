@@ -130,7 +130,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
       {
         id: "a-quick",
         group: "Actions",
-        label: "60 second quick view",
+        label: "60-second overview",
         hint: "Experience, proof and skills",
         keywords: "recruiter cv resume summary hire",
         icon: <IdentificationBadge size={18} aria-hidden />,
@@ -218,7 +218,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
       ...[
         { href: "/work", label: "Work", hint: "Every project and case study" },
         { href: "/shots", label: "Shots", hint: "Every screen, on one wall" },
-        { href: "/resume", label: "Resume", hint: "Experience, skills and PDF" },
+        { href: "/resume", label: "Résumé", hint: "Experience, skills and PDF" },
       ].map((pg) => ({
         id: `g-${pg.href}`,
         group: "Go to" as const,

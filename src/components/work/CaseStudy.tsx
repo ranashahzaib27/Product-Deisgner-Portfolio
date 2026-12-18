@@ -2,10 +2,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Quotes } from "@phosphor-icons/react/ssr";
-import { Counter } from "@/components/ui/Counter";
 import { Fill } from "@/components/ui/Fill";
 import { Reveal } from "@/components/ui/Reveal";
-import { getNextProject, getProject, textOnDark, type Block, type Project } from "@/lib/projects";
+import { getNextProject, getProject, type Block, type Project, type Section } from "@/lib/projects";
 import { projectHref } from "@/lib/links";
 import { FitImage } from "@/components/ui/FitImage";
 import { DubbixTiers } from "./DubbixTiers";
@@ -18,6 +17,17 @@ export function CaseStudy({ project: p }: { project: Project }) {
   const light = p.onColor === "light";
   const next = getNextProject(p.slug);
   const parent = p.parent ? getProject(p.parent) : undefined;
+  // The opening story comes first, then the detailed sections with their screens
+  const storySections: Section[] = (p.story?.parts ?? []).map((part, i) => ({
+    id: `story-${i + 1}`,
+    nav: part.nav,
+    title: part.title,
+    blocks: [
+      { kind: "text", body: part.body },
+      ...(part.links ? [{ kind: "links" as const, items: part.links }] : []),
+    ],
+  }));
+  const sections = [...storySections, ...p.sections];
 
   return (
     <article className="mx-auto max-w-6xl px-6 pt-24 pb-24">
@@ -47,10 +57,10 @@ export function CaseStudy({ project: p }: { project: Project }) {
         >
           <div className="px-3 pt-6 pb-8 sm:px-6 sm:pt-10">
             <p className="body-5">
-              {[parent && `Part of ${parent.name}`, p.discipline, p.years].filter(Boolean).join(" · ")}
+              {p.story?.line ?? [parent && `Part of ${parent.name}`, p.discipline, p.years].filter(Boolean).join(" · ")}
             </p>
             <h1 className="heading-3 sm:heading-2 lg:heading-1 mt-3">{p.name}</h1>
-            <p className="body-3 sm:title-2 mt-4 max-w-[680px]">{p.subtitle}</p>
+            <p className="body-3 sm:title-2 mt-4 max-w-[680px]">{p.story?.title ?? p.subtitle}</p>
           </div>
           <ScrollDepth className="relative aspect-[16/10] overflow-hidden rounded-xl sm:rounded-lg">
             <FitImage src={p.cover.src} alt={p.cover.alt} focus={p.cover.focus} priority sizes="(min-width: 1152px) 1120px, 100vw" />
@@ -89,6 +99,15 @@ export function CaseStudy({ project: p }: { project: Project }) {
             ))}
           </ul>
         </div>
+        {p.story ? (
+          <div className="mt-6 max-w-[680px] space-y-4">
+            {p.story.intro.map((t, i) => (
+              <p key={i} className={i === 0 ? "body-3 sm:title-2 text-fg" : "body-3 text-muted"}>
+                {t}
+              </p>
+            ))}
+          </div>
+        ) : (
         <dl className="mt-6 grid gap-6 md:grid-cols-3">
           {[
             { k: "The problem", v: p.glance.problem },
@@ -101,25 +120,14 @@ export function CaseStudy({ project: p }: { project: Project }) {
             </div>
           ))}
         </dl>
-        {p.highlights.length > 0 && (
-          <dl className="mt-8 grid grid-cols-3 gap-3">
-            {p.highlights.map((m) => (
-              <div key={m.label} className="flex flex-col-reverse rounded-2xl bg-surface-1 p-4">
-                <dt className="caption-2 mt-1 text-muted">{m.label}</dt>
-                <dd className="heading-5 sm:heading-4 tabular-nums" style={{ color: textOnDark(p.color) }}>
-                  <Counter value={m.value} prefix={m.prefix} suffix={m.suffix} />
-                </dd>
-              </div>
-            ))}
-          </dl>
         )}
       </section>
 
       <div className="mt-24 grid gap-12 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-16">
-        <ProgressNav sections={p.sections.map((s) => ({ id: s.id, label: s.nav }))} color={p.color} />
+        <ProgressNav sections={sections.map((s) => ({ id: s.id, label: s.nav }))} color={p.color} />
 
         <div className="min-w-0 space-y-16 sm:space-y-24">
-          {p.sections.map((s) => (
+          {sections.map((s) => (
             <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="focus-visible:outline-none">
               <Reveal>
                 <h2 id={`${s.id}-title`} className="heading-4 sm:heading-3">
@@ -252,23 +260,6 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
         </div>
       );
 
-    case "metrics":
-      return (
-        <div>
-          {b.title && <h3 className="heading-6 mb-6">{b.title}</h3>}
-          <dl className={`grid grid-cols-2 gap-3 ${b.items.length === 3 ? "xl:grid-cols-3" : "xl:grid-cols-4"}`}>
-            {b.items.map((m) => (
-              <div key={m.label} className="flex flex-col-reverse justify-end rounded-2xl bg-surface-1 p-4 sm:p-6">
-                <dt className="body-6 mt-2 text-muted">{m.label}</dt>
-                <dd className="heading-4 sm:heading-3" style={{ color: textOnDark(p.color) }}>
-                  <Counter value={m.value} prefix={m.prefix} suffix={m.suffix} />
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      );
-
     case "quotes":
       return (
         <div>
@@ -378,6 +369,23 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
 
     case "tiers":
       return <DubbixTiers color={p.color} />;
+
+    case "links":
+      return (
+        <ul className="flex flex-wrap gap-2">
+          {b.items.map((l) => (
+            <li key={l.href}>
+              <Link
+                href={l.href}
+                className="button-md group m-press inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-3 px-4 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3"
+              >
+                {l.label}
+                <ArrowRight size={16} aria-hidden className="transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-0.5" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      );
 
     case "related":
       return (

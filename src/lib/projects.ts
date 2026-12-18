@@ -102,13 +102,6 @@ import iranzameen4 from "@/assets/images/iranzameen-4.webp";
 
 export type Tag = "Product" | "Web" | "Branding";
 
-export type Metric = {
-  value: number;
-  prefix?: string;
-  suffix?: string;
-  label: string;
-};
-
 export type Item = { title: string; body: string };
 
 /** A design note pinned to a screenshot. x and y are percentages of the image. */
@@ -133,7 +126,6 @@ export type Block =
   | { kind: "items"; title?: string; items: Item[]; columns?: 2 | 3 }
   | { kind: "steps"; title?: string; items: Item[] }
   | { kind: "list"; title?: string; items: string[] }
-  | { kind: "metrics"; title?: string; items: Metric[] }
   | { kind: "quotes"; title?: string; items: string[] }
   | { kind: "shot"; shot: Shot }
   | { kind: "pair"; shots: [Shot, Shot] }
@@ -143,6 +135,8 @@ export type Block =
   | { kind: "tiers" }
   /** Cards that link to other case studies, by slug */
   | { kind: "related"; slugs: string[] }
+  /** A row of links to other pages, such as the product deep dives */
+  | { kind: "links"; items: { label: string; href: string }[] }
   | { kind: "themes"; light: Shot; dark: Shot; caption: string };
 
 export type Section = {
@@ -153,8 +147,24 @@ export type Section = {
   blocks: Block[];
 };
 
+/** The copy on a project card: a category, an outcome led title, one line and the link label. */
+export type Card = { label: string; title: string; body: string; cta: string };
+
+/** A short part of the opening story, with its own heading and optional links onward. */
+export type StoryPart = { title: string; nav: string; body: string[]; links?: { label: string; href: string }[] };
+
+/**
+ * The opening of a case study: a short title, the line under it, the first
+ * paragraphs and the parts that follow. Shown above the detailed sections.
+ */
+export type Story = { title: string; line?: string; intro: string[]; parts?: StoryPart[] };
+
 export type Project = {
   slug: string;
+  /** Card copy on the home and Work pages */
+  card?: Card;
+  /** The opening of the case study */
+  story?: Story;
   /** Set on a deep dive into one product of a larger project. It is linked from that project, not listed on its own. */
   parent?: string;
   name: string;
@@ -184,13 +194,47 @@ export type Project = {
   /** The three line summary at the top of the case study */
   glance: { problem: string; did: string; outcome: string };
   /** Up to three key numbers, shown on cards and at the top of the case study */
-  highlights: Metric[];
 };
 
 /* ------------------------------------------------------------------ */
 
 const dubbix: Project = {
   slug: "dubbix",
+  card: {
+    label: "AI video editing",
+    title: "Fixing one line before rendering an entire video",
+    body: "I designed a web editor where teams can check the translation for each speaker, change a line and preview the voice before generating the dub.",
+    cta: "View Dubbix case study",
+  },
+  story: {
+    title: "Before you press Generate",
+    line: "UX and UI design · AI dubbing and video production · Mobile and web",
+    intro: [
+      "A creator working on a phone wants to know how much a dub will cost. An editor handling a conversation with several speakers wants to know whether each line is right. I designed different checkpoints for those two decisions.",
+    ],
+    parts: [
+      {
+        title: "Mobile / What will this cost?",
+        nav: "Mobile",
+        body: ["I kept the credit balance visible in the header and showed the cost of the job before it started. The extra tap gives creators a chance to change their mind before spending credits."],
+      },
+      {
+        title: "Web editor / Did the translation get that line right?",
+        nav: "Web editor",
+        body: ["I organised the script by speaker and placed the video preview alongside it. Editors can correct individual lines, choose a voice for each speaker and preview the result before generating the dub."],
+      },
+      {
+        title: "Studio / Where am I in the process?",
+        nav: "Studio",
+        body: ["Creating a video from a prompt takes several stages. I added a progress tracker to keep the current step visible as creators move from script to scenes, editing and translation."],
+        links: [
+          { label: "Explore Mobile", href: "/work/dubbix-mobile" },
+          { label: "Explore the web editor", href: "/work/dubbix-web" },
+          { label: "Explore Studio", href: "/work/dubbix-studio" },
+        ],
+      },
+    ],
+  },
   logo: "/images/logos/dubbix.svg",
   headline: "Cut video production from weeks to minutes with AI dubbing in 100+ languages",
   role: "UX and UI designer",
@@ -200,13 +244,8 @@ const dubbix: Project = {
   glance: {
     problem: "Making and localising video needed crews, costly tools and weeks of work, which kept global reach out of most creators' hands.",
     did: "Designed a two tier product from research to final UI: Dubbix App for creators on mobile and Dubbix Studio for teams on the web.",
-    outcome: "Production time down 95%, five or more tools replaced by one platform, and support for 100+ languages.",
+    outcome: "One platform in place of five or more tools, with support for 100+ languages.",
   },
-  highlights: [
-    { value: 95, suffix: "%", label: "less production time" },
-    { value: 5, suffix: "+", label: "tools replaced" },
-    { value: 100, suffix: "+", label: "languages" },
-  ],
   name: "Dubbix",
   years: "2024",
   discipline: "UX and UI design",
@@ -377,15 +416,6 @@ const dubbix: Project = {
           ],
         },
         {
-          kind: "metrics",
-          items: [
-            { value: 95, suffix: "%", label: "less production time, from weeks to minutes" },
-            { value: 5, suffix: "+", label: "tools replaced by a single platform" },
-            { value: 100, suffix: "+", label: "languages supported" },
-            { value: 3, label: "mobile platforms: iOS, Android and Huawei" },
-          ],
-        },
-        {
           kind: "items",
           title: "Business results",
           columns: 3,
@@ -432,6 +462,37 @@ const dubbix: Project = {
 
 const qordenate: Project = {
   slug: "qordenate",
+  card: {
+    label: "Multilingual meetings",
+    title: "Taking the floor without turning on a mic",
+    body: "I put text-to-speech inside the meeting chat so participants can type a contribution and have it read aloud in each listener’s language.",
+    cta: "View Qordenate case study",
+  },
+  story: {
+    title: "A voice in the meeting",
+    line: "Product and web design · Multilingual meetings · Web, desktop and mobile",
+    intro: [
+      "Imagine following a meeting in Spanish while a colleague speaks English. The translated voice starts, someone else joins in, and you look at the screen to work out who said what.",
+      "I designed the meeting interface around that moment. The speaker’s tile shows the language being translated. Captions sit just below the video grid, close to the faces people are watching.",
+    ],
+    parts: [
+      {
+        title: "One meeting, different language choices",
+        nav: "Language choices",
+        body: ["Each participant chooses a language independently. That preference carries through spoken translation, captions, chat and the meeting recap. Two colleagues can follow the same discussion in different languages."],
+      },
+      {
+        title: "When someone prefers to type",
+        nav: "Typing",
+        body: ["I placed VoiceBridge in the chat panel. Someone who prefers to type can have a message spoken aloud in each listener’s language. That puts two actions in the same panel, so the controls need to make it clear which one will speak to the room."],
+      },
+      {
+        title: "What I’d test next",
+        nav: "Test next",
+        body: ["I’d ask a first-time guest to send one message as text and have another read aloud. Before each action, I’d ask who they expect to hear it. I’d look for moments when someone expects a message to stay in chat but the meeting hears it instead."],
+      },
+    ],
+  },
   logo: "/images/logos/qordenate.png",
   headline: "Designed meetings where everyone takes part in their own language, for up to 300 people",
   role: "Product designer, web designer",
@@ -441,13 +502,8 @@ const qordenate: Project = {
   glance: {
     problem: "Meeting tools were built English first and added translation later, so people spent meetings translating in their heads and nuance got lost.",
     did: "Designed the meeting experience and web interface for a platform where translation is the foundation: live voice, captions, chat, VoiceBridge, webinars, recaps and a podcast studio.",
-    outcome: "Up to 97% translation accuracy across 33+ languages, 9 live languages in one meeting and up to 300 participants, used by teams in 30+ countries.",
+    outcome: "33+ languages, 9 live languages in one meeting and up to 300 participants, used by teams in 30+ countries.",
   },
-  highlights: [
-    { value: 300, suffix: "+", label: "participants per meeting" },
-    { value: 97, prefix: "≈", suffix: "%", label: "translation accuracy" },
-    { value: 33, suffix: "+", label: "languages supported" },
-  ],
   name: "Qordenate",
   years: "2024 to 2025",
   discipline: "Product and web design",
@@ -514,7 +570,7 @@ const qordenate: Project = {
             },
             {
               title: "Qordenate",
-              body: "A language native AI engine with 33+ languages underneath the meeting. Up to 97% accuracy with code switching, dialects and mixed languages.",
+              body: "A language native AI engine with 33+ languages underneath the meeting. It handles code switching, dialects and mixed languages.",
             },
           ],
         },
@@ -687,10 +743,10 @@ const qordenate: Project = {
           kind: "items",
           columns: 2,
           items: [
-            { title: "Government and public services", body: "A city council meeting with six languages and a translator for two of them. Now every participant hears the session in their own language, live. 95% fewer clarification requests after meetings." },
-            { title: "Global enterprise meetings", body: "Every participant hears the meeting in their language and contributes at full fluency, so decisions get the full input of the room. 90% of users report better comprehension and contribution." },
-            { title: "Healthcare and frontline services", body: "A Spanish speaking patient, a nurse who speaks Arabic and English, and no interpreter. Each person speaks their own language and everything is translated in real time. 90% report better patient understanding." },
-            { title: "Media and broadcast", body: "International guests on a live panel speak naturally, with translated voice and captions across the broadcast. 3× higher international audience retention." },
+            { title: "Government and public services", body: "A city council meeting with six languages and a translator for two of them. Now every participant hears the session in their own language, live." },
+            { title: "Global enterprise meetings", body: "Every participant hears the meeting in their language and contributes at full fluency, so decisions get the full input of the room." },
+            { title: "Healthcare and frontline services", body: "A Spanish speaking patient, a nurse who speaks Arabic and English, and no interpreter. Each person speaks their own language and everything is translated in real time." },
+            { title: "Media and broadcast", body: "International guests on a live panel speak naturally, with translated voice and captions across the broadcast." },
             { title: "Diplomatic and foreign affairs", body: "Two delegations and four working languages, where a mistranslation is a political problem. Every delegate follows in real time, in their language." },
             { title: "Learning and HR", body: "Run compliance training once in any language and every participant follows in theirs. One session, six markets, no localisation queue." },
           ],
@@ -733,30 +789,6 @@ const qordenate: Project = {
           ],
         },
         {
-          kind: "metrics",
-          title: "The product today",
-          items: [
-            { value: 300, suffix: "+", label: "participants per meeting" },
-            { value: 97, prefix: "≈", suffix: "%", label: "translation accuracy, including code switching" },
-            { value: 33, suffix: "+", label: "languages supported" },
-            { value: 9, label: "live languages in a single meeting" },
-          ],
-        },
-        {
-          kind: "metrics",
-          title: "In real deployments",
-          items: [
-            { value: 95, suffix: "%", label: "fewer clarification requests after government meetings" },
-            { value: 90, suffix: "%", label: "of enterprise users report better comprehension and contribution" },
-            { value: 90, suffix: "%", label: "report better patient understanding in healthcare" },
-            { value: 3, suffix: "×", label: "higher international audience retention in broadcast" },
-          ],
-        },
-        {
-          kind: "text",
-          body: ["Accuracy figures come from Qorden AI's internal benchmarks and controlled pilot deployments."],
-        },
-        {
           kind: "list",
           title: "Recognition",
           items: ["Part of the NVIDIA Inception Program", "Runs on AWS infrastructure", "ISO 27001 and ISO 27018 certified", "Featured on Product Hunt"],
@@ -797,6 +829,36 @@ const qordenate: Project = {
 
 const qsap: Project = {
   slug: "qsap",
+  card: {
+    label: "Speech analytics",
+    title: "What happened on the call?",
+    body: "A low score only tells part of the story. I linked transcript highlights to the recording so reviewers can hear the exchange before deciding what to do.",
+    cta: "View QSAP case study",
+  },
+  story: {
+    title: "Listen before you coach",
+    line: "Product design · Contact centre quality assurance · Web app",
+    intro: [
+      "A flagged phrase can mean different things depending on what came before it. I designed a review process that lets a quality analyst go from a flag to the conversation behind it.",
+    ],
+    parts: [
+      {
+        title: "From the transcript to the recording",
+        nav: "Transcript",
+        body: ["The analyst opens a flagged call and reads the highlighted words. I used matching colours on the transcript and the audio timeline to connect each phrase with its place in the recording."],
+      },
+      {
+        title: "From the analyst to the team lead",
+        nav: "Team lead",
+        body: ["The analyst can flag an agent for review. On the supervisor’s scorecard, I placed the option to assign training beside the agent’s score. That keeps the action and the person it affects together."],
+      },
+      {
+        title: "What I’d measure",
+        nav: "Measure",
+        body: ["I’d track how long it takes reviewers to find the relevant audio and whether they identify the right agent before assigning training."],
+      },
+    ],
+  },
   logo: "/images/logos/qorden.svg",
   headline: "Turned thousands of recorded calls into scores, red flags and coaching for QA teams",
   role: "Product design",
@@ -807,11 +869,6 @@ const qsap: Project = {
     did: "Designed the web app end to end: persona research, product structure, and 88 screens across about 30 flows.",
     outcome: "One workspace for QA analysts, team leads and managers, working across Arabic, English and Urdu.",
   },
-  highlights: [
-    { value: 88, label: "screens designed" },
-    { value: 30, prefix: "~", label: "flows, call review to admin" },
-    { value: 3, label: "languages supported" },
-  ],
   name: "Qorden QSAP",
   years: "2024",
   discipline: "Product design",
@@ -1068,16 +1125,7 @@ const qsap: Project = {
           kind: "text",
           body: [
             "QSAP moves quality teams from listening to calls one by one to reviewing by exception. Red flags and compliance moments are found across every call, scored, and turned into coaching inside one product, in Arabic, English and Urdu.",
-            "It was designed on the Figma design system I built for Qorden AI, which cut design to developer handoff time by about 35% across the company's products.",
-          ],
-        },
-        {
-          kind: "metrics",
-          items: [
-            { value: 88, label: "desktop screens, ready for development" },
-            { value: 30, prefix: "~", label: "flows, from call review to admin" },
-            { value: 3, label: "languages in one product: Arabic, English and Urdu" },
-            { value: 35, prefix: "~", suffix: "%", label: "faster design to developer handoff, through the shared design system" },
+            "It was designed on the Figma design system I built for Qorden AI, shared across the company's products.",
           ],
         },
         {
@@ -1104,7 +1152,7 @@ const qsap: Project = {
           items: [
             { title: "One workspace", body: "QA analysts, team leads and managers work in one product." },
             { title: "Three languages in one product", body: "Arabic, English and Urdu run through filters, keyword clouds and playbooks." },
-            { title: "Faster handoff", body: "Built on the shared design system, which cut design to developer handoff time by about 35%." },
+            { title: "Shared design system", body: "Built on the Figma design system I made for Qorden AI's products." },
           ],
         },
       ],
@@ -1116,6 +1164,36 @@ const qsap: Project = {
 
 const hofcrm: Project = {
   slug: "hofcrm",
+  card: {
+    label: "Product design",
+    title: "Which visa case needs attention first?",
+    body: "I designed a risk monitor for managers tracking case deadlines and a daily workspace for agents handling follow-ups.",
+    cta: "View HOF Global case study",
+  },
+  story: {
+    title: "A deadline in plain sight",
+    line: "Contract product design · Immigration case management · Web app",
+    intro: [
+      "A manager might be watching dozens of cases. An agent might be waiting for one missing document. I designed the CRM around the different decisions they need to make each morning.",
+    ],
+    parts: [
+      {
+        title: "The manager’s view",
+        nav: "Manager",
+        body: ["I grouped cases by whether they were on track, at risk or overdue. A progress bar shows how much of the current stage’s allotted time has passed, so a manager can see which case is approaching its deadline."],
+      },
+      {
+        title: "The agent’s view",
+        nav: "Agent",
+        body: ["I brought urgent actions, follow-ups and today’s calendar together. When an agent opens a client record, they can review previous conversations and check which documents are missing, pending, verified or expiring."],
+      },
+      {
+        title: "What I’d test next",
+        nav: "Test next",
+        body: ["I’d give an agent a set of cases with competing deadlines and ask which client they would contact first. Their explanation would show whether the screen makes the reason for urgency clear."],
+      },
+    ],
+  },
   logo: "/images/logos/hof.svg",
   headline: "Designed a CRM that surfaces at risk immigration cases before their deadlines breach",
   role: "Product design",
@@ -1126,11 +1204,6 @@ const hofcrm: Project = {
     did: "Designed the CRM end to end on a contract: 79 light mode screens across 13 areas, AI document verification, risk monitoring and analytics, plus a full dark theme.",
     outcome: "Agents start each day from one workspace of actions, follow ups and calendar, and managers see SLA risk before a case breaches.",
   },
-  highlights: [
-    { value: 79, label: "screens designed" },
-    { value: 13, label: "product areas" },
-    { value: 2, label: "themes, light and dark" },
-  ],
   name: "HOF Global CRM",
   years: "2026",
   discipline: "Product design",
@@ -1420,15 +1493,6 @@ const hofcrm: Project = {
           ],
         },
         {
-          kind: "metrics",
-          items: [
-            { value: 79, label: "light mode screens, each carried into a dark theme" },
-            { value: 13, label: "product areas behind one consistent sidebar" },
-            { value: 3, label: "months from brief to development ready design" },
-            { value: 1, label: "timeline per client, across calls, notes, emails, WhatsApp and meetings" },
-          ],
-        },
-        {
           kind: "items",
           title: "What changes for each role",
           columns: 3,
@@ -1464,8 +1528,38 @@ const hofcrm: Project = {
 
 const marketpro: Project = {
   slug: "marketpro",
+  card: {
+    label: "Web design & branding",
+    title: "Letting the work make the first impression",
+    body: "I moved client results and case studies to the top of the homepage so prospective clients could judge the agency’s work before getting in touch.",
+    cta: "View Market Pro case study",
+  },
+  story: {
+    title: "How buyers judge an agency",
+    line: "Brand identity and website design · Marketing services",
+    intro: [
+      "The old homepage asked potential clients to read about the agency before they could see its work. The most useful evidence was near the bottom of the page.",
+    ],
+    parts: [
+      {
+        title: "What buyers wanted to see",
+        nav: "What buyers wanted",
+        body: ["I reviewed more than 20 agency websites. Many made similar promises. Feedback from Market Pro’s clients pointed to something more specific. They wanted to see what the agency had delivered for businesses like theirs."],
+      },
+      {
+        title: "What changed on the homepage",
+        nav: "What changed",
+        body: ["I moved results and case studies up the page, grouped services into four categories and replaced stock imagery with team photography. A black-and-white identity gave the work itself room to stand out."],
+      },
+      {
+        title: "How I’d assess the redesign",
+        nav: "Assessing it",
+        body: ["I’d compare the share of visitors who opened a case study and went on to submit an enquiry. I’d also check the traffic sources for each period, since a new campaign can change who visits the site."],
+      },
+    ],
+  },
   logo: "/images/logos/marketpro-mark.svg",
-  headline: "Rebranded a marketing agency and drove 320% more contact form submissions",
+  headline: "Rebranded a marketing agency so its work makes the first impression",
   role: "UI and UX designer, brand designer",
   status: "Live",
   platforms: ["Website", "Brand"],
@@ -1473,13 +1567,8 @@ const marketpro: Project = {
   glance: {
     problem: "The agency's work was strong, but its website looked generic, hid its results and could not attract high value clients.",
     did: "Led the rebrand and website: a new message, a bold black and white identity and a results first structure.",
-    outcome: "320% more contact form submissions, 5\u00d7 more qualified leads and a 40% faster sales cycle.",
+    outcome: "Client results and case studies now sit at the top of the homepage, so prospective clients can judge the work before getting in touch.",
   },
-  highlights: [
-    { value: 320, suffix: "%", label: "more contact form submissions" },
-    { value: 5, suffix: "\u00d7", label: "more qualified leads" },
-    { value: 90, suffix: "%", label: "lower bounce rate" },
-  ],
   name: "Market Pro",
   years: "2023 to 2024",
   discipline: "UI, UX and brand",
@@ -1611,27 +1700,7 @@ const marketpro: Project = {
         {
           kind: "text",
           body: [
-            "Putting proof first changed who the agency attracts. Results sit at the top of the page instead of the bottom, and the site now brings in more, bigger and faster deals: 5\u00d7 more qualified leads, 60% larger projects and a 40% faster sales cycle.",
-          ],
-        },
-        {
-          kind: "metrics",
-          title: "Website performance",
-          items: [
-            { value: 320, suffix: "%", label: "more contact form submissions" },
-            { value: 250, suffix: "%", label: "more time on site" },
-            { value: 90, suffix: "%", label: "lower bounce rate" },
-            { value: 180, suffix: "%", label: "more case study views" },
-          ],
-        },
-        {
-          kind: "metrics",
-          title: "Business growth",
-          items: [
-            { value: 5, suffix: "×", label: "more qualified leads" },
-            { value: 60, suffix: "%", label: "larger project values" },
-            { value: 40, suffix: "%", label: "faster sales cycle" },
-            { value: 3, suffix: "×", label: "more enterprise inquiries" },
+            "Putting proof first changed who the agency attracts. Results sit at the top of the page instead of the bottom, so prospective clients can judge the work before getting in touch.",
           ],
         },
         {
@@ -1640,7 +1709,6 @@ const marketpro: Project = {
           items: [
             "Became a Google Partner",
             "Featured as a top agency by DesignRush",
-            "280% more social media engagement",
           ],
         },
         {
@@ -1657,8 +1725,8 @@ const marketpro: Project = {
           title: "What changes for each role",
           columns: 3,
           items: [
-            { title: "Visitors", body: "See real numbers, real people and case studies in the first scroll, and spend 250% more time on the site." },
-            { title: "The sales team", body: "Start conversations with clients who have already seen the proof, closing 40% faster on 60% larger projects." },
+            { title: "Visitors", body: "See real numbers, real people and case studies in the first scroll." },
+            { title: "The sales team", body: "Start conversations with clients who have already seen the proof." },
             { title: "The agency", body: "Looks as premium as its work, and positions itself as selective about the clients it takes on." },
           ],
         },
@@ -1685,6 +1753,18 @@ const marketpro: Project = {
 
 const kyb: Project = {
   slug: "thekyb",
+  card: {
+    label: "Web design",
+    title: "Can this platform verify my customers’ businesses?",
+    body: "I designed pages that help buyers check country coverage, understand ownership checks and compare pricing before signing up.",
+    cta: "View The KYB case study",
+  },
+  story: {
+    title: "Checking coverage before signing up",
+    intro: [
+      "A buyer evaluating a verification service needs to know whether it covers the countries where their customers operate. I designed country pages alongside explanations of business verification and ownership checks. Visitors can review coverage, explore pricing and sign up from the same site.",
+    ],
+  },
   logo: "/images/logos/the-kyb-mark.png",
   headline: "Designed the website for The KYB, a business verification platform that pulls company data from official registries in real time",
   role: "Web designer",
@@ -1696,11 +1776,6 @@ const kyb: Project = {
     did: "Designed the marketing website: the homepage, solution pages for business verification and UBO identification, country data coverage pages, About us, Pricing, and the sign up and log in screens.",
     outcome: "A live site at thekyb.com where eight connected pages take a visitor from the first visit to a free account and back into the dashboard.",
   },
-  highlights: [
-    { value: 250, suffix: "+", label: "countries and states in the data" },
-    { value: 300, suffix: "M+", label: "companies in the data" },
-    { value: 2000, suffix: "+", label: "data sources" },
-  ],
   name: "The KYB",
   years: "",
   discipline: "Web design",
@@ -1890,6 +1965,18 @@ const kyb: Project = {
 
 const qordenWebsite: Project = {
   slug: "qorden-website",
+  card: {
+    label: "Web design",
+    title: "Helping buyers find the right language tool",
+    body: "I designed two routes through the website. Visitors can go straight to a product they know or start with their industry and explore relevant uses.",
+    cta: "View Qorden.ai case study",
+  },
+  story: {
+    title: "Two ways into a product family",
+    intro: [
+      "Some buyers arrive looking for a specific tool. Others know they need to translate a meeting or review a call, but have never heard the product names. I designed the desktop navigation around both starting points, with product pages, industry examples and an overview of the language technology the tools share.",
+    ],
+  },
   logo: "/images/logos/qorden.svg",
   headline: "Redesigned the Qorden.ai website, one desktop site that explains four AI language products and the shared engine underneath them",
   role: "Web designer",
@@ -1901,11 +1988,6 @@ const qordenWebsite: Project = {
     did: "Designed the desktop marketing site at 1440 px: the homepage, the Qorden OS platform page, a page for each of the four products, 11 solution pages, pricing, about, careers, contact, blog, newsroom, whitepapers, knowledge base, events, webinar, the mega menu and a design system page.",
     outcome: "A complete set of desktop designs, 25 pages, that take a visitor from the first visit to a conversation with sales.",
   },
-  highlights: [
-    { value: 25, label: "pages designed" },
-    { value: 4, label: "product pages" },
-    { value: 11, label: "solution pages" },
-  ],
   name: "Qorden.ai website",
   years: "",
   discipline: "Web design",
@@ -2103,6 +2185,18 @@ const qordenWebsite: Project = {
 
 const iranzameen: Project = {
   slug: "iranzameen",
+  card: {
+    label: "Branding & packaging",
+    title: "A Persian food brand, from menu to packaging",
+    body: "I paired traditional patterns with contemporary typography and carried the same colours and motifs across menus, packaging and stationery.",
+    cta: "View Iran Zameen case study",
+  },
+  story: {
+    title: "One identity across different formats",
+    intro: [
+      "A menu has room for detail. A package needs to be recognisable at a glance. I used traditional Persian motifs, a consistent colour palette and contemporary typography to connect the two, then extended the identity to stationery and promotional materials.",
+    ],
+  },
   headline: "Brought Persian cuisine to the shelf with packaging that pairs heritage motifs and modern type",
   role: "Package designer, graphic designer",
   platforms: ["Packaging", "Brand", "Print"],
@@ -2112,7 +2206,6 @@ const iranzameen: Project = {
     did: "Designed the identity and packaging system: patterns, palette and type, carried through menu, stationery and print.",
     outcome: "One cohesive identity across packaging, menu, stationery and promotional print.",
   },
-  highlights: [],
   name: "Iran Zameen",
   years: "2023",
   discipline: "Packaging and graphic design",
@@ -2200,14 +2293,6 @@ const iranzameen: Project = {
           ],
         },
         {
-          kind: "metrics",
-          items: [
-            { value: 1, label: "identity system, from patterns and palette to type" },
-            { value: 3, label: "signature colours: deep teal, saffron and pomegranate" },
-            { value: 5, label: "touchpoints: packaging, menu, stationery, flyers and banners" },
-          ],
-        },
-        {
           kind: "items",
           title: "What changes for each role",
           columns: 3,
@@ -2243,11 +2328,6 @@ const dubbixMobile: Project = {
     did: "Designed the consumer app end to end: onboarding, sign in, five AI tools, pricing, settings, notifications, feedback and empty states, in a dark theme with a light variant.",
     outcome: "One app with one form pattern for every tool, a seven step path from sign in to a dubbed video, and the cost of every job shown before it runs.",
   },
-  highlights: [
-    { value: 5, label: "AI tools in one app" },
-    { value: 7, label: "steps from sign in to export" },
-    { value: 2, label: "themes, dark and light" },
-  ],
   name: "Dubbix Mobile",
   years: "",
   discipline: "Mobile app design",
@@ -2475,11 +2555,6 @@ const dubbixWeb: Project = {
     did: "Designed the desktop web app: sign up and login, onboarding, home, six tools, the voice library, settings and render states, in a dark theme with a light variant.",
     outcome: "A dubbing editor that shows the translation line by line for each speaker, with a voice for each speaker and a preview, before a single minute is spent.",
   },
-  highlights: [
-    { value: 6, label: "tools in one workspace" },
-    { value: 6, label: "steps from sign in to a dubbed video" },
-    { value: 2, label: "themes, dark and light" },
-  ],
   name: "Dubbix Web App",
   years: "",
   discipline: "Web app design",
@@ -2715,11 +2790,6 @@ const dubbixStudio: Project = {
     did: "Designed the video generation web app: home, Auto mode, Ad Maker, Manual mode, image generation, the final merge and translation, a timeline editor, and pricing and subscription states.",
     outcome: "A guided studio with a step tracker on every long page, where any scene can be regenerated without starting over and every version can be translated.",
   },
-  highlights: [
-    { value: 3, label: "ways to create: Auto, Ad Maker and Manual" },
-    { value: 6, label: "steps from an idea to a translated video" },
-    { value: 2, label: "themes, dark and light" },
-  ],
   name: "Dubbix Studio",
   years: "",
   discipline: "Web app design",
@@ -2941,13 +3011,37 @@ const dubbixStudio: Project = {
 /** The product deep dives, in the order the Dubbix page links them. */
 export const dubbixProducts: Project[] = [dubbixMobile, dubbixWeb, dubbixStudio];
 
-export const projects: Project[] = [dubbix, qordenate, qsap, hofcrm, marketpro, kyb, qordenWebsite, iranzameen];
+const allProjects: Project[] = [dubbix, qordenate, qsap, hofcrm, marketpro, kyb, qordenWebsite, iranzameen];
 
-/** The strongest five, shown on the home page. The Work page lists every project. */
-export const featured: Project[] = [dubbix, qordenate, qsap, hofcrm, marketpro];
+/** Pick projects by route, so the order never depends on where a project sits in the file. */
+const bySlug = (slugs: string[]): Project[] =>
+  slugs.map((slug) => {
+    const p = allProjects.find((q) => q.slug === slug);
+    if (!p) throw new Error(`No project with the route /work/${slug}`);
+    return p;
+  });
+
+/** The three shown on the home page, in this order. */
+export const featured: Project[] = bySlug(["qordenate", "qsap", "dubbix"]);
+
+/** Every project on the Work page: the featured three, then the other five. */
+export const projects: Project[] = bySlug([
+  "qordenate",
+  "qsap",
+  "dubbix",
+  "hofcrm",
+  "marketpro",
+  "thekyb",
+  "qorden-website",
+  "iranzameen",
+]);
 
 /** Every case study page in reading order: each project, followed by its product deep dives. */
 export const caseStudies: Project[] = projects.flatMap((p) => [p, ...dubbixProducts.filter((c) => c.parent === p.slug)]);
+
+/** The card copy for a project, falling back to its headline and summary. */
+export const cardOf = (p: Project): Card =>
+  p.card ?? { label: p.sector, title: p.headline, body: p.summary, cta: `View ${p.name} case study` };
 
 export const getProject = (slug: string) => caseStudies.find((p) => p.slug === slug);
 

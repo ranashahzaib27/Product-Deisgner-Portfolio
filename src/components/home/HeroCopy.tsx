@@ -2,20 +2,14 @@
 
 import { ArrowChip } from "@/components/ui/ArrowChip";
 import { motion } from "framer-motion";
-import { useOpenContact } from "@/components/contact/ContactProvider";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { useReduced } from "@/lib/hooks";
 import { useIntroDone } from "@/lib/intro";
 import { ease } from "@/lib/motion";
-import Link from "next/link";
-import { projectHref } from "@/lib/links";
-import { getProject } from "@/lib/projects";
-import { hero, quickView, site } from "@/lib/site";
-import { LocalTime } from "@/components/ui/LocalTime";
+import { hero, site } from "@/lib/site";
 
-/** Hero copy, reused as the final call to action. */
+/** Hero copy: name and role, the headline, what I do now, and the two ways in. */
 export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; animate?: boolean }) {
-  const open = useOpenContact();
   const reduced = useReduced();
   const ready = useIntroDone();
   const H = as;
@@ -42,16 +36,12 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
 
   return (
     <div className="max-w-[680px]">
-      <motion.div {...item(0)} data-wire="status" className="flex flex-wrap items-center gap-x-4 gap-y-2">
-      <p className="caption-1 inline-flex items-center gap-2 rounded-full border border-surface-3 bg-surface-1 px-3 py-1">
-        <span aria-hidden className="inline-flex size-2 rounded-full bg-white" />
-        Available for work
-      </p>
-        <p className="caption-2 text-muted">
-          {site.current.role} at <span className="text-fg">{site.current.company}</span>
-          <LocalTime />
-        </p>
-      </motion.div>
+      <motion.p {...item(0)} data-wire="status" className="title-4 text-fg">
+        {site.fullName}
+        <span aria-hidden className="text-muted"> · </span>
+        <span className="sr-only">, </span>
+        <span className="text-muted">{site.role}</span>
+      </motion.p>
 
       <div data-collab="heading" data-wire="heading">
         <H className="heading-3 sm:heading-2 lg:heading-1 text-hero mt-6 max-w-[680px] pb-1">
@@ -69,33 +59,29 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
         {hero.sub}
       </motion.p>
 
+      {/* One fact per line on phones, one line with dots from tablets up, so a wrap never strands a dot */}
+      <motion.ul {...item(1)} aria-label="About me" className="caption-1 mt-4 flex flex-col gap-1 text-muted sm:flex-row sm:flex-wrap sm:gap-x-2">
+        {hero.facts.map((f, i) => (
+          <li key={f} className="inline-flex items-center gap-2">
+            {i > 0 && (
+              <span aria-hidden className="hidden sm:inline">
+                ·
+              </span>
+            )}
+            {f}
+          </li>
+        ))}
+      </motion.ul>
+
       <motion.div {...item(2)} data-collab="cta" data-wire="button" className="mt-8 flex flex-col items-start gap-4 sm:flex-row sm:items-center sm:gap-6">
-        <MagneticButton onClick={open}>
-          {hero.cta}
+        <MagneticButton href={hero.primary.href}>
+          {hero.primary.label}
           <ArrowChip tone="dark" />
         </MagneticButton>
+        <MagneticButton href={hero.secondary.href} variant="secondary">
+          {hero.secondary.label}
+        </MagneticButton>
       </motion.div>
-
-      <motion.ul {...item(3)} aria-label="Selected outcomes" className="mt-10 grid max-w-[680px] grid-cols-3 gap-2">
-        {quickView.proof.map((o) => {
-          const project = getProject(o.slug);
-          return (
-            <li key={o.slug} data-wire="card">
-              <Link
-                href={projectHref(o.slug)}
-                className="group m-lift block h-full rounded-2xl border border-surface-3 p-3 hover:bg-surface-1 sm:p-4"
-              >
-                <span className="title-1 sm:heading-5 block tabular-nums">{o.value}</span>
-                <span className="caption-5 sm:caption-2 mt-1 block text-muted">{o.short}</span>
-                <span className="caption-4 mt-2 inline-flex flex-wrap items-center gap-1.5 text-muted group-hover:text-fg">
-                  {project?.name}
-                  <ArrowChip className="scale-90" />
-                </span>
-              </Link>
-            </li>
-          );
-        })}
-      </motion.ul>
     </div>
   );
 }

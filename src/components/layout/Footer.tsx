@@ -4,12 +4,14 @@ import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { site } from "@/lib/site";
 import { FooterName } from "./FooterName";
 
+const linkedIn = site.socials.find((s) => s.label === "LinkedIn");
+
 export function Footer() {
   return (
     <footer id="site-footer" className="border-t border-surface-3">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-12 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="title-3">{site.name}</p>
+          <p className="title-3">{site.fullName}</p>
           <p className="body-6 mt-1 text-muted">{site.role}</p>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
           <a
@@ -23,7 +25,8 @@ export function Footer() {
         </div>
         <div className="flex flex-col gap-4 md:items-end">
           <ul className="flex flex-wrap gap-x-6">
-            {site.socials.map((s) => (
+            {/* LinkedIn sits in the line below, with the other contact links */}
+            {site.socials.filter((s) => s.label !== "LinkedIn").map((s) => (
               <li key={s.label}>
                 <a
                   href={s.href}
@@ -39,10 +42,14 @@ export function Footer() {
             ))}
           </ul>
           <div className="caption-2 flex flex-wrap items-center gap-x-6 text-muted">
-            <span>© 2026 {site.name}</span>
-            {site.cvUrl && (
-              <a href={site.cvUrl} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center hover:text-fg">
-                Resume
+            <span>© 2026 {site.fullName}</span>
+            <a href={`mailto:${site.email}`} className="inline-flex min-h-11 items-center hover:text-fg">
+              Contact
+            </a>
+            {linkedIn && (
+              <a href={linkedIn.href} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center hover:text-fg">
+                LinkedIn
+                <span className="sr-only"> (opens in a new tab)</span>
               </a>
             )}
             <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-fg">

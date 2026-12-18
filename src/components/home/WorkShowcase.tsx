@@ -11,7 +11,7 @@ import { ArrowChip } from "@/components/ui/ArrowChip";
 import { MascotSticker } from "@/components/ui/MascotSticker";
 import { projectHref } from "@/lib/links";
 import { ease } from "@/lib/motion";
-import type { Project } from "@/lib/projects";
+import { cardOf, type Project } from "@/lib/projects";
 
 /** Scroll per project, as a share of the viewport height. */
 const STEP = 80;
@@ -51,6 +51,7 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
 
   const p = projects[active] ?? projects[0];
   if (!p) return null;
+  const card = cardOf(p);
 
   return (
     <div ref={ref} className="relative mt-12" style={{ height: `calc(100dvh + ${(n - 1) * STEP}vh)` }}>
@@ -94,31 +95,16 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
                 >
                   <div className="flex items-center gap-3">
                     <ProjectBadge project={p} />
-                    <p className="caption-2 text-muted">
-                      {[p.sector, p.role, p.years].filter(Boolean).join(" · ")}
-                    </p>
+                    <p className="caption-2 text-muted">{card.label}</p>
                   </div>
-                  <h3 className="heading-6 mt-2">{p.headline}</h3>
+                  <h3 className="heading-6 mt-2">{card.title}</h3>
+                  <p className="body-6 mt-2 text-muted">{card.body}</p>
                   <ProjectTags project={p} className="mt-4" />
-                  {p.highlights.length > 0 && (
-                    <dl className="mt-5 grid grid-cols-3 gap-2">
-                      {p.highlights.map((m) => (
-                        <div key={m.label} className="flex flex-col-reverse rounded-xl bg-surface-1 p-3">
-                          <dt className="caption-5 mt-1 text-muted">{m.label}</dt>
-                          <dd className="title-1 tabular-nums">
-                            {m.prefix}
-                            {m.value}
-                            {m.suffix}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
-                  )}
                   <Link
                     href={projectHref(p.slug)}
                     className="button-md group m-press mt-6 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-black"
                   >
-                    Read the {p.name} case study
+                    {card.cta}
                     <ArrowChip tone="dark" />
                   </Link>
                 </motion.div>

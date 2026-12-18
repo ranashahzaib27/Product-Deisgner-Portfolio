@@ -16,7 +16,7 @@ export function Faq() {
 
   return (
     <section aria-labelledby="faq-title" id="faq" className="mx-auto max-w-6xl px-6 py-24">
-      <SectionHeading id="faq-title" title="Questions, answered" intro="The things people usually ask before we start." />
+      <SectionHeading id="faq-title" title="Questions about my work" />
       <LayoutGroup id="faq">
         <ul className="mt-12 flex flex-col gap-3">
           {faqs.map((f, i) => {

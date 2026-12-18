@@ -58,7 +58,7 @@ const steps: Step[] = [
     body: "Shared components, every state and both themes, handed over in annotated specs that are ready to build.",
     art: "system",
     methods: ["Design system", "Specs", "Themes"],
-    proof: "About 35% faster handoff",
+    proof: "Shared Figma component library",
     slug: "qsap",
   },
 ];

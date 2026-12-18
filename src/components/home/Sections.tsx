@@ -83,24 +83,28 @@ export function About() {
         <Portrait />
         <Reveal delay={0.08}>
           <h2 id="about-title" className="heading-4 sm:heading-3 lg:heading-2">
-            About
+            About me
           </h2>
           <div className="body-3 mt-6 max-w-[680px] space-y-4 text-muted">
             <p>
-              I&rsquo;m Shahzaib, a product and UX/UI designer in Lahore with 8+ years of experience and a computer
-              science degree. I design Qorden AI&rsquo;s multilingual voice and accessibility products,
-              from research and information architecture to prototypes and developer ready specifications.
+              I&rsquo;m Shahzaib, a product designer based in Lahore. I started out designing websites, spent several
+              years in graphic design and led a small creative team before moving into SaaS and AI products.
             </p>
             <p>
-              Recent work includes an AI dubbing platform in 100+ languages, multilingual meetings with live translation
-              and an AI assisted immigration CRM. Years in brand and graphic design keep the visual craft sharp.
+              Brand design taught me to ask what someone should notice first. I still ask that question when I design
+              software. In a meeting, it might be who&rsquo;s speaking. In an immigration case, it might be the one
+              document about to expire.
+            </p>
+            <p>
+              At Qorden AI, I work with product managers and engineers on multilingual meetings, video dubbing and
+              speech analytics. I also built the shared Figma library we use across products.
             </p>
           </div>
           <dl className="mt-8 grid gap-3 sm:grid-cols-3">
             {[
               { k: "Experience", v: "8+ years" },
               { k: "Now", v: "Qorden AI" },
-              { k: "Status", v: "Available for work" },
+              { k: "Open to", v: "Remote roles" },
             ].map((f) => (
               <div key={f.k} className="rounded-2xl border border-surface-3 p-4">
                 <dt className="caption-2 text-muted">{f.k}</dt>

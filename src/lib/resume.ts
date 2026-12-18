@@ -8,12 +8,12 @@ export const resume = {
   lead: "8+ years designing AI products, SaaS, CRMs and dashboards, from research to developer ready Figma files.",
   summary: [
     "I own the whole product design process: user research, information architecture, wireframes, prototypes and annotated specifications that developers can build from.",
-    "At Qorden AI I lead product design for multilingual voice and accessibility products, where the Figma design system I built cut design to developer handoff time by about 35%. Most recently I designed an AI assisted immigration CRM for HOF Global. A background in graphic design and brand identity adds visual craft to every product.",
+    "At Qorden AI I lead product design for multilingual voice and accessibility products, and built the shared Figma design system the products are designed on. Most recently I designed an AI assisted immigration CRM for HOF Global. A background in graphic design and brand identity adds visual craft to every product.",
   ],
   highlights: [
     { value: "8+", label: "years of design experience" },
     { value: "4", label: "AI products at Qorden AI" },
-    { value: "~35%", label: "faster design to developer handoff" },
+    { value: "3", label: "designers on the team I managed" },
     { value: "10+", label: "client products at Market Pro" },
   ],
   languages: "Urdu (native), English (professional)",
@@ -40,7 +40,7 @@ export const roles: Role[] = [
     bullets: [
       "Lead product design end to end for four AI products in multilingual voice, dubbing and accessibility: Qorden, qDub, Dubbix and Qordenate, for healthcare, hospitality and business communication clients.",
       "Own the full process across web and mobile: user research, flows, wireframes, interactive prototypes, usability reviews and developer ready Figma specifications.",
-      "Built the company's Figma design system from scratch, with type tokens, a colour system and a component library, cutting design to developer handoff time by about 35%.",
+      "Built the company's Figma design system from scratch, with type tokens, a colour system and a component library, shared across the company's products.",
       "Designed the qDub landing page and interactive illustration cards to sharpen the message for enterprise buyers in the GCC and Southeast Asia.",
       "Work with product managers and engineers in an agile workflow across several products at once, and lead brand and marketing visuals so product and marketing share one visual language.",
     ],
@@ -77,7 +77,7 @@ export const roles: Role[] = [
     place: "Lahore",
     bullets: [
       "Managed a team of 3 designers: creative direction, workload and reviews for retail, education and healthcare accounts.",
-      "Introduced a reusable asset and template system that cut production turnaround by about 40%.",
+      "Introduced a reusable asset and template system to speed up production.",
       "Directed brand identity, digital campaign and motion graphics projects.",
     ],
   },

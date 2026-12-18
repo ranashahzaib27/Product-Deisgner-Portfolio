@@ -14,15 +14,14 @@ import { NavLogo } from "./NavLogo";
 import { withBase } from "@/lib/base";
 import { useReduced } from "@/lib/hooks";
 import { dur, ease, rise, stagger } from "@/lib/motion";
-import { site } from "@/lib/site";
+import { quickView, site } from "@/lib/site";
 import { scrollToId, useLenis } from "./SmoothScroll";
 
 /** Home sections are anchors; pages carry their own href. */
-const links: readonly { id: "work" | "shots" | "about" | "faq"; label: string; href?: string }[] = [
+const links: readonly { id: "work" | "about" | "resume"; label: string; href?: string }[] = [
   { id: "work", label: "Work", href: "/work" },
-  { id: "shots", label: "Shots", href: "/shots" },
-  { id: "about", label: "About" },
-  { id: "faq", label: "FAQ" },
+  { id: "about", label: "About & experience" },
+  { id: "resume", label: "Résumé", href: "/resume" },
 ];
 
 type Id = (typeof links)[number]["id"];
@@ -63,8 +62,8 @@ export function Nav() {
     ? sectionActive
     : pathname.startsWith("/work")
       ? "work"
-      : pathname.startsWith("/shots")
-        ? "shots"
+      : pathname.startsWith("/resume")
+        ? "resume"
         : null;
   const toggleRef = useRef<HTMLButtonElement>(null);
 
@@ -121,7 +120,7 @@ export function Nav() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={withBase("/images/shahzaib-signature.png")}
-                alt={site.name}
+                alt={site.fullName}
                 width={683}
                 height={313}
                 draggable={false}
@@ -168,15 +167,6 @@ export function Nav() {
               <MagnifyingGlass size={18} aria-hidden />
               <kbd className="caption-4 rounded-md border border-surface-3 px-2 py-0.5">⌘K</kbd>
             </button>
-            <Link
-              href="/resume"
-              aria-current={pathname === "/resume" ? "page" : undefined}
-              className={`title-4 hidden min-h-11 items-center rounded-full px-3 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg lg:inline-flex ${
-                pathname === "/resume" ? "text-fg" : "text-muted"
-              }`}
-            >
-              Resume
-            </Link>
             <div className="hidden md:block">
               <MagneticButton size="sm" onClick={startProject}>
                 Start a project
@@ -200,7 +190,7 @@ export function Nav() {
           >
             <nav aria-label="Mobile">
               <ul className="space-y-2">
-                {[...links, { id: "resume", label: "Resume", href: "/resume" }, { id: "contact", label: "Start a project" }, { id: "quick", label: "60 second view" }].map((l, i) => (
+                {[...links, { id: "contact", label: "Start a project" }, { id: "quick", label: quickView.title }].map((l, i) => (
                   <motion.li
                     key={l.id}
                     initial={{ opacity: 0, y: reduced ? 0 : rise.menu }}
@@ -249,8 +239,8 @@ export function Nav() {
               transition={{ duration: dur.reveal, ease, delay: 0.3 }}
             >
               {site.cvUrl && (
-                <a href={site.cvUrl} target="_blank" rel="noreferrer" className="title-2 inline-flex min-h-11 items-center">
-                  View resume (PDF)
+                <a href={site.cvUrl} download className="title-2 inline-flex min-h-11 items-center">
+                  Download résumé (PDF)
                 </a>
               )}
               <a href={`mailto:${site.email}`} className="body-3 inline-flex min-h-11 items-center break-all">

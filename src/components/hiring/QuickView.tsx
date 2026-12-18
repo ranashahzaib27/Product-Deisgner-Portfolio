@@ -2,8 +2,6 @@
 
 import {
   ArrowRight,
-  ArrowUpRight,
-  Copy,
   FileArrowDown,
   IdentificationBadge,
   X,
@@ -22,14 +20,12 @@ import {
   type ReactNode,
 } from "react";
 import portrait from "@/assets/images/portrait-3d-color.webp";
-import { useOpenContact } from "@/components/contact/ContactProvider";
-import { useCopyEmail } from "@/components/ui/Toast";
 import { useDialog } from "@/lib/dialog";
 import { useReduced, useScrolledPast } from "@/lib/hooks";
 import { useIntroDone } from "@/lib/intro";
-import { projectHref } from "@/lib/links";
+import { projectHref, resumeHref, workHref } from "@/lib/links";
 import { dur, ease } from "@/lib/motion";
-import { getProject, textOnDark } from "@/lib/projects";
+import { cardOf, featured } from "@/lib/projects";
 import { experience, quickView, site } from "@/lib/site";
 import { ProjectBadge } from "@/components/ui/ProjectBadge";
 
@@ -89,7 +85,7 @@ function QuickViewButton({ hidden, onOpen }: { hidden: boolean; onOpen: () => vo
           type="button"
           onClick={onOpen}
           aria-haspopup="dialog"
-          aria-label="60 second view"
+          aria-label={quickView.title}
           data-glass className={`button-sm fixed right-3 bottom-3 z-40 inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-3 bg-surface-1/90 text-fg ${compact ? "p-1.5" : "p-1.5 sm:py-2 sm:pr-4 sm:pl-2"} shadow-[0_16px_40px_rgba(0,0,0,0.5)] backdrop-blur-xl transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 sm:right-6 sm:bottom-6`}
           initial={{ opacity: 0, y: reduced ? 0 : 16 }}
           animate={{ opacity: 1, y: 0 }}
@@ -100,7 +96,7 @@ function QuickViewButton({ hidden, onOpen }: { hidden: boolean; onOpen: () => vo
           <span className="inline-flex size-8 items-center justify-center rounded-full bg-white text-black">
             <IdentificationBadge size={18} weight="fill" aria-hidden />
           </span>
-          <span className={compact ? "sr-only" : "hidden sm:inline"}>60 second view</span>
+          <span className={compact ? "sr-only" : "hidden sm:inline"}>{quickView.title}</span>
         </motion.button>
       )}
     </AnimatePresence>
@@ -118,8 +114,6 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
   const panel = useRef<HTMLDivElement>(null);
   const reduced = useReduced();
   const titleId = useId();
-  const openContact = useOpenContact();
-  const copyEmail = useCopyEmail();
   useDialog(open, onClose, panel);
 
   // Move focus into the panel once it opens
@@ -167,12 +161,12 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
                   </span>
                   <div>
                     <h2 id={titleId} className="heading-6">
-                      {site.name}
+                      {site.fullName}
                     </h2>
-                    <p className="body-6 text-muted">Product designer, UI and UX</p>
+                    <p className="body-6 text-muted">{site.role}</p>
                     <p className="caption-2 mt-1.5 inline-flex items-center gap-1.5 text-fg">
                       <span aria-hidden className="size-2 rounded-full bg-[#34C759]" />
-                      Available for work
+                      Open to remote roles
                     </p>
                   </div>
                 </div>
@@ -187,9 +181,12 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
               </motion.div>
 
               {/* The short version */}
-              <motion.p variants={item} className="body-4 mt-6">
-                {quickView.pitch}
-              </motion.p>
+              <motion.section variants={item} className="mt-6" aria-labelledby={`${titleId}-overview`}>
+                <h3 id={`${titleId}-overview`} className="title-3">
+                  {quickView.title}
+                </h3>
+                <p className="body-4 mt-2">{quickView.pitch}</p>
+              </motion.section>
 
               {/* Facts */}
               <motion.dl variants={item} className="mt-6 grid grid-cols-2 gap-2">
@@ -204,31 +201,25 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
                 ))}
               </motion.dl>
 
-              {/* Proof */}
+              {/* Featured work */}
               <motion.section variants={item} className="mt-8" aria-labelledby={`${titleId}-proof`}>
                 <h3 id={`${titleId}-proof`} className="title-3">
-                  Results from shipped work
+                  Featured case studies
                 </h3>
                 <ul className="mt-3 space-y-2">
-                  {quickView.proof.map((p) => {
-                    const project = getProject(p.slug);
-                    if (!project) return null;
+                  {featured.map((project) => {
+                    const card = cardOf(project);
                     return (
-                      <li key={p.slug}>
+                      <li key={project.slug}>
                         <Link
-                          href={projectHref(p.slug)}
+                          href={projectHref(project.slug)}
                           onClick={onClose}
-                          className="group flex items-center gap-4 rounded-2xl border border-surface-3 p-3 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2"
+                          className="group flex min-h-11 items-center gap-4 rounded-2xl border border-surface-3 p-3 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-2"
                         >
                           <ProjectBadge project={project} size={36} />
                           <span className="flex flex-1 flex-col">
-                            <span className="flex items-baseline gap-2">
-                              <span className="title-1 tabular-nums" style={{ color: textOnDark(project.color) }}>
-                                {p.value}
-                              </span>
-                              <span className="body-6">{p.short}</span>
-                            </span>
-                            <span className="caption-2 text-muted">{project.name} case study</span>
+                            <span className="body-6">{project.name}</span>
+                            <span className="caption-2 text-muted">{card.label}</span>
                           </span>
                           <ArrowRight
                             size={16}
@@ -266,44 +257,28 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
 
               {/* Actions */}
               <motion.div variants={item} className="mt-auto grid gap-2 pt-8 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    openContact();
-                  }}
+                <Link
+                  href={workHref}
+                  onClick={onClose}
                   className="button-md inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-3 py-2 text-black transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e6e6e6] active:scale-[0.98]"
                 >
-                  Get in touch
-                </button>
-                <button
-                  type="button"
-                  onClick={copyEmail}
+                  View my work
+                </Link>
+                <Link
+                  href={resumeHref}
+                  onClick={onClose}
                   className="button-md inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-surface-3 px-3 py-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 active:scale-[0.98]"
                 >
-                  <Copy size={18} aria-hidden />
-                  Copy email
-                </button>
-                {site.cvUrl ? (
+                  View résumé
+                </Link>
+                {site.cvUrl && (
                   <a
                     href={site.cvUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="button-md inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-surface-3 px-3 py-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 sm:col-span-2"
+                    download
+                    className="button-md inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-surface-3 px-3 py-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 active:scale-[0.98] sm:col-span-2"
                   >
                     <FileArrowDown size={18} aria-hidden />
-                    View resume (PDF)
-                  </a>
-                ) : (
-                  <a
-                    href={site.socials[0].href}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="button-md inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-surface-3 px-3 py-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 sm:col-span-2"
-                  >
-                    View LinkedIn profile
-                    <ArrowUpRight size={16} aria-hidden />
-                    <span className="sr-only">(opens in a new tab)</span>
+                    Download PDF
                   </a>
                 )}
               </motion.div>

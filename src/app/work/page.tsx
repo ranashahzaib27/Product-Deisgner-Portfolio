@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { WorkList } from "@/components/home/WorkList";
 import { Page } from "@/components/layout/Page";
+import Link from "next/link";
+import { ArrowChip } from "@/components/ui/ArrowChip";
 import { projects } from "@/lib/projects";
 
 export const metadata: Metadata = {
   title: "Work",
-  description: "Every product, website and brand Shahzaib designed, with a case study for each.",
+  description: "Explore eight projects across AI, enterprise software, websites and visual identity.",
   alternates: { canonical: "/work" },
 };
 
@@ -17,10 +19,31 @@ export default function WorkPage() {
           Work
         </h1>
         <p className="body-3 max-w-[420px] text-muted">
-          All {projects.length} projects: AI products, SaaS apps, dashboards, websites and brands. Each one opens a case study.
+          Explore eight projects across AI, enterprise software, websites and visual identity.
         </p>
       </div>
       <WorkList items={projects} page />
+
+      <section aria-labelledby="details-title" className="mx-auto max-w-6xl px-6 pb-24">
+        <Link
+          href="/shots"
+          className="group m-lift flex flex-col gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-6 hover:bg-surface-2 sm:flex-row sm:items-center sm:justify-between sm:p-8"
+        >
+          <div className="max-w-[680px]">
+            <h2 id="details-title" className="heading-6 sm:heading-5">
+              Design details
+            </h2>
+            <p className="body-6 mt-2 text-muted">
+              A closer look at the small interactions behind my work, from a progress indicator to the message you see
+              when a form needs a correction.
+            </p>
+          </div>
+          <span className="button-md inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full bg-white px-5 text-black sm:self-auto">
+            Explore design details
+            <ArrowChip tone="dark" />
+          </span>
+        </Link>
+      </section>
     </Page>
   );
 }
