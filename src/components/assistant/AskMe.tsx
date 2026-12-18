@@ -5,7 +5,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
-import portrait from "@/assets/images/portrait-3d-color.webp";
+import smile from "@/assets/images/faces/smile.webp";
+import thinking from "@/assets/images/faces/thinking.webp";
 import { useOpenContact } from "@/components/contact/ContactProvider";
 import { useReduced, useScrolledPast } from "@/lib/hooks";
 import { useIntroDone } from "@/lib/intro";
@@ -153,7 +154,21 @@ export function AskMe() {
             {/* Header */}
             <header className="flex items-center gap-3 border-b border-surface-3 p-3 pl-4">
               <span className="relative size-10 shrink-0 overflow-hidden rounded-full bg-surface-3">
-                <Image src={portrait} alt="" fill sizes="40px" className="origin-[42%_24%] scale-[1.9] object-cover" />
+                {/* The face thinks while an answer is on its way */}
+                <Image
+                  src={smile}
+                  alt=""
+                  fill
+                  sizes="40px"
+                  className={`object-cover transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${typing ? "opacity-0" : "opacity-100"}`}
+                />
+                <Image
+                  src={thinking}
+                  alt=""
+                  fill
+                  sizes="40px"
+                  className={`object-cover transition-opacity duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${typing ? "opacity-100" : "opacity-0"}`}
+                />
               </span>
               <div className="flex-1">
                 <h2 className="title-4">Ask about Shahzaib</h2>

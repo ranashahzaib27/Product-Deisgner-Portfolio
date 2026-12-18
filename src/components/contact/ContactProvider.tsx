@@ -2,6 +2,8 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "@phosphor-icons/react";
+import Image from "next/image";
+import smile from "@/assets/images/faces/smile.webp";
 import {
   createContext,
   useCallback,
@@ -100,13 +102,18 @@ export function ContactProvider({ children }: { children: ReactNode }) {
               transition={{ duration: dur.modal, ease }}
             >
               <div className="mb-6 flex items-start justify-between gap-4">
-                <div>
-                  <h2 id={titleId} className="heading-5">
-                    Get in touch
-                  </h2>
-                  <p className="body-6 mt-1 text-muted">
-                    Tell me about the role or project and your preferred timeline.
-                  </p>
+                <div className="flex items-start gap-4">
+                  <span aria-hidden className="relative size-12 shrink-0 overflow-hidden rounded-full bg-surface-3">
+                    <Image src={smile} alt="" fill sizes="48px" className="object-cover" />
+                  </span>
+                  <div>
+                    <h2 id={titleId} className="heading-5">
+                      Get in touch
+                    </h2>
+                    <p className="body-6 mt-1 text-muted">
+                      Tell me about the role or project and your preferred timeline.
+                    </p>
+                  </div>
                 </div>
                 <button
                   type="button"

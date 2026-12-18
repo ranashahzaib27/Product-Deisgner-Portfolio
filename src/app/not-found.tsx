@@ -2,13 +2,15 @@ import Link from "next/link";
 import { ArrowLeft } from "@phosphor-icons/react/ssr";
 import { Page } from "@/components/layout/Page";
 import Image from "next/image";
-import confused from "@/assets/images/mascot/confused.webp";
+import surprised from "@/assets/images/faces/surprised.webp";
 
 export default function NotFound() {
   return (
     <Page>
       <section className="mx-auto flex min-h-dvh max-w-6xl flex-col items-center justify-center px-6 pt-24 pb-24 text-center">
-        <Image src={confused} alt="" aria-hidden priority sizes="200px" className="h-56 w-auto" />
+        <span aria-hidden className="relative size-36 overflow-hidden rounded-full bg-surface-3">
+          <Image src={surprised} alt="" priority fill sizes="144px" className="object-cover" />
+        </span>
         <p className="body-5 mt-12 text-muted">Error 404</p>
         <h1 className="heading-3 sm:heading-2 text-hero mt-3">This page drifted off the deck</h1>
         <p className="body-3 mt-4 max-w-md text-muted">
