@@ -18,7 +18,7 @@ export function Experience() {
               href={resumeHref}
               className="button-md group m-press inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-3 px-4 py-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3"
             >
-              View full résumé
+              View full resume
               <ArrowChip />
             </Link>
             {site.cvUrl && (
@@ -27,7 +27,7 @@ export function Experience() {
                 download
                 className="button-md group m-press inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-3 px-4 py-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3"
               >
-                Download résumé (PDF)
+                Download resume (PDF)
                 <ArrowChip direction="up-right" />
               </a>
             )}

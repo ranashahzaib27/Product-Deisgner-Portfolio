@@ -21,7 +21,7 @@ import { scrollToId, useLenis } from "./SmoothScroll";
 const links: readonly { id: "work" | "about" | "resume"; label: string; href?: string }[] = [
   { id: "work", label: "Work", href: "/work" },
   { id: "about", label: "About & experience" },
-  { id: "resume", label: "Résumé", href: "/resume" },
+  { id: "resume", label: "Resume", href: "/resume" },
 ];
 
 type Id = (typeof links)[number]["id"];
@@ -240,7 +240,7 @@ export function Nav() {
             >
               {site.cvUrl && (
                 <a href={site.cvUrl} download className="title-2 inline-flex min-h-11 items-center">
-                  Download résumé (PDF)
+                  Download resume (PDF)
                 </a>
               )}
               <a href={`mailto:${site.email}`} className="body-3 inline-flex min-h-11 items-center break-all">

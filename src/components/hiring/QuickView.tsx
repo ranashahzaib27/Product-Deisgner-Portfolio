@@ -269,7 +269,7 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
                   onClick={onClose}
                   className="button-md inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-surface-3 px-3 py-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 active:scale-[0.98]"
                 >
-                  View résumé
+                  View resume
                 </Link>
                 {site.cvUrl && (
                   <a

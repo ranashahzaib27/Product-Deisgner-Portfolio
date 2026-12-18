@@ -28,7 +28,7 @@ export const hero = {
   sub: "At Qorden AI, I design tools that help people follow live translations, fix a line of dubbed dialogue and hear the original recording when AI flags a call.",
   facts: ["8+ years in design", "Lahore, Pakistan", "Open to remote roles"],
   primary: { label: "View case studies", href: "/work" },
-  secondary: { label: "View résumé", href: "/resume" },
+  secondary: { label: "View resume", href: "/resume" },
 } as const;
 
 /** The closing section of the home page. */

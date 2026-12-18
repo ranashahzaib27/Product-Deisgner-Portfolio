@@ -1,5 +1,5 @@
 /**
- * The web resume. Every line comes from the résumé PDF (public/shahzaib-resume.pdf;
+ * The web resume. Every line comes from the resume PDF (public/shahzaib-resume.pdf;
  * scripts/resume-pdf.py builds it), reworded only to follow the site's writing rules.
  * Job titles are kept exactly as they appear in the PDF.
  */

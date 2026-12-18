@@ -65,7 +65,10 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
     setStatus("sending");
     setServerError(null);
     startTransition(async () => {
-      const res = await sendMessage({ ...values, company: company.current?.value });
+      // A static host (GitHub Pages) has no server, so the call itself can fail.
+      const res: ContactResult = await sendMessage({ ...values, company: company.current?.value }).catch(
+        () => ({ ok: false, error: "send_failed" }) as const,
+      );
       if (res.ok) setStatus("sent");
       else {
         setServerError(res);
