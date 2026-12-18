@@ -154,7 +154,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
       {
         id: "a-contact",
         group: "Actions",
-        label: "Start a project",
+        label: "Get in touch",
         hint: "Send a message",
         keywords: "contact hire form message",
         icon: <ChatCircleText size={18} aria-hidden />,

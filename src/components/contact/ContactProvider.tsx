@@ -102,10 +102,10 @@ export function ContactProvider({ children }: { children: ReactNode }) {
               <div className="mb-6 flex items-start justify-between gap-4">
                 <div>
                   <h2 id={titleId} className="heading-5">
-                    Start a project
+                    Get in touch
                   </h2>
                   <p className="body-6 mt-1 text-muted">
-                    Tell me about your product, your goal and your timeline.
+                    Tell me about the role or project and your preferred timeline.
                   </p>
                 </div>
                 <button

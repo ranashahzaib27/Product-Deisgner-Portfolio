@@ -108,7 +108,7 @@ export const experience = [
   {
     years: "2022 to 2025",
     from: 2022,
-    role: "Product, web and brand design",
+    role: "Senior UI/UX Designer",
     company: "Market Pro",
     body: "I designed SaaS onboarding, dashboards and websites for client teams. I also mentored junior designers and led the agency’s rebrand and website redesign.",
   },

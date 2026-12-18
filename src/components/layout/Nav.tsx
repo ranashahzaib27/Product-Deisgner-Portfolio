@@ -169,7 +169,7 @@ export function Nav() {
             </button>
             <div className="hidden md:block">
               <MagneticButton size="sm" onClick={startProject}>
-                Start a project
+                Get in touch
               </MagneticButton>
             </div>
             <ThemeToggle />
@@ -190,7 +190,7 @@ export function Nav() {
           >
             <nav aria-label="Mobile">
               <ul className="space-y-2">
-                {[...links, { id: "contact", label: "Start a project" }, { id: "quick", label: quickView.title }].map((l, i) => (
+                {[...links, { id: "contact", label: "Get in touch" }, { id: "quick", label: quickView.title }].map((l, i) => (
                   <motion.li
                     key={l.id}
                     initial={{ opacity: 0, y: reduced ? 0 : rise.menu }}

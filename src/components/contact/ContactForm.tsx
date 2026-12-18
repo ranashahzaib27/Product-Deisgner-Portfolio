@@ -20,7 +20,7 @@ function validate(v: Values): Errors {
   if (!v.name.trim()) e.name = "Enter your name.";
   if (!v.email.trim()) e.email = "Enter your email so Shahzaib can reply.";
   else if (!EMAIL_RE.test(v.email.trim())) e.email = "Enter an email address like name@company.com.";
-  if (v.message.trim().length < 10) e.message = "Write at least 10 characters about your project.";
+  if (v.message.trim().length < 10) e.message = "Write at least 10 characters about the role or project.";
   return e;
 }
 
@@ -75,7 +75,7 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
   };
 
   const mailto = `mailto:${site.email}?subject=${encodeURIComponent(
-    `Project enquiry from ${values.name || "your portfolio"}`,
+    `Role or project enquiry from ${values.name || "your portfolio"}`,
   )}&body=${encodeURIComponent(values.message)}`;
 
   return (
@@ -157,7 +157,7 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
               />
             </FieldWrap>
 
-            <FieldWrap id="message" label="Project details" error={show("message")}>
+            <FieldWrap id="message" label="Role or project details" error={show("message")}>
               <textarea
                 id="contact-message"
                 name="message"
@@ -168,7 +168,7 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
                 aria-invalid={Boolean(show("message"))}
                 aria-describedby={show("message") ? "contact-message-error" : undefined}
                 className={`${inputCls} resize-y ${show("message") ? "border-white" : "border-[var(--field-border)]"}`}
-                placeholder="What are you building, and what do you need help with?"
+                placeholder="The role or project, your team and when you would like to start"
               />
             </FieldWrap>
 

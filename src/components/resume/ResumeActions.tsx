@@ -6,13 +6,13 @@ import { ArrowChip } from "@/components/ui/ArrowChip";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { site } from "@/lib/site";
 
-/** Start a project, and the PDF for anyone who needs a file to forward. */
+/** Get in touch, and the PDF for anyone who needs a file to forward. */
 export function ResumeActions({ className = "" }: { className?: string }) {
   const open = useOpenContact();
   return (
     <div className={`flex flex-wrap items-center gap-2 ${className}`}>
       <MagneticButton onClick={open}>
-        Start a project
+        Get in touch
         <ArrowChip tone="dark" />
       </MagneticButton>
       {site.cvUrl && (

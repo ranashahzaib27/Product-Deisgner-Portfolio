@@ -236,7 +236,7 @@ const dubbix: Project = {
     ],
   },
   logo: "/images/logos/dubbix.svg",
-  headline: "Cut video production from weeks to minutes with AI dubbing in 100+ languages",
+  headline: "Designed AI dubbing that shows the credit cost before generating and lets editors fix one line at a time",
   role: "UX and UI designer",
   status: "Live",
   platforms: ["iOS", "Android", "Huawei", "Web"],
@@ -265,14 +265,8 @@ const dubbix: Project = {
     {
       id: "overview",
       nav: "Overview",
-      title: "Overview and goal",
+      title: "The app home screen",
       blocks: [
-        {
-          kind: "text",
-          body: [
-            "Dubbix sets out to make high quality video production and global distribution available to anyone. It removes the four barriers that usually stand in the way: cost, time, technical skill and language.",
-          ],
-        },
         { kind: "shot", shot: { src: dubbixMobileHome, alt: "The Dubbix app home screen on a phone: project search, recent projects with processing status, tool tabs and a project file rendering" } },
       ],
     },
@@ -353,7 +347,7 @@ const dubbix: Project = {
             { title: "Multilingual by design", body: "Localization is core functionality, not an add on." },
             { title: "Secure and confidential", body: "End to end encryption and secure workflows protect sensitive enterprise projects." },
             { title: "Platform optimized", body: "Output is formatted for each destination, from social media to broadcast." },
-            { title: "Speed focused UX", body: "Every flow is built for fast iteration and a shorter path to launch." },
+            { title: "Check before you generate", body: "On mobile, the credit cost of a job shows before it starts. On the web, editors correct the script line by line before the dub is generated." },
           ],
         },
         {
@@ -387,7 +381,6 @@ const dubbix: Project = {
           items: [
             "Unified creative intelligence with AI driven efficiency",
             "Multilingual support as a core feature",
-            "Speed measured in minutes instead of weeks, without losing cinematic quality",
             "Separate experiences for casual and enterprise users",
           ],
         },
@@ -399,58 +392,6 @@ const dubbix: Project = {
             { title: "AI driven ideation", body: "A prompt enhancer refines scripts, visuals and pacing for global markets." },
             { title: "Careful execution", body: "Frame by frame crafting for cinematic quality and smooth flow." },
             { title: "Optimized delivery", body: "Output adapts from social media formats to broadcast." },
-          ],
-        },
-      ],
-    },
-    {
-      id: "impact",
-      nav: "Impact",
-      title: "Impact",
-      blocks: [
-        {
-          kind: "text",
-          body: [
-            "Dubbix turns video localisation from a weeks long production with crews and five or more tools into a few minutes on a phone or in the browser, in 100+ languages.",
-            "Splitting it into two tiers meant a solo creator and an enterprise team each get a product that fits how they work, on one shared platform.",
-          ],
-        },
-        {
-          kind: "items",
-          title: "Business results",
-          columns: 3,
-          items: [
-            { title: "Speed", body: "Production time cut from weeks to minutes." },
-            { title: "Cost efficiency", body: "No cameras, actors, studios or post production teams needed." },
-            { title: "Unified platform", body: "One suite replaced hopping between tools." },
-            { title: "Global reach", body: "Multilingual support across 100+ languages." },
-            { title: "Enterprise scale", body: "Collaboration and API integration make it ready for large teams." },
-            { title: "Quality and precision", body: "Natural sounding AI voices that keep emotion at scale." },
-          ],
-        },
-        {
-          kind: "items",
-          title: "What changes for each role",
-          columns: 2,
-          items: [
-            { title: "Creators", body: "Ads, podcasts and films from a single prompt, with no technical expertise." },
-            { title: "Brands", body: "Localized campaigns across markets without reshoots." },
-            { title: "Agencies", body: "Cinematic quality on tight budgets and timelines." },
-            { title: "Educational platforms", body: "Video at global scale with multilingual support." },
-            { title: "Teams", body: "Shared workspaces and API automation for collaboration." },
-          ],
-        },
-      ],
-    },
-    {
-      id: "outcome",
-      nav: "Outcome",
-      title: "Goal achieved",
-      blocks: [
-        {
-          kind: "text",
-          body: [
-            "Dubbix makes cinematic quality content available to anyone with an idea, whatever their budget or skill, and puts it in front of a global audience through multilingual AI.",
           ],
         },
       ],
@@ -473,7 +414,7 @@ const qordenate: Project = {
     line: "Product and web design · Multilingual meetings · Web, desktop and mobile",
     intro: [
       "Imagine following a meeting in Spanish while a colleague speaks English. The translated voice starts, someone else joins in, and you look at the screen to work out who said what.",
-      "I designed the meeting interface around that moment. The speaker’s tile shows the language being translated. Captions sit just below the video grid, close to the faces people are watching.",
+      "When a second person starts speaking, a translated voice can be hard to match to a face. I put the language label on the speaker’s tile and captions below the grid.",
     ],
     parts: [
       {
@@ -500,7 +441,7 @@ const qordenate: Project = {
   platforms: ["Web", "Desktop", "Mobile"],
   sector: "AI meetings",
   glance: {
-    problem: "Meeting tools were built English first and added translation later, so people spent meetings translating in their heads and nuance got lost.",
+    problem: "In a multilingual meeting, a translated voice can be hard to match to the person speaking.",
     did: "Designed the meeting experience and web interface for a platform where translation is the foundation: live voice, captions, chat, VoiceBridge, webinars, recaps and a podcast studio.",
     outcome: "33+ languages, 9 live languages in one meeting and up to 300 participants, used by teams in 30+ countries.",
   },
@@ -522,17 +463,10 @@ const qordenate: Project = {
   link: { label: "qorden.ai/qordenate", href: "https://qorden.ai/qordenate/" },
   sections: [
     {
-      id: "overview",
-      nav: "Overview",
-      title: "Overview",
+      id: "home",
+      nav: "Home screen",
+      title: "The home screen",
       blocks: [
-        {
-          kind: "text",
-          body: [
-            "Qordenate is a video meeting platform with real time AI translation built in from the ground up. Every participant joins in their language and follows in theirs. The meeting runs and nothing gets lost.",
-            "The product has grown from a translated call into a full multilingual workspace: live voice translation with voice cloning, universal captions, multilingual chat, VoiceBridge, webinars, smart recaps and a podcast studio. I designed the meeting experience and the web interface around it.",
-          ],
-        },
         {
           kind: "shot",
           shot: {
@@ -549,73 +483,10 @@ const qordenate: Project = {
       ],
     },
     {
-      id: "problem",
-      nav: "Problem",
-      title: "The problem",
-      blocks: [
-        {
-          kind: "text",
-          body: [
-            "Twelve participants. Four first languages. Two people contribute at full depth. The others follow at around 70% and spend half their energy translating.",
-            "Every meeting platform people had used before was built for English first, with translation layered on later as a setting or an add on. The result loses nuance, misses code switching and fails at scale. Qorden AI built it the other way around, with language models trained at the foundation before any product sat on top. The design had to make that difference felt in every screen.",
-          ],
-        },
-        {
-          kind: "items",
-          columns: 2,
-          items: [
-            {
-              title: "Every other platform",
-              body: "Meeting platform first, a translation layer added later, on English first infrastructure. Translation that loses nuance, misses code switching and fails at scale.",
-            },
-            {
-              title: "Qordenate",
-              body: "A language native AI engine with 33+ languages underneath the meeting. It handles code switching, dialects and mixed languages.",
-            },
-          ],
-        },
-      ],
-    },
-    {
-      id: "did",
-      nav: "What I did",
-      title: "What I did",
-      blocks: [
-        {
-          kind: "text",
-          body: [
-            "I designed the meeting experience and web interface for a platform where translation is the foundation: live voice, captions, chat, VoiceBridge, webinars, recaps and a podcast studio.",
-          ],
-        },
-      ],
-    },
-    {
-      id: "changed",
-      nav: "What changed",
-      title: "What I changed",
-      blocks: [
-        {
-          kind: "items",
-          columns: 3,
-          items: [
-            { title: "Translation as a setting became the foundation", body: "Other platforms added translation later. Here each person sets their own language once and it follows them through voice, captions, chat and recap." },
-            { title: "Voice or captions became both", body: "Translated audio keeps people looking at faces, captions catch what the ear misses, and chat closes the written gap." },
-            { title: "A separate mode became the main meeting", body: "VoiceBridge sits inside the main interface, so people who type are heard like everyone else." },
-          ],
-        },
-      ],
-    },
-    {
       id: "features",
       nav: "Features",
       title: "Eight features, one meeting",
       blocks: [
-        {
-          kind: "text",
-          body: [
-            "None of these are features added to a standard meeting platform. Each one sits on the same language engine, so the design rule was simple: whatever a person does in the meeting, they do it in their own language.",
-          ],
-        },
         {
           kind: "items",
           columns: 2,
@@ -777,48 +648,13 @@ const qordenate: Project = {
       ],
     },
     {
-      id: "impact",
-      nav: "Impact",
-      title: "Impact",
+      id: "recognition",
+      nav: "Recognition",
+      title: "Recognition",
       blocks: [
-        {
-          kind: "text",
-          body: [
-            "Qordenate makes language a personal setting instead of a barrier. Everyone in the meeting speaks and listens in their own language, so decisions get the full input of the room, not just the people most fluent in English.",
-            "The same interface carries a two person call, a 300 person meeting and a 6 language webinar, and teams in 30+ countries use it.",
-          ],
-        },
         {
           kind: "list",
-          title: "Recognition",
           items: ["Part of the NVIDIA Inception Program", "Runs on AWS infrastructure", "ISO 27001 and ISO 27018 certified", "Featured on Product Hunt"],
-        },
-        {
-          kind: "items",
-          title: "What changes for each role",
-          columns: 3,
-          items: [
-            { title: "Participants", body: "Speak and listen in their own language with translated voice, captions and chat, and contribute at full fluency." },
-            { title: "Hosts", body: "Run anything from a small call to a 6 language webinar from one dashboard, with no interpreters and no dubbing after the event." },
-            { title: "People who cannot speak", body: "Type a contribution with VoiceBridge and it is spoken aloud in every listener's language, inside the main meeting." },
-          ],
-        },
-      ],
-    },
-    {
-      id: "result",
-      nav: "Result",
-      title: "About the solution",
-      blocks: [
-        {
-          kind: "items",
-          title: "What went right",
-          columns: 3,
-          items: [
-            { title: "Language belongs to the person", body: "Each participant joins and follows in their own language." },
-            { title: "Scale without a second product", body: "The same interface carries a two person call, a 300 person meeting and a 6 language webinar." },
-            { title: "Nothing to install", body: "People join from the browser." },
-          ],
         },
       ],
     },
@@ -922,35 +758,6 @@ const qsap: Project = {
           body: [
             "Quality teams in contact centres review calls by hand. It is slow, the useful signal is buried in thousands of recordings, and problems surface long after the call has ended.",
             "One product also had to serve very different jobs: analysts reviewing a single call, team leads coaching agents, and managers reading trends across teams.",
-          ],
-        },
-      ],
-    },
-    {
-      id: "did",
-      nav: "What I did",
-      title: "What I did",
-      blocks: [
-        {
-          kind: "text",
-          body: [
-            "I designed the web app end to end: persona research, product structure, and 88 screens across about 30 flows.",
-          ],
-        },
-      ],
-    },
-    {
-      id: "changed",
-      nav: "What changed",
-      title: "What I changed",
-      blocks: [
-        {
-          kind: "items",
-          columns: 3,
-          items: [
-            { title: "Listening one by one became review by exception", body: "Red flags and compliance moments are found across every call, scored and turned into coaching." },
-            { title: "Separate jobs became one workspace", body: "Analysts, team leads and managers each get their view in one product." },
-            { title: "Scores became actions", body: "Training is assigned straight from the scorecard row, next to the score that led to it." },
           ],
         },
       ],
@@ -1112,49 +919,9 @@ const qsap: Project = {
             { title: "System and states", body: "Turned repeated patterns into shared components, then covered filters, dialogs, notifications, empty and error states." },
           ],
         },
+        { kind: "text", body: ["It was designed on the shared Figma design system I built for Qorden AI."] },
         { kind: "shot", shot: { src: qsapMap, natural: true, alt: "Product user story map: Qorden branches into moments board, calls, QA scorecard, BI dashboards, moments and side navigation, with links between related modules" } },
         { kind: "shot", shot: { src: qsapSignIn, alt: "Sign in as a focused modal over the blurred QA scorecard, with email, password, remember me and forgot password" } },
-      ],
-    },
-    {
-      id: "impact",
-      nav: "Impact",
-      title: "Impact",
-      blocks: [
-        {
-          kind: "text",
-          body: [
-            "QSAP moves quality teams from listening to calls one by one to reviewing by exception. Red flags and compliance moments are found across every call, scored, and turned into coaching inside one product, in Arabic, English and Urdu.",
-            "It was designed on the Figma design system I built for Qorden AI, shared across the company's products.",
-          ],
-        },
-        {
-          kind: "items",
-          title: "What changes for each role",
-          columns: 3,
-          items: [
-            { title: "QA analysts", body: "Review a call in one place: transcript, summary and score side by side, with every flagged moment marked on the audio timeline." },
-            { title: "Team leads", body: "Go from a low score to assigned training straight from the scorecard row, and coach with playbooks per team and language." },
-            { title: "Managers", body: "Read call volume, conversion, NPS and CSAT across teams and languages on one dashboard." },
-          ],
-        },
-      ],
-    },
-    {
-      id: "result",
-      nav: "Result",
-      title: "About the solution",
-      blocks: [
-        {
-          kind: "items",
-          title: "What went right",
-          columns: 3,
-          items: [
-            { title: "One workspace", body: "QA analysts, team leads and managers work in one product." },
-            { title: "Three languages in one product", body: "Arabic, English and Urdu run through filters, keyword clouds and playbooks." },
-            { title: "Shared design system", body: "Built on the Figma design system I made for Qorden AI's products." },
-          ],
-        },
       ],
     },
   ],
@@ -1489,7 +1256,7 @@ const hofcrm: Project = {
           kind: "text",
           body: [
             "The CRM replaces spreadsheets, inboxes and chat with one workspace, and turns a missed deadline from something the team finds out about afterwards into a progress bar agents can see running down.",
-            "I delivered the full CRM in Figma within the June to August 2026 contract, in light and dark themes and ready for development.",
+            "I designed the full CRM in Figma within the June to August 2026 contract, in light and dark themes.",
           ],
         },
         {
@@ -1516,7 +1283,7 @@ const hofcrm: Project = {
           items: [
             { title: "One place to work", body: "Spreadsheets, inboxes and chat are replaced by one workspace." },
             { title: "Risk before it breaches", body: "A missed deadline becomes a progress bar agents can see running down." },
-            { title: "Delivered on time", body: "The full CRM was delivered in Figma within the June to August 2026 contract, in light and dark themes." },
+            { title: "Design deliverables", body: "The full CRM designed in Figma within the June to August 2026 contract, in light and dark themes." },
           ],
         },
       ],

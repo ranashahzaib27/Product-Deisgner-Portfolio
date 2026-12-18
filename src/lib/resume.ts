@@ -1,14 +1,15 @@
 /**
- * The web resume. Every line comes from public/shahzaib-resume.pdf,
- * reworded only to follow the site's writing rules.
+ * The web resume. Every line comes from the résumé PDF (public/shahzaib-resume.pdf;
+ * scripts/resume-pdf.py builds it), reworded only to follow the site's writing rules.
+ * Job titles are kept exactly as they appear in the PDF.
  */
 
 export const resume = {
   title: "Product designer for AI and SaaS products",
   lead: "8+ years designing AI products, SaaS, CRMs and dashboards, from research to developer ready Figma files.",
   summary: [
-    "I own the whole product design process: user research, information architecture, wireframes, prototypes and annotated specifications that developers can build from.",
-    "At Qorden AI I lead product design for multilingual voice and accessibility products, and built the shared Figma design system the products are designed on. Most recently I designed an AI assisted immigration CRM for HOF Global. A background in graphic design and brand identity adds visual craft to every product.",
+    "I’m a product designer with 8+ years across visual, UI and product design. At Qorden AI, I design multilingual meetings, video dubbing and call review tools. I also built a shared Figma design system and previously managed a team of three designers.",
+    "I own the whole product design process: user research, information architecture, wireframes, prototypes and annotated specifications that developers can build from. Most recently I designed an AI assisted immigration CRM for HOF Global.",
   ],
   highlights: [
     { value: "8+", label: "years of design experience" },
@@ -32,7 +33,7 @@ export type Role = {
 
 export const roles: Role[] = [
   {
-    role: "UI and UX designer",
+    role: "UI/UX Designer",
     company: "Qorden AI",
     years: "2025 to now",
     place: "Lahore",
@@ -40,13 +41,13 @@ export const roles: Role[] = [
     bullets: [
       "Lead product design end to end for four AI products in multilingual voice, dubbing and accessibility: Qorden, qDub, Dubbix and Qordenate, for healthcare, hospitality and business communication clients.",
       "Own the full process across web and mobile: user research, flows, wireframes, interactive prototypes, usability reviews and developer ready Figma specifications.",
-      "Built the company's Figma design system from scratch, with type tokens, a colour system and a component library, shared across the company's products.",
+      "I built a shared Figma library of typography styles, colours and reusable components for the product team.",
       "Designed the qDub landing page and interactive illustration cards to sharpen the message for enterprise buyers in the GCC and Southeast Asia.",
       "Work with product managers and engineers in an agile workflow across several products at once, and lead brand and marketing visuals so product and marketing share one visual language.",
     ],
   },
   {
-    role: "Product designer, contract",
+    role: "Product Designer (Contract)",
     company: "HOF Global",
     years: "Jun to Aug 2026",
     projects: ["hofcrm"],
@@ -58,7 +59,7 @@ export const roles: Role[] = [
     ],
   },
   {
-    role: "Senior UI and UX designer",
+    role: "Senior UI/UX Designer",
     company: "Market Pro",
     years: "2022 to 2025",
     place: "Lahore",
@@ -71,25 +72,25 @@ export const roles: Role[] = [
     ],
   },
   {
-    role: "Lead graphic designer",
+    role: "Lead Graphic Designer",
     company: "Anokhay Digital",
     years: "2020 to 2022",
     place: "Lahore",
     bullets: [
-      "Managed a team of 3 designers: creative direction, workload and reviews for retail, education and healthcare accounts.",
-      "Introduced a reusable asset and template system to speed up production.",
+      "I introduced reusable templates for recurring campaigns and managed a team of three designers.",
+      "Set creative direction, allocated workload and reviewed output for retail, education and healthcare accounts.",
       "Directed brand identity, digital campaign and motion graphics projects.",
     ],
   },
   {
-    role: "Graphic designer",
+    role: "Graphic Designer",
     company: "Al Badar M/S",
     years: "2018 to 2020",
     place: "Lahore",
     bullets: ["Designed brand identities, marketing collateral and presentation decks for clients across industries, from brief to print ready files."],
   },
   {
-    role: "UI designer",
+    role: "UI Designer",
     company: "Delta Tech",
     years: "2017 to 2018",
     place: "Lahore",
