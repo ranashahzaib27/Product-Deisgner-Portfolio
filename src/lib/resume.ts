@@ -8,7 +8,7 @@ export const resume = {
   title: "Product designer for AI and SaaS products",
   lead: "8+ years designing AI products, SaaS, CRMs and dashboards, from research to developer ready Figma files.",
   summary: [
-    "I’m a product designer with 8+ years across visual, UI and product design. At Qorden AI, I design multilingual meetings, video dubbing and call review tools. I also built a shared Figma design system and previously managed a team of three designers.",
+    "I’m a product designer with 8+ years across visual, UI and product design. At Qorden AI, I design multilingual meetings, video dubbing and call review tools. I also built a shared Figma design system and previously managed a team of three graphic designers.",
     "I own the whole product design process: user research, information architecture, wireframes, prototypes and annotated specifications that developers can build from. Most recently I designed an AI assisted immigration CRM for HOF Global.",
   ],
   highlights: [
@@ -39,15 +39,15 @@ export const roles: Role[] = [
     place: "Lahore",
     projects: ["dubbix", "qordenate", "qsap"],
     bullets: [
-      "Lead product design end to end for four AI products in multilingual voice, dubbing and accessibility: Qorden, qDub, Dubbix and Qordenate, for healthcare, hospitality and business communication clients.",
+      "Design four AI products end to end, for multilingual meetings, video dubbing, speech analytics and voice translation: Qordenate, Dubbix, QSAP and qDub, for healthcare, hospitality and business communication clients.",
       "Own the full process across web and mobile: user research, flows, wireframes, interactive prototypes, usability reviews and developer ready Figma specifications.",
-      "I built a shared Figma library of typography styles, colours and reusable components for the product team.",
+      "Built a shared Figma library of typography styles, colours and reusable components for the product team.",
       "Designed the qDub landing page and interactive illustration cards to sharpen the message for enterprise buyers in the GCC and Southeast Asia.",
       "Work with product managers and engineers in an agile workflow across several products at once, and lead brand and marketing visuals so product and marketing share one visual language.",
     ],
   },
   {
-    role: "Product Designer (Contract)",
+    role: "Product Designer (Contract, alongside Qorden AI)",
     company: "HOF Global",
     years: "Jun to Aug 2026",
     projects: ["hofcrm"],
@@ -77,7 +77,7 @@ export const roles: Role[] = [
     years: "2020 to 2022",
     place: "Lahore",
     bullets: [
-      "I introduced reusable templates for recurring campaigns and managed a team of three designers.",
+      "Introduced reusable templates for recurring campaigns and managed a team of three graphic designers.",
       "Set creative direction, allocated workload and reviewed output for retail, education and healthcare accounts.",
       "Directed brand identity, digital campaign and motion graphics projects.",
     ],

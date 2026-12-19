@@ -78,7 +78,7 @@ def story():
         Paragraph(
             "I\u2019m a product designer with 8+ years across visual, UI and product design. At Qorden AI, I design "
             "multilingual meetings, video dubbing and call review tools. I also built a shared Figma design system and "
-            "previously managed a team of three designers. I own the full product design process, from user research and "
+            "previously managed a team of three graphic designers. I own the full product design process, from user research and "
             "information architecture to wireframes, prototypes and developer-ready Figma specifications, and I hold a "
             "Computer Science degree. Recently I designed an AI-assisted immigration CRM for HOF Global. A background in "
             "graphic design and brand identity adds strong visual craft to every product.",
@@ -102,16 +102,16 @@ def story():
         "UI/UX Designer",
         "Qorden AI | Lahore, Pakistan | 2025 \u2013 Present",
         [
-            "Lead end-to-end product design for four AI-powered multilingual voice, dubbing, and accessibility products (Qorden, qDub, Dubbix, Qordenate) serving healthcare, hospitality, and business communication clients.",
+            "Design four AI products end to end, for multilingual meetings, video dubbing, speech analytics, and voice translation (Qordenate, Dubbix, QSAP, qDub), serving healthcare, hospitality, and business communication clients.",
             "Design AI-driven user experiences across web and mobile, owning the full process: user research, user flows, wireframes, interactive prototypes, usability reviews, and developer-ready Figma specifications.",
-            "I built a shared Figma library of typography styles, colours and reusable components for the product team.",
+            "Built a shared Figma library of typography styles, colours and reusable components for the product team.",
             "Designed the qDub SaaS landing page and interactive illustration cards to strengthen conversion messaging for enterprise buyers in GCC and Southeast Asian markets.",
             "Partner with product managers and engineers in an agile workflow, managing design deliverables across concurrent product workstreams and supporting accurate implementation.",
             "Lead brand and marketing visuals so product UI and marketing assets share one consistent visual language.",
         ],
     )
     s += job(
-        "Product Designer (Contract)",
+        "Product Designer (Contract, alongside Qorden AI)",
         "HOF Global | Jun 2026 \u2013 Aug 2026",
         [
             "Designed an end-to-end immigration CRM web app in Figma covering client and contact management, deals, sales pipeline, document management, communication, tasks, calendar, and reporting, delivered in light and dark themes.",
@@ -135,7 +135,7 @@ def story():
         "Lead Graphic Designer",
         "Anokhay Digital | Lahore, Pakistan | 2020 \u2013 2022",
         [
-            "I introduced reusable templates for recurring campaigns and managed a team of three designers.",
+            "Introduced reusable templates for recurring campaigns and managed a team of three graphic designers.",
             "Set creative direction, allocated workload, and reviewed output for retail, education, and healthcare accounts.",
             "Directed brand identity, digital campaign, and motion graphics projects.",
         ],

@@ -63,7 +63,7 @@ export function CaseStudy({ project: p }: { project: Project }) {
             <p className="body-3 sm:title-2 mt-4 max-w-[680px]">{p.story?.title ?? p.subtitle}</p>
           </div>
           <ParallaxFrame depth={10} className="relative aspect-[16/10] rounded-xl sm:rounded-lg">
-            <FitImage src={p.cover.src} alt={p.cover.alt} focus={p.cover.focus} priority sizes="(min-width: 1152px) 1120px, 100vw" />
+            <FitImage src={(p.heroShot ?? p.cover).src} alt={(p.heroShot ?? p.cover).alt} focus={(p.heroShot ?? p.cover).focus} priority sizes="(min-width: 1152px) 1120px, 100vw" />
           </ParallaxFrame>
         </header>
       </ViewTransition>

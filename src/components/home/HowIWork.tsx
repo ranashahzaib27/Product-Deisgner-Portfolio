@@ -49,7 +49,7 @@ const steps: Step[] = [
     body: "Design the daily loop first, and make the AI visible and easy to check, so people trust what it does.",
     art: "ai",
     methods: ["Core flows", "AI states", "Accessibility"],
-    proof: "Live translation people can see",
+    proof: "A language label on every video tile",
     slug: "qordenate",
     ai: true,
   },

@@ -179,6 +179,8 @@ export type Project = {
   summary: string;
   subtitle: string;
   cover: Shot;
+  /** The real screen shown at the top of the case study. Cards keep the cover. */
+  heroShot?: Shot;
   meta: { label: string; value: string }[];
   sections: Section[];
   link?: { label: string; href: string };
@@ -214,6 +216,14 @@ const dubbix: Project = {
     ],
     parts: [
       {
+        title: "My role and the team",
+        nav: "My role",
+        body: [
+          "On Dubbix I was {{your role, for example the only product designer}}, from {{start month and year}} to {{end month and year}}. I worked with {{who, for example 1 product manager, 3 front-end engineers and 1 QA engineer}} and owned {{what you owned, for example the mobile app and the web dubbing editor, from flows to Figma specs}}.",
+          "The constraint I designed around: {{one constraint, such as a deadline, a technical limit or a client rule}}.",
+        ],
+      },
+      {
         title: "Mobile / What will this cost?",
         nav: "Mobile",
         body: ["I kept the credit balance visible in the header and showed the cost of the job before it started. The extra tap gives creators a chance to change their mind before spending credits."],
@@ -233,10 +243,19 @@ const dubbix: Project = {
           { label: "Explore Studio", href: "/work/dubbix-studio" },
         ],
       },
+      {
+        title: "The result, and what I learned",
+        nav: "Result",
+        body: [
+          "Dubbix is live on iOS, Android, Huawei and the web. {{One result your design changed, for example fewer support questions about credits, or a change you made after watching creators use it}}.",
+          "A trade-off I argued for: {{one decision where you pushed back or changed direction, and why}}.",
+          "What I’d do differently: {{one thing that went wrong and what you learned from it}}.",
+        ],
+      },
     ],
   },
   logo: "/images/logos/dubbix.svg",
-  headline: "Designed AI dubbing that shows the credit cost before generating and lets editors fix one line at a time",
+  headline: "Designed AI dubbing where creators see the cost before they spend and editors fix one line before they render",
   role: "UX and UI designer",
   status: "Live",
   platforms: ["iOS", "Android", "Huawei", "Web"],
@@ -244,10 +263,10 @@ const dubbix: Project = {
   glance: {
     problem: "Making and localising video needed crews, costly tools and weeks of work, which kept global reach out of most creators' hands.",
     did: "Designed a two tier product from research to final UI: Dubbix App for creators on mobile and Dubbix Studio for teams on the web.",
-    outcome: "One platform in place of five or more tools, with support for 100+ languages.",
+    outcome: "Live on iOS, Android, Huawei and the web. Context: Dubbix supports 100+ languages.",
   },
   name: "Dubbix",
-  years: "2024",
+  years: "2025 to 2026",
   discipline: "UX and UI design",
   tags: ["Product"],
   color: "#3D5AFE",
@@ -259,7 +278,8 @@ const dubbix: Project = {
     { label: "Role", value: "UX designer, UI designer" },
     { label: "Service", value: "iOS and Android apps, web app" },
     { label: "Industry", value: "Artificial intelligence, video production" },
-    { label: "Year", value: "2024" },
+    { label: "Year", value: "2025 to 2026" },
+    { label: "Team", value: "{{Who you worked with}}" },
   ],
   sections: [
     {
@@ -278,20 +298,8 @@ const dubbix: Project = {
         {
           kind: "text",
           body: [
-            "Creators, brands and studios face real barriers when they make video for a global audience. Traditional production needs expensive equipment, crews, several separate tools and slow localization.",
-          ],
-        },
-        {
-          kind: "items",
-          title: "User pain points",
-          columns: 3,
-          items: [
-            { title: "High production costs", body: "Cameras, actors, studios and post production teams put quality video out of reach for most creators." },
-            { title: "Slow processes", body: "Manual dubbing and localization takes weeks or even months." },
-            { title: "Fragmented workflows", body: "Teams juggle separate platforms for dubbing, editing, translation and distribution." },
-            { title: "Localization barriers", body: "Reaching many markets and languages needs large budgets and specialist expertise." },
-            { title: "Limited access to quality", body: "Cinematic production is out of reach for small teams and solo creators." },
-            { title: "No unified solution", body: "No single platform covers ads, podcasts and long form content." },
+            "Two people use Dubbix in very different ways. A creator on a phone wants to know what a dub will cost before spending credits. An editor on the web wants to check each translated line before the voice is generated.",
+            "Both make a decision that costs money and is slow to undo, so the design had to put that decision in front of them at the right moment.",
           ],
         },
         {
@@ -342,12 +350,12 @@ const dubbix: Project = {
           kind: "items",
           columns: 3,
           items: [
-            { title: "Two tier architecture", body: "Separating casual users from enterprise needs lets each product be tuned to its audience." },
-            { title: "Prompt driven creation", body: "Text to video removes the technical barrier for people who have never edited a film." },
-            { title: "Multilingual by design", body: "Localization is core functionality, not an add on." },
-            { title: "Secure and confidential", body: "End to end encryption and secure workflows protect sensitive enterprise projects." },
-            { title: "Platform optimized", body: "Output is formatted for each destination, from social media to broadcast." },
-            { title: "Check before you generate", body: "On mobile, the credit cost of a job shows before it starts. On the web, editors correct the script line by line before the dub is generated." },
+            { title: "The cheaper path, shown openly", body: "No lip sync, at half the price, sits next to lip sync instead of hiding in settings." },
+            { title: "One form for every tool", body: "Title, languages, file, terms and a primary button, so learning one tool teaches the rest." },
+            { title: "Edit before you spend", body: "The web editor shows the translation for every line before anything is generated." },
+            { title: "Cost before the tap", body: "On mobile, the credit cost of a job shows before it starts, with the balance in every header." },
+            { title: "Two products, two audiences", body: "Creators get the essential tools on their phone. Teams get the full editor and Studio on the web." },
+            { title: "Where am I in the process?", body: "Studio keeps a step tracker on every long page, from script to scenes, editing and translation." },
           ],
         },
         {
@@ -384,16 +392,6 @@ const dubbix: Project = {
             "Separate experiences for casual and enterprise users",
           ],
         },
-        {
-          kind: "steps",
-          title: "Design and development workflow",
-          items: [
-            { title: "Creative intelligence", body: "AI assisted scriptwriting keeps the narrative aligned with the audience." },
-            { title: "AI driven ideation", body: "A prompt enhancer refines scripts, visuals and pacing for global markets." },
-            { title: "Careful execution", body: "Frame by frame crafting for cinematic quality and smooth flow." },
-            { title: "Optimized delivery", body: "Output adapts from social media formats to broadcast." },
-          ],
-        },
       ],
     },
   ],
@@ -418,6 +416,14 @@ const qordenate: Project = {
     ],
     parts: [
       {
+        title: "My role and the team",
+        nav: "My role",
+        body: [
+          "On Qordenate I was {{your role, for example the only product designer}}, from {{start month and year}} to {{end month and year}}. I worked with {{who, for example 1 product manager, 3 front-end engineers and 1 QA engineer}} and owned {{what you owned, for example the meeting room, chat and VoiceBridge, from flows to Figma specs}}.",
+          "The constraint I designed around: {{one constraint, such as a deadline, a technical limit or a client rule}}.",
+        ],
+      },
+      {
         title: "One meeting, different language choices",
         nav: "Language choices",
         body: ["Each participant chooses a language independently. That preference carries through spoken translation, captions, chat and the meeting recap. Two colleagues can follow the same discussion in different languages."],
@@ -432,6 +438,15 @@ const qordenate: Project = {
         nav: "Test next",
         body: ["I’d ask a first-time guest to send one message as text and have another read aloud. Before each action, I’d ask who they expect to hear it. I’d look for moments when someone expects a message to stay in chat but the meeting hears it instead."],
       },
+      {
+        title: "The result, and what I learned",
+        nav: "Result",
+        body: [
+          "Qordenate launched in 2026 on web, desktop and mobile. {{One result your design changed, for example how the VoiceBridge control changed after you saw people use it}}.",
+          "A trade-off I argued for: {{one decision where you pushed back or changed direction, and why}}.",
+          "What I’d do differently: {{one thing that went wrong and what you learned from it}}.",
+        ],
+      },
     ],
   },
   logo: "/images/logos/qordenate.png",
@@ -443,10 +458,10 @@ const qordenate: Project = {
   glance: {
     problem: "In a multilingual meeting, a translated voice can be hard to match to the person speaking.",
     did: "Designed the meeting experience and web interface for a platform where translation is the foundation: live voice, captions, chat, VoiceBridge, webinars, recaps and a podcast studio.",
-    outcome: "33+ languages, 9 live languages in one meeting and up to 300 participants, used by teams in 30+ countries.",
+    outcome: "Launched in 2026 on web, desktop and mobile. Context: 33+ languages, up to 9 live languages in one meeting and up to 300 participants.",
   },
   name: "Qordenate",
-  years: "2024 to 2025",
+  years: "2025 to 2026",
   discipline: "Product and web design",
   tags: ["Product", "Web"],
   color: "#0E7C7B",
@@ -458,7 +473,8 @@ const qordenate: Project = {
     { label: "Role", value: "Product designer, web designer" },
     { label: "Service", value: "App design, web design" },
     { label: "Industry", value: "Multilingual communication, AI" },
-    { label: "Year", value: "2024 to 2025" },
+    { label: "Year", value: "2025 to 2026" },
+    { label: "Team", value: "{{Who you worked with}}" },
   ],
   link: { label: "qorden.ai/qordenate", href: "https://qorden.ai/qordenate/" },
   sections: [
@@ -485,20 +501,26 @@ const qordenate: Project = {
     {
       id: "features",
       nav: "Features",
-      title: "Eight features, one meeting",
+      title: "What I had to fit into one meeting",
       blocks: [
+        {
+          kind: "text",
+          body: [
+            "Qordenate puts eight features inside one meeting. My job was to decide where each one lives, so a guest never has to hunt for the one they need.",
+          ],
+        },
         {
           kind: "items",
           columns: 2,
           items: [
-            { title: "Live voice translation", body: "Every word you say, heard in their language. Every word they say, heard in yours, as it happens. You stop translating in your head and start talking to each other." },
-            { title: "Voice clone", body: "Translation keeps the speaker's tone, pace and vocal character, so it sounds like the person speaking and decisions carry the same weight in every language." },
-            { title: "Universal captions", body: "Live translated captions in each participant's language for the whole meeting. Everyone understands the first time, with no repeats and no clarification calls after." },
-            { title: "Multilingual chat", body: "You type in your language and they read in theirs. Side conversations, links and notes arrive in the language of the reader, not the writer." },
-            { title: "VoiceBridge", body: "Participants who cannot speak, or have speech differences, type their contribution and it is spoken aloud in each listener's language, inside the main meeting interface." },
-            { title: "Webinar", body: "Broadcast live from the browser in up to 6 languages at once, with translated audio and captions. No interpreters and no dubbing after the event." },
-            { title: "Smart recap", body: "An AI summary arrives after every session with the key decisions and actions, so nobody takes notes or chases a recording." },
-            { title: "Podcast studio", body: "Broadcast quality audio and video from the browser, with layouts, backgrounds and branding. No studio, no extra software, no sound engineer." },
+            { title: "Live voice translation", body: "Each person hears the others in their own language as they speak." },
+            { title: "Voice clone", body: "The translated voice keeps the speaker’s tone and pace." },
+            { title: "Universal captions", body: "Captions run in each participant’s own language." },
+            { title: "Multilingual chat", body: "Messages arrive in the reader’s language." },
+            { title: "VoiceBridge", body: "Someone who can’t or would rather not speak types a message, and the meeting hears it in each listener’s language." },
+            { title: "Webinar", body: "One host broadcasts in up to 6 languages at once." },
+            { title: "Smart recap", body: "An AI summary of decisions and actions arrives after the meeting." },
+            { title: "Podcast studio", body: "Recording with layouts and branding, in the browser." },
           ],
         },
         {
@@ -531,7 +553,7 @@ const qordenate: Project = {
       blocks: [
         {
           kind: "text",
-          body: ["After the requirements and research, the meeting screen was wireframed: first as a rough sketch to settle what goes where, then as a cleaner wireframe, before the UI design and prototype in Figma."],
+          body: ["I sketched the meeting screen first to settle what goes where, then made a cleaner wireframe before the UI and the Figma prototype. {{What the sketch changed, for example what moved and why}}."],
         },
         { kind: "shot", shot: { src: qordenateSketch, natural: true, alt: "Pencil sketch of the Qordenate meeting screen on graph paper, with handwritten notes on the translation label, live captions, multilingual chat, VoiceBridge, the video grid and smart recap, with a row of rough thumbnails of the screens around it, joined by arrows" } },
         { kind: "shot", shot: { src: qordenateWireframe, natural: true, alt: "Low fidelity wireframe of the Qordenate meeting screen with six yellow sticky notes: translation label, live captions, multilingual chat, VoiceBridge, one grid and smart recap" } },
@@ -599,27 +621,8 @@ const qordenate: Project = {
             },
             {
               title: "Nothing to install",
-              body: "Participants join from the browser on Chrome, Edge, Safari, Firefox and Opera, and a first meeting takes about three minutes to set up.",
+              body: "Participants join from the browser on Chrome, Edge, Safari, Firefox and Opera.",
             },
-          ],
-        },
-      ],
-    },
-    {
-      id: "usecases",
-      nav: "Use cases",
-      title: "Where it makes the difference",
-      blocks: [
-        {
-          kind: "items",
-          columns: 2,
-          items: [
-            { title: "Government and public services", body: "A city council meeting with six languages and a translator for two of them. Now every participant hears the session in their own language, live." },
-            { title: "Global enterprise meetings", body: "Every participant hears the meeting in their language and contributes at full fluency, so decisions get the full input of the room." },
-            { title: "Healthcare and frontline services", body: "A Spanish speaking patient, a nurse who speaks Arabic and English, and no interpreter. Each person speaks their own language and everything is translated in real time." },
-            { title: "Media and broadcast", body: "International guests on a live panel speak naturally, with translated voice and captions across the broadcast." },
-            { title: "Diplomatic and foreign affairs", body: "Two delegations and four working languages, where a mistranslation is a political problem. Every delegate follows in real time, in their language." },
-            { title: "Learning and HR", body: "Run compliance training once in any language and every participant follows in theirs. One session, six markets, no localisation queue." },
           ],
         },
       ],
@@ -627,12 +630,13 @@ const qordenate: Project = {
     {
       id: "trust",
       nav: "Trust",
-      title: "Built for regulated teams",
+      title: "Trust without extra steps",
       blocks: [
         {
           kind: "text",
           body: [
-            "Qordenate is used by teams across 30+ countries, from solo consultants to regulated enterprises. Trust had to be visible without adding friction, so security shows up as clear roles and plain statements rather than extra steps.",
+            "Regulated teams needed to see that a meeting was secure without adding steps to join it, so security shows up as clear host and speaker roles and plain statements.",
+            "Context: Qordenate is ISO 27001 and ISO 27018 certified, part of the NVIDIA Inception Program and was featured on Product Hunt. These are company facts, not design results.",
           ],
         },
         {
@@ -644,17 +648,6 @@ const qordenate: Project = {
             { title: "Secure deployment", body: "On premise and sovereign cloud deployment for regulated industries." },
             { title: "Role based access", body: "Host and speaker roles with full admin controls from one dashboard." },
           ],
-        },
-      ],
-    },
-    {
-      id: "recognition",
-      nav: "Recognition",
-      title: "Recognition",
-      blocks: [
-        {
-          kind: "list",
-          items: ["Part of the NVIDIA Inception Program", "Runs on AWS infrastructure", "ISO 27001 and ISO 27018 certified", "Featured on Product Hunt"],
         },
       ],
     },
@@ -679,6 +672,14 @@ const qsap: Project = {
     ],
     parts: [
       {
+        title: "My role and the team",
+        nav: "My role",
+        body: [
+          "On QSAP I was {{your role, for example the only product designer}}, from {{start month and year}} to {{end month and year}}. I worked with {{who, for example 1 product manager, 3 front-end engineers and 1 QA engineer}} and owned {{what you owned, for example the whole web app, from persona research to Figma specs}}.",
+          "The constraint I designed around: {{one constraint, such as a deadline, a technical limit or a client rule}}.",
+        ],
+      },
+      {
         title: "From the transcript to the recording",
         nav: "Transcript",
         body: ["The analyst opens a flagged call and reads the highlighted words. I used matching colours on the transcript and the audio timeline to connect each phrase with its place in the recording."],
@@ -689,9 +690,13 @@ const qsap: Project = {
         body: ["The analyst can flag an agent for review. On the supervisor’s scorecard, I placed the option to assign training beside the agent’s score. That keeps the action and the person it affects together."],
       },
       {
-        title: "What I’d measure",
-        nav: "Measure",
-        body: ["I’d track how long it takes reviewers to find the relevant audio and whether they identify the right agent before assigning training."],
+        title: "The result, and what I learned",
+        nav: "Result",
+        body: [
+          "{{Where QSAP stands now: shipped, in pilot with a client, or in build}}. {{One result your design changed, or what you learned from reviewing it with QA analysts}}.",
+          "A trade-off I argued for: {{one decision where you pushed back or changed direction, and why}}.",
+          "What I’d do differently: {{one thing that went wrong and what you learned from it}}.",
+        ],
       },
     ],
   },
@@ -702,11 +707,11 @@ const qsap: Project = {
   sector: "Speech analytics",
   glance: {
     problem: "QA teams reviewed calls by hand, so issues surfaced late and insight stayed buried in thousands of recordings.",
-    did: "Designed the web app end to end: persona research, product structure, and 88 screens across about 30 flows.",
+    did: "Designed the web app end to end: persona research, product structure, and 88 screens across about 30 flows, every error state included.",
     outcome: "One workspace for QA analysts, team leads and managers, working across Arabic, English and Urdu.",
   },
   name: "Qorden QSAP",
-  years: "2024",
+  years: "2025 to 2026",
   discipline: "Product design",
   tags: ["Product"],
   color: "#323C6B",
@@ -714,11 +719,13 @@ const qsap: Project = {
   summary: "Speech analytics for contact centres: transcripts, QA scores, red flags and coaching in Arabic, English and Urdu.",
   subtitle: "A speech analytics platform that turns recorded calls into scores, red flags and coaching",
   cover: { src: qsapCover, alt: "The Qorden AI call quality and compliance dashboard on a laptop resting on blue silk" },
+  heroShot: { src: qsapTranscription, alt: "The QSAP transcription screen: a call transcript with highlighted phrases, agent scores and an audio timeline with coloured markers" },
   meta: [
     { label: "Role", value: "UI and UX designer, Qorden AI" },
     { label: "Service", value: "Web app design" },
     { label: "Industry", value: "Artificial intelligence, contact centres" },
-    { label: "Year", value: "2024" },
+    { label: "Year", value: "2025 to 2026" },
+    { label: "Team", value: "{{Who you worked with}}" },
   ],
   sections: [
     {
@@ -765,12 +772,13 @@ const qsap: Project = {
     {
       id: "research",
       nav: "Research",
-      title: "Who we designed for",
+      title: "Who I designed for",
       blocks: [
         {
           kind: "text",
           body: [
             "The primary persona is Natalie, a QA team manager with 15+ years in the call centre industry. She leads 33 QA analysts and is responsible for call quality, agent performance and compliance with company and regulatory standards.",
+            "Natalie is {{where she came from: built from N interviews with QA managers, or a proto persona from the client brief}}.",
           ],
         },
         { kind: "shot", shot: { src: qsapPersona, natural: true, alt: "User persona for Natalie, a QA team manager, with background, goals, pain points, personality and technical skills" } },
@@ -889,7 +897,7 @@ const qsap: Project = {
       blocks: [
         {
           kind: "text",
-          body: ["After the requirements and research, the dashboard was wireframed: first as a rough sketch to settle what goes where, then as a cleaner wireframe, before the UI design and prototype in Figma."],
+          body: ["I sketched the dashboard first to settle what goes where, then made a cleaner wireframe before the UI and the Figma prototype. {{What the sketch changed, for example what moved and why}}."],
         },
         { kind: "shot", shot: { src: qsapSketch, natural: true, alt: "Ink sketch of the Qorden QSAP dashboard on brown kraft paper, with white handwritten notes on the filters, the key numbers, team comparison, the sentiment donut and the top navigation, with a row of rough thumbnails of the screens around it, joined by arrows" } },
         { kind: "shot", shot: { src: qsapWireframe, natural: true, alt: "Spec style wireframe of the Qorden QSAP dashboard with red dimension lines and five numbered tags: scope first, key numbers, team comparison, sentiment donut and top navigation" } },
@@ -955,14 +963,14 @@ const hofcrm: Project = {
         body: ["I brought urgent actions, follow-ups and today’s calendar together. When an agent opens a client record, they can review previous conversations and check which documents are missing, pending, verified or expiring."],
       },
       {
-        title: "What I’d test next",
-        nav: "Test next",
-        body: ["I’d give an agent a set of cases with competing deadlines and ask which client they would contact first. Their explanation would show whether the screen makes the reason for urgency clear."],
+        title: "After handoff",
+        nav: "After handoff",
+        body: ["The contract ended in August 2026. {{What happened after handoff: in build, launched or paused}}."],
       },
     ],
   },
   logo: "/images/logos/hof.svg",
-  headline: "Designed a CRM that surfaces at risk immigration cases before their deadlines breach",
+  headline: "Designed a CRM that shows which immigration cases are about to miss their deadline",
   role: "Product design",
   platforms: ["Web app", "Light and dark themes"],
   sector: "CRM",
@@ -981,7 +989,7 @@ const hofcrm: Project = {
   subtitle: "A CRM for an immigration consultancy, from first call to approved visa",
   cover: { src: hofCover, alt: "HOF Global CRM in dark mode on a laptop among purple blocks and spheres" },
   meta: [
-    { label: "Role", value: "Product designer, contract" },
+    { label: "Role", value: "Product designer, contract alongside Qorden AI" },
     { label: "Service", value: "CRM web app design" },
     { label: "Industry", value: "Immigration, consulting" },
     { label: "Year", value: "2026" },
@@ -1150,7 +1158,7 @@ const hofcrm: Project = {
       blocks: [
         {
           kind: "text",
-          body: ["After the requirements and research, My Workspace was wireframed: first as a rough sketch to settle what goes where, then as a cleaner wireframe, before the UI design and prototype in Figma."],
+          body: ["I sketched My Workspace first to settle what goes where, then made a cleaner wireframe before the UI and the Figma prototype. {{What the sketch changed, for example what moved and why}}."],
         },
         { kind: "shot", shot: { src: hofcrmSketch, natural: true, alt: "Fineliner sketch of the HOF CRM My Workspace screen on white paper, with orange handwritten notes on the monthly target, action items, follow ups, the calendar and attendance, with a row of rough thumbnails of the screens around it, joined by arrows" } },
         { kind: "shot", shot: { src: hofcrmWireframe, natural: true, alt: "Grayscale wireframe of the HOF CRM My Workspace screen over a pink 12 column grid, with five purple numbered pins and sticky notes: today, action items, follow ups, calendar and attendance" } },
@@ -1278,7 +1286,7 @@ const hofcrm: Project = {
       blocks: [
         {
           kind: "items",
-          title: "What went right",
+          title: "What I delivered",
           columns: 3,
           items: [
             { title: "One place to work", body: "Spreadsheets, inboxes and chat are replaced by one workspace." },
@@ -1342,7 +1350,7 @@ const marketpro: Project = {
   tags: ["Web", "Branding"],
   color: "#F2F2F2",
   onColor: "dark",
-  summary: "A results first rebrand that turned a generic agency site into a lead engine.",
+  summary: "A results first rebrand that puts the agency’s proof at the top of every page.",
   subtitle: "A results first rebrand for a marketing agency",
   cover: { src: marketproCover, alt: "The new Market Pro website hero on a laptop set on black stone" },
   meta: [
@@ -1397,10 +1405,10 @@ const marketpro: Project = {
           kind: "steps",
           items: [
             { title: "Complete visual redesign", body: "Soft purple became bold black and white, with big type, real team photos and clean, modern layouts." },
-            { title: "A new brand message", body: "The old tagline was replaced with “Turn your branding into Mojo” and a bold promise: “If it didn't bring 5× ROI, we failed you.”" },
+            { title: "A new brand message", body: "Market Pro chose a new tagline, “Turn your branding into Mojo”, and a bolder promise about results. These are the agency’s words, and the layout gives them room at the top of the page." },
             { title: "Results first content", body: "Big numbers sit at the top, case studies appear right away on the homepage, and every service carries specific results." },
             { title: "Simpler structure", body: "Services grouped into four categories, trust badges up front, easy to scan case study cards, clearer navigation and calls to action." },
-            { title: "Confident tone", body: "Generic descriptions became challenging questions, and the agency now positions itself as selective: “We choose what we work on.”" },
+            { title: "Confident tone", body: "Market Pro wanted to present itself as selective about its clients, so generic descriptions became direct questions." },
           ],
         },
         {
@@ -1467,25 +1475,12 @@ const marketpro: Project = {
         {
           kind: "text",
           body: [
-            "Putting proof first changed who the agency attracts. Results sit at the top of the page instead of the bottom, so prospective clients can judge the work before getting in touch.",
+            "Results now sit at the top of the page instead of the bottom, so prospective clients can judge the work before getting in touch.",
           ],
         },
         {
-          kind: "list",
-          title: "Brand recognition",
-          items: [
-            "Became a Google Partner",
-            "Featured as a top agency by DesignRush",
-          ],
-        },
-        {
-          kind: "quotes",
-          title: "Client feedback",
-          items: [
-            "Finally matches the quality work you deliver.",
-            "Your confidence convinced us immediately.",
-            "Knew you were different from first scroll.",
-          ],
+          kind: "text",
+          body: ["Context: Market Pro is a Google Partner and was listed as a top agency by DesignRush. These are the agency’s achievements, not results of the redesign."],
         },
         {
           kind: "items",
@@ -1539,7 +1534,7 @@ const kyb: Project = {
   platforms: ["Website"],
   sector: "Business verification",
   glance: {
-    problem: "The site says it plainly: verifying business information by hand leads to delays, inefficiencies and a poor customer experience. The website had to explain a dense compliance product to the teams who live with that problem.",
+    problem: "Verifying a business by hand is slow and error prone for compliance teams. The website had to explain a dense compliance product to the people who live with that problem.",
     did: "Designed the marketing website: the homepage, solution pages for business verification and UBO identification, country data coverage pages, About us, Pricing, and the sign up and log in screens.",
     outcome: "A live site at thekyb.com where eight connected pages take a visitor from the first visit to a free account and back into the dashboard.",
   },
@@ -1593,7 +1588,7 @@ const kyb: Project = {
         {
           kind: "text",
           body: [
-            "Checking a business partner means collecting company information, matching it against official records, finding the people who really own it and screening them against sanctions and watchlists. Done by hand, the site says, this leads to delays, inefficiencies and a poor customer experience.",
+            "Checking a business partner means collecting company information, matching it against official records, finding the people who really own it and screening them against sanctions and watchlists. Done by hand, this is slow, it is easy to miss something, and the customer waits.",
             "The product covers every one of those steps, which makes it easy to explain badly. The website had to make a broad compliance platform feel simple to the people choosing it.",
           ],
         },
@@ -1756,7 +1751,7 @@ const qordenWebsite: Project = {
     outcome: "A complete set of desktop designs, 25 pages, that take a visitor from the first visit to a conversation with sales.",
   },
   name: "Qorden.ai website",
-  years: "",
+  years: "2026",
   discipline: "Web design",
   tags: ["Web"],
   color: "#141C4A",
@@ -1769,6 +1764,7 @@ const qordenWebsite: Project = {
     { label: "Service", value: "Website design" },
     { label: "Platform", value: "Desktop web" },
     { label: "Industry", value: "AI language technology" },
+    { label: "Year", value: "2026" },
   ],
   link: { label: "qorden.ai", href: "https://qorden.ai/" },
   sections: [
@@ -1942,7 +1938,7 @@ const qordenWebsite: Project = {
         {
           kind: "text",
           body: [
-            "Qorden now has a website design that presents four products as one platform. A visitor can understand the shared engine, find the product and industry page that fits them, compare plans and reach sales in a few steps, across 25 desktop pages built on one system, live at qorden.ai.",
+            "Qorden now has a website design that presents four products as one platform. A visitor can understand the shared engine, find the product and industry page that fits them, compare plans and reach sales in a few steps, across 25 desktop pages built on one system. I designed for desktop at 1440 px; {{how mobile was handled, and by whom}}. {{What is live at qorden.ai today and built from these designs}}.",
           ],
         },
       ],
@@ -2011,7 +2007,7 @@ const iranzameen: Project = {
         {
           kind: "text",
           body: [
-            "The mission was to redefine how Persian cuisine is experienced through design. Blending traditional motifs with modern aesthetics, and rethinking conventional packaging, lifts the brand and makes each product visually and emotionally engaging.",
+            "The brief was to bring Persian food brands into modern packaging by pairing traditional motifs with cleaner type and layout. {{Say whether it was produced, and for whom}}.",
           ],
         },
         {
@@ -2056,7 +2052,7 @@ const iranzameen: Project = {
           kind: "text",
           body: [
             "Iran Zameen now has one recognisable identity wherever a customer meets it: on the shelf, at the table, in print and on screen. Persian motifs and a deep teal, saffron and pomegranate palette make it read as authentic, and modern type makes it read as premium.",
-            "The work shows how brands can rethink packaging by blending tradition with modern design: packaging that catches the eye, strengthens recognition and builds loyalty in a competitive market.",
+            "The work pairs traditional motifs with modern type, so the packs stay recognisably Persian on a crowded shelf.",
           ],
         },
         {
@@ -2096,7 +2092,7 @@ const dubbixMobile: Project = {
     outcome: "One app with one form pattern for every tool, a seven step path from sign in to a dubbed video, and the cost of every job shown before it runs.",
   },
   name: "Dubbix Mobile",
-  years: "",
+  years: "2025 to 2026",
   discipline: "Mobile app design",
   tags: ["Product"],
   color: DUBBIX_FAMILY,
@@ -2220,7 +2216,7 @@ const dubbixMobile: Project = {
         {
           kind: "text",
           body: [
-            "After the requirements and research, the home screen was wireframed: first as a rough sketch to settle what goes where, then as a cleaner wireframe, before the UI design and prototype in Figma.",
+            "I sketched the home screen first to settle what goes where, then made a cleaner wireframe before the UI and the Figma prototype. {{What the sketch changed, for example what moved and why}}.",
           ],
         },
         { kind: "shot", shot: { src: dubbixMobileSketch, natural: true, alt: "Pencil sketch of the Dubbix home screen on paper, with handwritten notes on the credits, the create project card, project status, tool chips, file progress and the tab bar, and two small layout options, a list only version crossed out and a cards plus list version circled, with a row of rough thumbnails of the screens around it, joined by arrows" } },
@@ -2323,7 +2319,7 @@ const dubbixWeb: Project = {
     outcome: "A dubbing editor that shows the translation line by line for each speaker, with a voice for each speaker and a preview, before a single minute is spent.",
   },
   name: "Dubbix Web App",
-  years: "",
+  years: "2025 to 2026",
   discipline: "Web app design",
   tags: ["Product"],
   color: DUBBIX_FAMILY,
@@ -2449,7 +2445,7 @@ const dubbixWeb: Project = {
       blocks: [
         {
           kind: "text",
-          body: ["After the requirements and research, the dubbing editor was wireframed: first as a rough sketch to settle what goes where, then as a cleaner wireframe, before the UI design and prototype in Figma."],
+          body: ["I sketched the dubbing editor first to settle what goes where, then made a cleaner wireframe before the UI and the Figma prototype. {{What the sketch changed, for example what moved and why}}."],
         },
         { kind: "shot", shot: { src: dubbixWebSketch, natural: true, alt: "Ballpoint sketch of the Dubbix dubbing editor on lined notebook paper, with handwritten notes on the minutes tracker, language tabs, a voice for each speaker, editable lines, the preview, the generate button and the tool rail, with a row of rough thumbnails of the screens around it, joined by arrows" } },
         { kind: "shot", shot: { src: dubbixWebWireframe, natural: true, alt: "Blueprint style wireframe of the Dubbix dubbing editor with seven numbered annotations: minutes tracker, language tabs, voice per speaker, line by line script, preview, generate and tool rail" } },
@@ -2558,7 +2554,7 @@ const dubbixStudio: Project = {
     outcome: "A guided studio with a step tracker on every long page, where any scene can be regenerated without starting over and every version can be translated.",
   },
   name: "Dubbix Studio",
-  years: "",
+  years: "2025 to 2026",
   discipline: "Web app design",
   tags: ["Product"],
   color: DUBBIX_FAMILY,
@@ -2680,7 +2676,7 @@ const dubbixStudio: Project = {
       blocks: [
         {
           kind: "text",
-          body: ["After the requirements and research, the Ad Maker screen was wireframed: first as a rough sketch to settle what goes where, then as a cleaner wireframe, before the UI design and prototype in Figma."],
+          body: ["I sketched the Ad Maker screen first to settle what goes where, then made a cleaner wireframe before the UI and the Figma prototype. {{What the sketch changed, for example what moved and why}}."],
         },
         { kind: "shot", shot: { src: dubbixStudioSketch, natural: true, alt: "Marker sketch of the Dubbix Studio Ad Maker on dotted paper, with yellow highlights and handwritten notes on the step tracker, help in the header, inputs in order, a big preview, results below and the proceed button, with a row of rough thumbnails of the screens around it, joined by arrows" } },
         { kind: "shot", shot: { src: dubbixStudioWireframe, natural: true, alt: "Dark wireframe of the Dubbix Studio Ad Maker with six numbered annotations: step tracker, help in the header, inputs in order, large preview, results below and proceed next" } },
