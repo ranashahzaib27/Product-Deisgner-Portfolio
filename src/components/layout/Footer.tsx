@@ -3,7 +3,6 @@ import { ArrowChip } from "@/components/ui/ArrowChip";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { site } from "@/lib/site";
 import { FooterName } from "./FooterName";
-import { ToolsDock } from "./ToolsDock";
 
 const linkedIn = site.socials.find((s) => s.label === "LinkedIn");
 
@@ -37,10 +36,6 @@ export function Footer() {
               <span className="sr-only">(opens in a new tab)</span>
             </a>
           )}
-        </div>
-        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
-          <p className="caption-1 text-muted">Tools I use</p>
-          <ToolsDock tools={site.tools} />
         </div>
       </div>
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-12 md:flex-row md:items-end md:justify-between">
