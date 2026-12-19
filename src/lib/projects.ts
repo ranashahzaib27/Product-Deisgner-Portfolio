@@ -420,7 +420,7 @@ const qordenate: Project = {
         nav: "My role",
         body: [
           "On Qordenate I was {{your role, for example the only product designer}}, from {{start month and year}} to {{end month and year}}. I worked with {{who, for example 1 product manager, 3 front-end engineers and 1 QA engineer}} and owned {{what you owned, for example the meeting room, chat and VoiceBridge, from flows to Figma specs}}.",
-          "The constraint I designed around: {{one constraint, such as a deadline, a technical limit or a client rule}}.",
+          "The constraint I designed around: choosing a language had to feel invisible, not like a settings menu, so joining a meeting never slows down.",
         ],
       },
       {
@@ -1765,6 +1765,7 @@ const qordenWebsite: Project = {
     { label: "Platform", value: "Desktop web" },
     { label: "Industry", value: "AI language technology" },
     { label: "Year", value: "2026" },
+    { label: "Team", value: "Me, a second designer, a motion designer and the CMO" },
   ],
   link: { label: "qorden.ai", href: "https://qorden.ai/" },
   sections: [
@@ -1938,7 +1939,7 @@ const qordenWebsite: Project = {
         {
           kind: "text",
           body: [
-            "Qorden now has a website design that presents four products as one platform. A visitor can understand the shared engine, find the product and industry page that fits them, compare plans and reach sales in a few steps, across 25 desktop pages built on one system. I designed for desktop at 1440 px; {{how mobile was handled, and by whom}}. {{What is live at qorden.ai today and built from these designs}}.",
+            "Qorden now has a website design that presents four products as one platform. A visitor can understand the shared engine, find the product and industry page that fits them, compare plans and reach sales in a few steps, across 25 desktop pages built on one system. The homepage, the four product pages and the solution pages are live at qorden.ai. I designed for desktop at 1440 px; {{how mobile was handled, and by whom}}.",
           ],
         },
       ],

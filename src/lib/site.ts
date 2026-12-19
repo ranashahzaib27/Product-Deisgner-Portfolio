@@ -3,7 +3,7 @@ export const site = {
   name: "Shahzaib",
   fullName: "Shahzaib Ijaz",
   role: "Product Designer for AI & SaaS",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://shahzaibijaz.vercel.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://v0-shahzaibijaz.vercel.app",
   email: "shahzaibijaz191@gmail.com",
   /** The home page title and meta description, as they appear in search results */
   title: "Shahzaib Ijaz | Product Designer for AI & SaaS",
