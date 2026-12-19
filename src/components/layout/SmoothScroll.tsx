@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useReduced } from "@/lib/hooks";
 import { ease } from "@/lib/motion";
+import { ScrollTrigger } from "@/lib/gsap";
 
 const LenisContext = createContext<Lenis | null>(null);
 
@@ -32,6 +33,8 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (reduced) return;
     const instance = new Lenis({ autoRaf: true, lerp: 0.1 });
+    // Keep GSAP scroll effects in step with the smoothed scroll position
+    instance.on("scroll", ScrollTrigger.update);
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setLenis(instance);
     return () => {

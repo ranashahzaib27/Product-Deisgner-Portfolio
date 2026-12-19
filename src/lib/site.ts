@@ -14,6 +14,8 @@ export const site = {
   location: "Lahore, Pakistan",
   timeZone: "Asia/Karachi",
   current: { role: "UI & UX Designer", company: "Qorden AI" },
+  /** The tools named in the assistant's answer, shown in the footer */
+  tools: ["Figma", "Framer", "Adobe Photoshop", "Adobe Illustrator", "Adobe InDesign"],
   socials: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/shahzaibejaz" },
     { label: "X", href: "https://x.com/ranashahzaib27" },

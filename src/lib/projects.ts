@@ -254,7 +254,7 @@ const dubbix: Project = {
   onColor: "light",
   summary: "AI video dubbing in 100+ languages, for creators on mobile and teams on the web.",
   subtitle: "An AI video dubbing and creative production platform",
-  cover: { src: dubbixCover, focus: "left center", alt: "Dubbix on three devices: the app home screen on a phone, the web app home on a monitor, and the Studio video editor on a laptop" },
+  cover: { src: dubbixCover, alt: "Dubbix on a laptop and a phone resting on dark rock under a purple glow: the web app home on the laptop and the mobile app home on the phone" },
   meta: [
     { label: "Role", value: "UX designer, UI designer" },
     { label: "Service", value: "iOS and Android apps, web app" },
@@ -453,7 +453,7 @@ const qordenate: Project = {
   onColor: "light",
   summary: "A video meeting platform with real time AI translation built in from the ground up, for teams who do not all speak the same language.",
   subtitle: "A meeting where everyone is actually in the meeting",
-  cover: { src: qordenateCover, focus: "left center", alt: "Qordenate on four devices: the mobile home screen and a mobile call with universal captions in English and Arabic, a web meeting with multilingual chat on a monitor, and the web home on a laptop" },
+  cover: { src: qordenateCover, alt: "Qordenate on a laptop and two phones among navy blocks with a teal glow: the web home on the laptop, the mobile home and a mobile call on the phones" },
   meta: [
     { label: "Role", value: "Product designer, web designer" },
     { label: "Service", value: "App design, web design" },
@@ -713,7 +713,7 @@ const qsap: Project = {
   onColor: "light",
   summary: "Speech analytics for contact centres: transcripts, QA scores, red flags and coaching in Arabic, English and Urdu.",
   subtitle: "A speech analytics platform that turns recorded calls into scores, red flags and coaching",
-  cover: { src: qsapCover, alt: "Qorden AI call quality and compliance web app on a desk setup: a call transcription with agent scores on a monitor, the analytics dashboard on a laptop and the QA scorecard on a tablet" },
+  cover: { src: qsapCover, alt: "The Qorden AI call quality and compliance dashboard on a laptop resting on blue silk" },
   meta: [
     { label: "Role", value: "UI and UX designer, Qorden AI" },
     { label: "Service", value: "Web app design" },
@@ -979,7 +979,7 @@ const hofcrm: Project = {
   onColor: "light",
   summary: "A CRM for an immigration consultancy: clients, visa cases, documents, deadlines and conversations in one workspace.",
   subtitle: "A CRM for an immigration consultancy, from first call to approved visa",
-  cover: { src: hofCover, focus: "left center", alt: "HOF Global CRM on three devices: a client profile on a tablet, My Workspace with a monthly target, action items and follow ups on a monitor, and the analytics overview on a laptop" },
+  cover: { src: hofCover, alt: "HOF Global CRM in dark mode on a laptop among purple blocks and spheres" },
   meta: [
     { label: "Role", value: "Product designer, contract" },
     { label: "Service", value: "CRM web app design" },
@@ -1344,7 +1344,7 @@ const marketpro: Project = {
   onColor: "dark",
   summary: "A results first rebrand that turned a generic agency site into a lead engine.",
   subtitle: "A results first rebrand for a marketing agency",
-  cover: { src: marketproCover, alt: "The new Market Pro website on a laptop half buried in sand" },
+  cover: { src: marketproCover, alt: "The new Market Pro website hero on a laptop set on black stone" },
   meta: [
     { label: "Role", value: "UI and UX designer, brand designer" },
     { label: "Service", value: "Branding, UI and UX design" },
@@ -1551,7 +1551,7 @@ const kyb: Project = {
   onColor: "light",
   summary: "The website for a Know Your Business platform that verifies companies against official registries in real time.",
   subtitle: "A clear front door for a dense compliance product",
-  cover: { src: kybCover, focus: "left center", alt: "The KYB website on three devices: the dark green homepage on a monitor, the UBO identification page with an ownership graph on a laptop, and the business verification page on a tablet" },
+  cover: { src: kybCover, alt: "The KYB website hero on a laptop among mint blocks" },
   meta: [
     { label: "Role", value: "Web designer" },
     { label: "Service", value: "Website design" },
@@ -1763,7 +1763,7 @@ const qordenWebsite: Project = {
   onColor: "light",
   summary: "The marketing website for Qorden, an AI platform for multilingual meetings, dubbing, voice translation and speech analytics.",
   subtitle: "One website for four products and the engine they share",
-  cover: { src: qordenWebCover, focus: "left center", alt: "The Qorden website on three devices: the homepage reading Communication now has an ecosystem on a monitor, the Qordenate product page on a laptop, and the QSAP product page on a tablet" },
+  cover: { src: qordenWebCover, alt: "The Qorden website homepage on a laptop framed by white and blue arches" },
   meta: [
     { label: "Role", value: "Web designer" },
     { label: "Service", value: "Website design" },
@@ -1981,7 +1981,7 @@ const iranzameen: Project = {
   onColor: "light",
   summary: "Persian cuisine packaging that pairs traditional motifs with modern type.",
   subtitle: "Persian cuisine packaging with traditional motifs and modern type",
-  cover: { src: iranzameenCover, alt: "Iran Zameen wordmark with the line flavour of persia on teal" },
+  cover: { src: iranzameenCover, alt: "The Iran Zameen teal sign on a Persian restaurant table" },
   meta: [
     { label: "Role", value: "Package designer, graphic designer" },
     { label: "Service", value: "Branding, package design" },
@@ -2812,15 +2812,18 @@ export const cardOf = (p: Project): Card =>
 
 export const getProject = (slug: string) => caseStudies.find((p) => p.slug === slug);
 
+/** A card slide: a screen plus a short factual label, the cover's discipline or the section it comes from. */
+export type Slide = { shot: Shot; caption: string };
+
 /** The cover plus every cropped screenshot in the case study, for card media. */
-export const getMedia = (p: Project, max = 4): Shot[] => {
-  const shots: Shot[] = [p.cover];
+export const getMedia = (p: Project, max = 4): Slide[] => {
+  const slides: Slide[] = [{ shot: p.cover, caption: p.platforms[0] ?? p.discipline }];
   for (const sec of p.sections)
     for (const b of sec.blocks) {
-      if (b.kind === "shot" && !b.shot.natural) shots.push(b.shot);
-      if (b.kind === "pair" || b.kind === "gallery") shots.push(...b.shots);
+      if (b.kind === "shot" && !b.shot.natural) slides.push({ shot: b.shot, caption: sec.nav });
+      if (b.kind === "pair" || b.kind === "gallery") slides.push(...b.shots.map((shot) => ({ shot, caption: sec.nav })));
     }
-  return shots.slice(0, max);
+  return slides.slice(0, max);
 };
 
 /** Every screen in the work, for the shots wall: covers, screenshots and mockups, not diagrams. */

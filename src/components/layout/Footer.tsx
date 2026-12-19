@@ -3,12 +3,46 @@ import { ArrowChip } from "@/components/ui/ArrowChip";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { site } from "@/lib/site";
 import { FooterName } from "./FooterName";
+import { ToolsDock } from "./ToolsDock";
 
 const linkedIn = site.socials.find((s) => s.label === "LinkedIn");
 
 export function Footer() {
   return (
     <footer id="site-footer" className="border-t border-surface-3">
+      <div className="mx-auto max-w-6xl px-6 pt-12">
+        <div className="grid gap-3 sm:grid-cols-2">
+          <a
+            href={`mailto:${site.email}`}
+            className="group m-lift flex min-h-24 items-center justify-between gap-4 rounded-3xl bg-white px-6 py-5 text-black"
+          >
+            <span className="flex flex-col">
+              <span className="caption-2 text-black/70">Email</span>
+              <span className="heading-6">Write to me</span>
+            </span>
+            <ArrowChip tone="dark" direction="up-right" />
+          </a>
+          {linkedIn && (
+            <a
+              href={linkedIn.href}
+              target="_blank"
+              rel="noreferrer"
+              className="group m-lift flex min-h-24 items-center justify-between gap-4 rounded-3xl border border-surface-3 bg-surface-1 px-6 py-5 hover:bg-surface-2"
+            >
+              <span className="flex flex-col">
+                <span className="caption-2 text-muted">LinkedIn</span>
+                <span className="heading-6">Message me on LinkedIn</span>
+              </span>
+              <ArrowChip direction="up-right" />
+              <span className="sr-only">(opens in a new tab)</span>
+            </a>
+          )}
+        </div>
+        <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-6">
+          <p className="caption-1 text-muted">Tools I use</p>
+          <ToolsDock tools={site.tools} />
+        </div>
+      </div>
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-6 py-12 md:flex-row md:items-end md:justify-between">
         <div>
           <p className="title-3">{site.fullName}</p>

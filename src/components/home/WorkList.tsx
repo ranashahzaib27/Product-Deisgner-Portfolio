@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { ArrowChip } from "@/components/ui/ArrowChip";
 import { MascotSticker } from "@/components/ui/MascotSticker";
+import { ProjectFacts } from "@/components/ui/ProjectFacts";
 import { ProjectTags } from "@/components/ui/ProjectTags";
 import { ProjectBadge } from "@/components/ui/ProjectBadge";
 import { SectionHeading } from "@/components/ui/SectionHeading";
@@ -118,15 +119,13 @@ export function WorkList({ items = featured, page = false }: WorkListProps) {
 function WorkCard({ project: p, priority }: { project: Project; priority: boolean }) {
   const card = cardOf(p);
   return (
-    <Link
-      href={projectHref(p.slug)}
-      className="group m-lift grid gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-3 hover:bg-surface-2 focus-visible:bg-surface-2 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-8"
-    >
-      {/* Media */}
-      <div className="relative">
+    <article className="group m-lift relative grid gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-3 hover:bg-surface-2 has-[a:focus-visible]:bg-surface-2 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-8">
+      {/* Media: above the card's link, so its pause button works; a click on the pictures still opens the case study */}
+      <div className="relative z-10">
       <div data-cursor="View" className="relative aspect-[16/10] overflow-hidden rounded-xl">
         <ProjectMedia
-          shots={getMedia(p)}
+          slides={getMedia(p)}
+          href={projectHref(p.slug)}
           color={p.color}
           priority={priority}
           sizes="(min-width: 1152px) 640px, (min-width: 768px) 58vw, 100vw"
@@ -146,10 +145,14 @@ function WorkCard({ project: p, priority }: { project: Project; priority: boolea
         </div>
 
         <h3 className="heading-6 sm:heading-5 mt-4 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] md:group-hover:translate-x-1">
-          {card.title}
+          {/* The whole card is this link's target area */}
+          <Link href={projectHref(p.slug)} className="after:absolute after:inset-0 after:rounded-3xl after:content-[''] focus-visible:outline-none focus-visible:after:[outline:2px_solid_var(--ink)] focus-visible:after:[outline-offset:3px]">
+            {card.title}
+          </Link>
         </h3>
         <p className="body-6 mt-3 text-muted">{card.body}</p>
 
+        <ProjectFacts project={p} className="mt-6" />
 
         <ProjectTags project={p} className="mt-6" />
 
@@ -158,7 +161,7 @@ function WorkCard({ project: p, priority }: { project: Project; priority: boolea
           <ArrowChip />
         </span>
       </div>
-    </Link>
+    </article>
   );
 }
 

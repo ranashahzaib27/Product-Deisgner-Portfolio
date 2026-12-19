@@ -9,7 +9,7 @@ import { projectHref } from "@/lib/links";
 import { FitImage } from "@/components/ui/FitImage";
 import { DubbixTiers } from "./DubbixTiers";
 import { Hotspots } from "./Hotspots";
-import { ScrollDepth } from "@/components/ui/ScrollScale";
+import { ParallaxFrame } from "@/components/ui/Parallax";
 import { ProgressNav } from "./ProgressNav";
 import { ThemeSweep } from "./ThemeSweep";
 
@@ -62,9 +62,9 @@ export function CaseStudy({ project: p }: { project: Project }) {
             <h1 className="heading-3 sm:heading-2 lg:heading-1 mt-3">{p.name}</h1>
             <p className="body-3 sm:title-2 mt-4 max-w-[680px]">{p.story?.title ?? p.subtitle}</p>
           </div>
-          <ScrollDepth className="relative aspect-[16/10] overflow-hidden rounded-xl sm:rounded-lg">
+          <ParallaxFrame depth={10} className="relative aspect-[16/10] rounded-xl sm:rounded-lg">
             <FitImage src={p.cover.src} alt={p.cover.alt} focus={p.cover.focus} priority sizes="(min-width: 1152px) 1120px, 100vw" />
-          </ScrollDepth>
+          </ParallaxFrame>
         </header>
       </ViewTransition>
 
