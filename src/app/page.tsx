@@ -4,6 +4,7 @@ import { Faq } from "@/components/home/Faq";
 import { FinalCta } from "@/components/home/FinalCta";
 import { Experience } from "@/components/home/Experience";
 import { Hero } from "@/components/home/Hero";
+import { RolesIPlay } from "@/components/home/RolesIPlay";
 import { Toolkit } from "@/components/home/Toolkit";
 import { Playground } from "@/components/home/Playground";
 import { WorkList } from "@/components/home/WorkList";
@@ -45,6 +46,7 @@ export default function Home() {
       <Tagline />
       <About />
       <WhatIBring />
+      <RolesIPlay />
       <HowIWork />
       <Toolkit />
       <Playground />
