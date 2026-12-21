@@ -1,8 +1,11 @@
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowChip } from "@/components/ui/ArrowChip";
 import { projectHref } from "@/lib/links";
-import { featured } from "@/lib/projects";
+import { featured, getProject } from "@/lib/projects";
+import { useVisitor } from "@/lib/visitor";
 import { hero } from "@/lib/site";
 
 /**
@@ -11,7 +14,8 @@ import { hero } from "@/lib/site";
  * way to get in touch.
  */
 export function HeroMiniCards() {
-  const p = featured[0];
+  const { start } = useVisitor();
+  const p = (start && getProject(start)) || featured[0];
   if (!p) return null;
   const open = hero.facts.find((f) => f.toLowerCase().startsWith("open to"));
   return (

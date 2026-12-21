@@ -1,5 +1,6 @@
 "use client";
 
+import { findSecret } from "@/lib/secrets";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -55,6 +56,9 @@ export function CommandMenuProvider({ children }: { children: ReactNode }) {
   const [isOpen, setOpen] = useState(false);
   const open = useCallback(() => setOpen(true), []);
   const close = useCallback(() => setOpen(false), []);
+  useEffect(() => {
+    if (isOpen) findSecret("command");
+  }, [isOpen]);
 
   // Ctrl+K or Cmd+K from anywhere
   useEffect(() => {

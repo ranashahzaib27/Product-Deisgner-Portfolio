@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { withBase } from "@/lib/base";
 import { useRef, useState } from "react";
 import { useReduced } from "@/lib/hooks";
+import { findSecret } from "@/lib/secrets";
 
 const mask = "[mask-image:linear-gradient(to_bottom,black_78%,transparent_100%)]";
 
@@ -24,6 +25,7 @@ export function HeroAvatar() {
     if (!v) return;
     v.currentTime = 0;
     setActive(true);
+    findSecret("wave");
     // Muted inline playback is allowed without a gesture; ignore an interrupted play()
     v.play().catch(() => setActive(false));
   };

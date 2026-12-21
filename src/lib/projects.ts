@@ -30,6 +30,7 @@ import dubbixStudioScreens from "@/assets/images/dubbix-studio-screens.webp";
 import qordenWebCover from "@/assets/images/qorden-web-cover.webp";
 import qordenWebHome from "@/assets/images/qorden-web-home.webp";
 import qordenWebHomeScroll from "@/assets/images/qorden-web-home-scroll.webp";
+import qordenWebPage from "@/assets/images/qorden-web-page.webp";
 import qordenWebSiteFlow from "@/assets/images/qorden-web-site-flow.webp";
 import qordenWebPlatform from "@/assets/images/qorden-web-platform.webp";
 import qordenWebQordenate from "@/assets/images/qorden-web-qordenate.webp";
@@ -43,6 +44,7 @@ import qordenWebContact from "@/assets/images/qorden-web-contact.webp";
 import kybCover from "@/assets/images/kyb-cover.webp";
 import kybHome from "@/assets/images/kyb-home.webp";
 import kybHomeScroll from "@/assets/images/kyb-home-scroll.webp";
+import kybPage from "@/assets/images/kyb-page.webp";
 import kybSiteFlow from "@/assets/images/kyb-site-flow.webp";
 import kybBusinessVerification from "@/assets/images/kyb-business-verification.webp";
 import kybUbo from "@/assets/images/kyb-ubo.webp";
@@ -182,6 +184,8 @@ export type Project = {
   meta: { label: string; value: string }[];
   sections: Section[];
   link?: { label: string; href: string };
+  /** A full page capture of the live site, browsed inside a window from the case study cover */
+  browse?: { page: StaticImageData; domain: string };
   /** Outcome led headline for the work list */
   headline: string;
   /** Short role label shown on cards */
@@ -1558,6 +1562,7 @@ const kyb: Project = {
     { label: "Industry", value: "Business verification, compliance" },
   ],
   link: { label: "thekyb.com", href: "https://thekyb.com/" },
+  browse: { page: kybPage, domain: "thekyb.com" },
   sections: [
     {
       id: "overview",
@@ -1771,6 +1776,7 @@ const qordenWebsite: Project = {
     { label: "Industry", value: "AI language technology" },
   ],
   link: { label: "qorden.ai", href: "https://qorden.ai/" },
+  browse: { page: qordenWebPage, domain: "qorden.ai" },
   sections: [
     {
       id: "overview",

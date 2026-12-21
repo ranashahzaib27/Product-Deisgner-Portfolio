@@ -7,12 +7,14 @@ import { useReduced } from "@/lib/hooks";
 import { useIntroDone } from "@/lib/intro";
 import { ease } from "@/lib/motion";
 import { hero, site } from "@/lib/site";
+import { useVisitor } from "@/lib/visitor";
 
 /** Hero copy: name and role, the headline, what I do now, and the two ways in. */
 export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; animate?: boolean }) {
   const reduced = useReduced();
   const ready = useIntroDone();
   const H = as;
+  const { company } = useVisitor();
 
   // Entrance, once on load: the heading rises line by line from masks, then
   // the rest fades up a little. Under reduced motion everything stands.
@@ -36,6 +38,16 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
 
   return (
     <div className="max-w-[680px]">
+      {company && (
+        <motion.p
+          initial={reduced ? false : { opacity: 0, y: 8, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.5, ease }}
+          className="title-4 mb-5 inline-flex items-center rounded-full bg-white px-4 py-2 text-black"
+        >
+          Hi, {company} team. Thanks for stopping by.
+        </motion.p>
+      )}
       <motion.p {...item(0)} data-wire="status" className="title-4 text-fg">
         {site.fullName}
         <span aria-hidden className="text-muted"> · </span>

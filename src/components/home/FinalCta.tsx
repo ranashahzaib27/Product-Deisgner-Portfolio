@@ -4,6 +4,7 @@ import { ArrowChip } from "@/components/ui/ArrowChip";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { ScrollScale } from "@/components/ui/ScrollScale";
 import { hiring, site } from "@/lib/site";
+import { HiringTitle } from "./HiringTitle";
 
 const linkedIn = site.socials.find((s) => s.label === "LinkedIn");
 
@@ -14,7 +15,7 @@ export function FinalCta() {
       <ScrollScale className="relative rounded-3xl border border-surface-3 bg-surface-1 p-6 sm:p-12">
         <div className="max-w-[680px]">
           <h2 id="hiring-title" className="heading-3 sm:heading-2 text-hero">
-            {hiring.title}
+            <HiringTitle fallback={hiring.title} />
           </h2>
           <p className="body-3 sm:title-2 mt-6 text-muted">{hiring.body}</p>
 

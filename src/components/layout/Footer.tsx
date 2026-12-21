@@ -3,6 +3,7 @@ import { ArrowChip } from "@/components/ui/ArrowChip";
 import { CopyEmailButton } from "@/components/ui/CopyEmailButton";
 import { site } from "@/lib/site";
 import { FooterName } from "./FooterName";
+import { SecretCount } from "./SecretCount";
 
 const linkedIn = site.socials.find((s) => s.label === "LinkedIn");
 
@@ -72,6 +73,7 @@ export function Footer() {
           </ul>
           <div className="caption-2 flex flex-wrap items-center gap-x-6 text-muted">
             <span>© 2026 {site.fullName}</span>
+            <SecretCount />
             <a href={`mailto:${site.email}`} className="inline-flex min-h-11 items-center hover:text-fg">
               Contact
             </a>

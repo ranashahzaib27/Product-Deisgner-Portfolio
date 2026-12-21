@@ -4,6 +4,7 @@ import { Moon, Sun } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "framer-motion";
 import { useReduced } from "@/lib/hooks";
 import { ease } from "@/lib/motion";
+import { findSecret } from "@/lib/secrets";
 import { toggleTheme, useTheme } from "@/lib/theme";
 
 /** Sun in dark mode, moon in light mode: the icon shows where the click takes you. */
@@ -16,7 +17,10 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   return (
     <button
       type="button"
-      onClick={toggleTheme}
+      onClick={() => {
+        toggleTheme();
+        findSecret("theme");
+      }}
       aria-label={`Switch to ${next} theme`}
       className={`relative inline-flex size-11 items-center justify-center overflow-hidden rounded-full text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 hover:text-fg ${className}`}
     >

@@ -10,6 +10,7 @@ import { FitImage } from "@/components/ui/FitImage";
 import { DubbixTiers } from "./DubbixTiers";
 import { Hotspots } from "./Hotspots";
 import { ParallaxFrame } from "@/components/ui/Parallax";
+import { SiteBrowser } from "./SiteBrowser";
 import { ProgressNav } from "./ProgressNav";
 import { ThemeSweep } from "./ThemeSweep";
 
@@ -28,6 +29,12 @@ export function CaseStudy({ project: p }: { project: Project }) {
     ],
   }));
   const sections = [...storySections, ...p.sections];
+
+  const coverFrame = (
+    <ParallaxFrame depth={10} className="relative aspect-[16/10] rounded-xl sm:rounded-lg">
+      <FitImage src={p.cover.src} alt={p.cover.alt} focus={p.cover.focus} priority sizes="(min-width: 1152px) 1120px, 100vw" />
+    </ParallaxFrame>
+  );
 
   return (
     <article className="mx-auto max-w-6xl px-6 pt-24 pb-24">
@@ -62,9 +69,13 @@ export function CaseStudy({ project: p }: { project: Project }) {
             <h1 className="heading-3 sm:heading-2 lg:heading-1 mt-3">{p.name}</h1>
             <p className="body-3 sm:title-2 mt-4 max-w-[680px]">{p.story?.title ?? p.subtitle}</p>
           </div>
-          <ParallaxFrame depth={10} className="relative aspect-[16/10] rounded-xl sm:rounded-lg">
-            <FitImage src={p.cover.src} alt={p.cover.alt} focus={p.cover.focus} priority sizes="(min-width: 1152px) 1120px, 100vw" />
-          </ParallaxFrame>
+          {p.browse && p.link ? (
+            <SiteBrowser page={p.browse.page} domain={p.browse.domain} href={p.link.href} cover={p.cover.src}>
+              {coverFrame}
+            </SiteBrowser>
+          ) : (
+            coverFrame
+          )}
         </header>
       </ViewTransition>
 

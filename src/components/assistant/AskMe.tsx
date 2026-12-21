@@ -1,5 +1,6 @@
 "use client";
 
+import { findSecret } from "@/lib/secrets";
 import { ArrowUp, ArrowUpRight, ChatCircleDots, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
@@ -28,6 +29,9 @@ export function AskMe() {
   const [ready, setReady] = useState(false);
   const [open, setOpen] = useState(false);
   const [footerVisible, setFooterVisible] = useState(false);
+  useEffect(() => {
+    if (open) findSecret("ask");
+  }, [open]);
   const [messages, setMessages] = useState<Message[]>([{ id: 0, from: "bot", text: greeting }]);
   const [chips, setChips] = useState<string[]>(starters);
   const [typing, setTyping] = useState(false);
