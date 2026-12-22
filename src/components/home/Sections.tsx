@@ -31,22 +31,27 @@ const services = [
   {
     art: "ux" as const,
     title: "Product design",
-    body: "Flows, screens and prototypes for AI and SaaS products, from mobile apps to team dashboards.",
+    body: "Flows, screens and prototypes for AI and SaaS products, on mobile and the web.",
   },
   {
-    art: "visual" as const,
+    art: "ai" as const,
     title: "AI interaction design",
-    body: "Making AI output easy to check: who is being translated, what a dub will cost, which moment a score came from.",
+    body: "Making AI output easy to check: who is being translated, what a dub will cost, and which moment a score came from.",
   },
   {
-    art: "brand" as const,
+    art: "system" as const,
     title: "Design systems",
-    body: "Shared components, every state and both themes, documented so engineers can build without guessing.",
+    body: "Shared components with every state, in light and dark themes, documented so engineers don’t have to guess.",
   },
   {
     art: "web" as const,
     title: "Product websites",
-    body: "Sites that explain a complex product plainly and put proof before promises.",
+    body: "Websites that explain a complex product in plain words and show the proof before the promise.",
+  },
+  {
+    art: "visual" as const,
+    title: "Visual communication",
+    body: "Brand identities, presentations and campaign visuals from my years in graphic design. It’s why my screens lead the eye to what matters first.",
   },
 ];
 
@@ -56,11 +61,19 @@ export function WhatIBring() {
       <SectionHeading
         id="bring-title"
         title="What I own"
-        intro="The parts of a product I take responsibility for, from the first flow to the specs engineers build from."
+        intro="The parts of a product I’m responsible for, from the first flow to the files engineers build from."
       />
-      <ul className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      {/* Five cards: three then two on wide screens, two by two on tablets with the last across */}
+      <ul className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
         {services.map((s, i) => (
-          <Reveal as="li" key={s.title} delay={i * 0.08} className="rounded-3xl border border-surface-3 p-6">
+          <Reveal
+            as="li"
+            key={s.title}
+            delay={i * 0.08}
+            className={`rounded-3xl border border-surface-3 p-6 ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${
+              i === services.length - 1 ? "sm:col-span-2" : ""
+            }`}
+          >
             <StepArt kind={s.art} />
             <h3 className="heading-6 mt-6">{s.title}</h3>
             <p className="body-6 mt-2 text-muted">{s.body}</p>

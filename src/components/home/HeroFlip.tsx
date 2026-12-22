@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { useReduced } from "@/lib/hooks";
 import { useIntroDone } from "@/lib/intro";
 
-/** The four things in "What I own", in the same order. */
-const owns = ["Product design", "AI interaction design", "Design systems", "Product websites"];
+/** The five things in "What I own", in the same order. */
+const owns = ["Product design", "AI interaction design", "Design systems", "Product websites", "Visual communication"];
 
 /**
  * A small desk calendar under the hero heading that flips through what I
