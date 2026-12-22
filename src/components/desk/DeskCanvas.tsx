@@ -13,6 +13,10 @@ type Props = {
   /** Screen to show (compact and still modes) */
   index: number;
   company?: string;
+  /** Phones and tablets: a lighter scene */
+  lite?: boolean;
+  /** Goes up by one for each press of the lamp button outside the canvas */
+  lampTaps?: number;
   onOpen: (slug: string) => void;
   onLamp: (on: boolean) => void;
   onReady: () => void;
@@ -25,7 +29,7 @@ type Props = {
  * never weighs on the first paint. It only draws while it is on screen and the
  * tab is visible.
  */
-export default function DeskCanvas({ mode, progress, index, company = "", onOpen, onLamp, onReady, onFail, className }: Props) {
+export default function DeskCanvas({ mode, progress, index, company = "", lite = false, lampTaps = 0, onOpen, onLamp, onReady, onFail, className }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useRef<DeskWorld | null>(null);
   // Callbacks change identity on every render; the world keeps the latest
@@ -42,6 +46,7 @@ export default function DeskCanvas({ mode, progress, index, company = "", onOpen
       w = new DeskWorld({
         canvas: el,
         mode,
+        lite,
         screens: deskScreens.map((s) => ({ ...s, urls: (Array.isArray(s.src) ? s.src : [s.src]).map(withBase) })),
         onOpen: (slug) => cbs.current.onOpen(slug),
         onLamp: (on) => cbs.current.onLamp(on),
@@ -81,7 +86,7 @@ export default function DeskCanvas({ mode, progress, index, company = "", onOpen
       w.dispose();
       world.current = null;
     };
-  }, [mode, progress]);
+  }, [mode, progress, lite]);
 
   useEffect(() => {
     const w = world.current;
@@ -90,6 +95,14 @@ export default function DeskCanvas({ mode, progress, index, company = "", onOpen
     if (mode !== "pinned") w.setPower(true);
     if (mode === "still") w.renderNow();
   }, [index, mode]);
+
+  // Each press of the lamp button is one tap on the lamp
+  const taps = useRef(lampTaps);
+  useEffect(() => {
+    if (lampTaps === taps.current) return;
+    taps.current = lampTaps;
+    world.current?.toggleLamp();
+  }, [lampTaps]);
 
   useEffect(() => {
     world.current?.setNote(company);

@@ -26,6 +26,8 @@ type Options = {
   onOpen?: (slug: string) => void;
   onLamp?: (on: boolean) => void;
   onReady?: () => void;
+  /** Phones and tablets: fewer pixels and particles, and touch never sways the camera */
+  lite?: boolean;
 };
 
 /* Layout, in metres */
@@ -431,7 +433,7 @@ export class DeskWorld {
   }
 
   private buildDust() {
-    const n = this.mode === "pinned" ? 140 : 60;
+    const n = this.opts.lite ? 50 : this.mode === "pinned" ? 140 : 60;
     const pos = new Float32Array(n * 3);
     this.dustSeeds = new Float32Array(n * 3);
     for (let k = 0; k < n * 3; k++) this.dustSeeds[k] = Math.random();
@@ -566,17 +568,52 @@ export class DeskWorld {
   /* Camera                                                              */
   /* ------------------------------------------------------------------ */
 
-  /** Distance from the glass at which the screen just covers the whole view. */
+  /**
+   * Where the push-in stops. On a wide view the screen covers the whole view.
+   * On a narrow or portrait view covering it would crop most of the screen
+   * away, so the screen fits the width exactly instead, sharp edge to edge.
+   */
   private fitDistance() {
     const f = THREE.MathUtils.degToRad(this.camera.fov) / 2;
     const byH = SCREEN.h / 2 / Math.tan(f);
     const byW = SCREEN.w / 2 / (Math.tan(f) * this.camera.aspect);
+    if (this.camera.aspect < 1.2) return byW;
     return Math.min(byH, byW) * 0.985;
+  }
+
+  /** Portrait: the monitor sits across the phone's width, the desk below it, the title above. */
+  private portraitPath(d: number) {
+    const Z = (k: number) => GLASS_Z + d * k;
+    return {
+      pos: [
+        new THREE.Vector3(0.55, 1.5, Z(1.9)),
+        new THREE.Vector3(0.3, 1.05, Z(1.45)),
+        new THREE.Vector3(-0.12, 0.86, Z(1.22)),
+        new THREE.Vector3(-0.24, 0.76, Z(1.16)),
+        new THREE.Vector3(0.06, 0.62, Z(1.07)),
+        new THREE.Vector3(SCREEN.x, SCREEN.y, Z(1)),
+      ],
+      tgt: [
+        new THREE.Vector3(0, 0.3, -0.1),
+        new THREE.Vector3(0, 0.38, -0.15),
+        new THREE.Vector3(0.01, 0.44, -0.2),
+        new THREE.Vector3(-0.02, 0.47, -0.22),
+        new THREE.Vector3(0, 0.53, -0.25),
+        new THREE.Vector3(SCREEN.x, SCREEN.y, GLASS_Z),
+      ],
+    };
   }
 
   private buildPath() {
     const d = this.fitDistance();
     const a = this.camera.aspect;
+    this.times = [0, 0.14, 0.4, 0.66, 0.84, 1];
+    if (a < 1) {
+      const p = this.portraitPath(d);
+      this.posCurve = new THREE.CatmullRomCurve3(p.pos, false, "centripetal");
+      this.tgtCurve = new THREE.CatmullRomCurve3(p.tgt, false, "centripetal");
+      return;
+    }
     // Narrower views stand further back so the whole desk still fits
     const back = a < 1.3 ? 1.25 : 1;
     const P = (x: number, y: number, z: number) => new THREE.Vector3(x * back, y, z * back);
@@ -596,7 +633,6 @@ export class DeskWorld {
       new THREE.Vector3(0, 0.53, -0.25),
       new THREE.Vector3(SCREEN.x, SCREEN.y, GLASS_Z),
     ];
-    this.times = [0, 0.14, 0.4, 0.66, 0.84, 1];
     this.posCurve = new THREE.CatmullRomCurve3(pos, false, "centripetal");
     this.tgtCurve = new THREE.CatmullRomCurve3(tgt, false, "centripetal");
   }
@@ -632,7 +668,8 @@ export class DeskWorld {
       cam.position.y += Math.sin(t * 0.6) * 0.008 * loose;
     } else {
       const a = cam.aspect;
-      const back = a < 1 ? 1.7 : a < 1.4 ? 1.3 : 1.05;
+      // The lens widens for narrow views (see resize), so these stay close to 1
+      const back = a < 1 ? 1.05 : a < 1.3 ? 1.1 : a < 1.4 ? 1.3 : 1.05;
       const sway = this.mode === "compact" ? Math.sin(t * 0.25) : 0;
       this.pointerS.x = damp(this.pointerS.x, this.pointer.x, 3, dt);
       this.pointerS.y = damp(this.pointerS.y, this.pointer.y, 3, dt);
@@ -651,6 +688,8 @@ export class DeskWorld {
   /* ------------------------------------------------------------------ */
 
   private onMove = (e: PointerEvent) => {
+    // A finger dragging to scroll should not swing the camera or hover anything
+    if (e.pointerType !== "mouse") return;
     const r = this.opts.canvas.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * 2 - 1;
     const y = -((e.clientY - r.top) / r.height) * 2 + 1;
@@ -700,10 +739,16 @@ export class DeskWorld {
     const c = this.opts.canvas;
     const w = c.clientWidth || 1;
     const h = c.clientHeight || 1;
-    const cap = this.mode === "pinned" ? 2 : 1.5;
+    const cap = this.opts.lite ? 1.5 : this.mode === "pinned" ? 2 : 1.5;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
+    // Portrait views widen the lens and push the fog back, so the desk still reads
+    const portrait = this.camera.aspect < 1;
+    this.camera.fov = portrait ? 50 : this.camera.aspect < 1.3 ? 38 : 32;
+    const fog = this.scene.fog as THREE.Fog;
+    fog.near = portrait ? 5 : 3.4;
+    fog.far = portrait ? 11 : 7.5;
     this.camera.updateProjectionMatrix();
     this.buildPath();
     this.needsFrame = true;

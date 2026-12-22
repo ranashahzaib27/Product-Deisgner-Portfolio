@@ -1,5 +1,6 @@
 "use client";
 
+import { Lightbulb } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useInView, useMotionValueEvent, useScroll, useTransform } from "framer-motion";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -10,7 +11,7 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { scrollToId, useLenis } from "@/components/layout/SmoothScroll";
 import { withBase } from "@/lib/base";
 import { DESK_CYCLE, deskScreens, firstSrc, screenAt } from "@/lib/desk";
-import { useMediaQuery, useReduced } from "@/lib/hooks";
+import { useMediaQuery, usePointerFine, useReduced } from "@/lib/hooks";
 import { projectHref } from "@/lib/links";
 import { ease } from "@/lib/motion";
 import { getProject } from "@/lib/projects";
@@ -25,19 +26,22 @@ const title = "Step inside the work";
 /**
  * A desk in 3D with real screens from the case studies on its monitor.
  *
- * Wide screens: the section holds still while the page scrolls. The camera
- * comes down to the desk, the screen powers on, the screens play one after
- * another as the camera moves round, and the last stretch pushes into the
- * glass until it fills the view. All of it runs back on the way up.
+ * Every screen size gets the same story: the section holds still while the
+ * page scrolls, the camera comes down to the desk, the screen powers on and
+ * plays the screens one after another, and the last stretch pushes into the
+ * glass. All of it runs back on the way up.
  *
- * Phones, tablets and reduced motion: a framed view of the same desk with a
- * button per screen. Reduced motion draws still frames only.
+ * - Desktop: the full scene, and the screen covers the view at the end.
+ * - Phones and tablets: a lighter scene (fewer pixels and particles), a
+ *   shorter scroll, and in portrait the monitor sits across the width and
+ *   the push-in ends with the screen edge to edge, so nothing is cropped.
+ *   Touch scrolls normally; the lamp has its own button.
+ * - Reduced motion, or no WebGL: a framed view with a button per screen.
  */
 export function DeskScene() {
   const reduced = useReduced();
-  const wide = useMediaQuery("(min-width: 1024px) and (min-height: 640px)");
   const [failed, setFailed] = useState(false);
-  if (wide && !reduced && !failed) return <PinnedDesk onFail={() => setFailed(true)} />;
+  if (!reduced && !failed) return <PinnedDesk onFail={() => setFailed(true)} />;
   return <FramedDesk still={reduced} failed={failed} onFail={() => setFailed(true)} />;
 }
 
@@ -51,6 +55,21 @@ function useDeskActions() {
   };
 }
 
+/** A small button that taps the lamp, for touch and keyboard. */
+function LampButton({ onPress }: { onPress: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      aria-label="Change the lamp colour"
+      className="title-4 inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-3 px-4 text-muted transition-colors hover:text-fg"
+    >
+      <Lightbulb aria-hidden size={18} />
+      Lamp
+    </button>
+  );
+}
+
 /* -------------------------------------------------------------------- */
 
 function PinnedDesk({ onFail }: { onFail: () => void }) {
@@ -59,9 +78,14 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
+  const [taps, setTaps] = useState(0);
   const { company } = useVisitor();
   const lenis = useLenis();
   const act = useDeskActions();
+  // Phones and tablets, or anything without a mouse, get the lighter scene and a shorter scroll
+  const wide = useMediaQuery("(min-width: 1024px) and (min-height: 640px)");
+  const fine = usePointerFine();
+  const lite = !(wide && fine);
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     const i = screenAt(v);
@@ -89,12 +113,42 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
   const screen = deskScreens[index];
   const project = getProject(screen.slug);
 
+  const marks = (horizontal: boolean) =>
+    deskScreens.map((s, i) => {
+      const on = i === index;
+      return (
+        <li key={s.slug}>
+          <button
+            type="button"
+            onClick={() => goTo(i)}
+            aria-current={on || undefined}
+            aria-label={`Show ${getProject(s.slug)?.name ?? s.slug}`}
+            className={`flex items-center justify-center ${horizontal ? "h-11 w-8" : "size-11"}`}
+          >
+            <span
+              className={`block rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                horizontal ? (on ? "h-1.5 w-5" : "size-1.5") : on ? "h-6 w-1.5" : "size-1.5"
+              } ${on ? "bg-white" : "bg-white/40 hover:bg-white/70"}`}
+            />
+          </button>
+        </li>
+      );
+    });
+
   return (
-    <section ref={ref} aria-labelledby="desk-title" className="theme-dark relative bg-bg" style={{ height: "380vh" }}>
-      <div className="sticky top-0 h-dvh overflow-hidden">
+    <section
+      ref={ref}
+      aria-labelledby="desk-title"
+      className="theme-dark relative bg-bg"
+      style={{ height: lite ? "300svh" : "380vh" }}
+    >
+      {/* svh, not dvh: a phone's address bar showing and hiding must not resize the scene */}
+      <div className="sticky top-0 h-svh overflow-hidden">
         {near && (
           <DeskCanvas
             mode="pinned"
+            lite={lite}
+            lampTaps={taps}
             progress={scrollYProgress}
             index={index}
             company={company}
@@ -116,12 +170,12 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
 
         <motion.div
           style={{ opacity: introOpacity, y: introY }}
-          className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-7xl px-6 pt-28"
+          className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-7xl px-6 pt-36 sm:pt-28"
         >
-          <h2 id="desk-title" className="heading-3 lg:heading-2 max-w-[560px] pb-[0.08em]">
+          <h2 id="desk-title" className="heading-4 sm:heading-3 lg:heading-2 max-w-[560px] pb-[0.08em]">
             {title}
           </h2>
-          <p className="body-3 mt-4 max-w-[440px] text-muted">
+          <p className="body-6 sm:body-3 mt-3 max-w-[440px] text-muted sm:mt-4">
             Real screens from my case studies, on my desk. Keep scrolling and the screen comes to you.
           </p>
         </motion.div>
@@ -133,12 +187,20 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
           Scroll to sit down
         </motion.p>
 
-        {/* What is on the glass now */}
-        <motion.div style={{ opacity: captionOpacity }} className="absolute bottom-8 left-6 xl:left-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]">
-          <div className="w-[320px] rounded-2xl border border-surface-3 bg-surface-1/80 p-4 backdrop-blur-md">
-            <p className="caption-2 text-muted" aria-live="polite">
-              On screen, {index + 1} of {deskScreens.length}
-            </p>
+        {/* What is on the glass now: full width along the foot on phones, a card at the left on desktop */}
+        <motion.div
+          style={{ opacity: captionOpacity }}
+          className="absolute inset-x-4 bottom-4 sm:inset-x-auto sm:bottom-8 sm:left-6 xl:left-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]"
+        >
+          <div className="rounded-2xl border border-surface-3 bg-surface-1/85 p-4 backdrop-blur-md sm:w-[340px]">
+            <div className="flex items-center justify-between gap-2">
+              <p className="caption-2 text-muted" aria-live="polite">
+                On screen, {index + 1} of {deskScreens.length}
+              </p>
+              <ol aria-label="Screens" className="-my-3 -mr-2 flex lg:hidden">
+                {marks(true)}
+              </ol>
+            </div>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={screen.slug}
@@ -151,42 +213,23 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
                 <p className="body-6 mt-1 text-muted">{screen.caption}</p>
               </motion.div>
             </AnimatePresence>
-            <Link
-              href={projectHref(screen.slug)}
-              className="group title-4 mt-3 inline-flex min-h-11 items-center gap-2"
-            >
-              Open the case study
-              <ArrowChip />
-            </Link>
+            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+              <Link href={projectHref(screen.slug)} className="group title-4 inline-flex min-h-11 items-center gap-2">
+                Open the case study
+                <ArrowChip />
+              </Link>
+              <LampButton onPress={() => setTaps((t) => t + 1)} />
+            </div>
           </div>
         </motion.div>
 
-        {/* One mark per screen, to jump straight to it */}
+        {/* Desktop: one mark per screen down the right edge */}
         <motion.ol
           style={{ opacity: captionOpacity }}
           aria-label="Screens"
-          className="absolute top-1/2 right-6 flex -translate-y-1/2 flex-col gap-1"
+          className="absolute top-1/2 right-6 hidden -translate-y-1/2 flex-col gap-1 lg:flex"
         >
-          {deskScreens.map((s, i) => {
-            const on = i === index;
-            return (
-              <li key={s.slug}>
-                <button
-                  type="button"
-                  onClick={() => goTo(i)}
-                  aria-current={on || undefined}
-                  aria-label={`Show ${getProject(s.slug)?.name ?? s.slug}`}
-                  className="flex size-11 items-center justify-center"
-                >
-                  <span
-                    className={`block w-1.5 rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      on ? "h-6 bg-white" : "h-1.5 bg-white/40 hover:bg-white/70"
-                    }`}
-                  />
-                </button>
-              </li>
-            );
-          })}
+          {marks(false)}
         </motion.ol>
 
         <a
@@ -195,7 +238,7 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
             e.preventDefault();
             scrollToId(lenis, "work");
           }}
-          className="caption-1 absolute right-6 bottom-8 inline-flex min-h-11 items-center rounded-full border border-surface-3 bg-surface-1/70 px-4 text-muted backdrop-blur-md transition-colors hover:text-fg"
+          className="caption-1 absolute top-20 right-4 inline-flex min-h-11 items-center rounded-full border border-surface-3 bg-surface-1/70 px-4 text-muted backdrop-blur-md transition-colors hover:text-fg sm:top-auto sm:right-6 sm:bottom-8"
         >
           Skip to the work
         </a>
@@ -212,6 +255,7 @@ function FramedDesk({ still, failed, onFail }: { still: boolean; failed: boolean
   const inView = useInView(box, { amount: 0.4 });
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState(false);
+  const [taps, setTaps] = useState(0);
   const { company } = useVisitor();
   const act = useDeskActions();
 
@@ -248,6 +292,8 @@ function FramedDesk({ still, failed, onFail }: { still: boolean; failed: boolean
           near && (
             <DeskCanvas
               mode={still ? "still" : "compact"}
+              lite
+              lampTaps={taps}
               index={index}
               company={company}
               onOpen={act.open}
@@ -283,6 +329,7 @@ function FramedDesk({ still, failed, onFail }: { still: boolean; failed: boolean
             </button>
           );
         })}
+        {!failed && <LampButton onPress={() => setTaps((t) => t + 1)} />}
         <Link href={projectHref(screen.slug)} className="group title-4 ml-auto inline-flex min-h-11 items-center gap-2">
           Open {project?.name}
           <ArrowChip />
