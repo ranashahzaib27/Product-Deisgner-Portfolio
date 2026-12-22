@@ -72,6 +72,27 @@ function LampButton({ onPress }: { onPress: () => void }) {
   );
 }
 
+/** One project in the card's row of steps: full once passed, filling while on screen. */
+function Step({ i, n, through, on, onGo }: { i: number; n: number; through: MotionValue<number>; on: boolean; onGo: () => void }) {
+  const fill = useTransform(through, (v) => Math.min(1, Math.max(0, v * n - i)));
+  const name = getProject(deskScreens[i].slug)?.name ?? deskScreens[i].slug;
+  return (
+    <li className="flex-1">
+      <button
+        type="button"
+        onClick={onGo}
+        aria-current={on || undefined}
+        aria-label={`Show ${name}`}
+        className="group flex h-8 w-full items-center"
+      >
+        <span className="h-1 w-full overflow-hidden rounded-full bg-surface-3 transition-[height] duration-300 group-hover:h-1.5">
+          <motion.span className="block h-full origin-left rounded-full bg-white" style={{ scaleX: fill }} />
+        </span>
+      </button>
+    </li>
+  );
+}
+
 /** One word of the title, rising out of its line as the section scrolls into view. */
 function RiseWord({ word, i, of, progress }: { word: string; i: number; of: number; progress: MotionValue<number> }) {
   const start = 0.35 + (i / of) * 0.35;
@@ -94,7 +115,6 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
-  const [taps, setTaps] = useState(0);
   const { company } = useVisitor();
   const lenis = useLenis();
   const act = useDeskActions();
@@ -136,28 +156,6 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
   const screen = deskScreens[index];
   const project = getProject(screen.slug);
 
-  const marks = (horizontal: boolean) =>
-    deskScreens.map((s, i) => {
-      const on = i === index;
-      return (
-        <li key={s.slug}>
-          <button
-            type="button"
-            onClick={() => goTo(i)}
-            aria-current={on || undefined}
-            aria-label={`Show ${getProject(s.slug)?.name ?? s.slug}`}
-            className={`flex items-center justify-center ${horizontal ? "h-11 w-8" : "size-11"}`}
-          >
-            <span
-              className={`block rounded-full transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                horizontal ? (on ? "h-1.5 w-5" : "size-1.5") : on ? "h-6 w-1.5" : "size-1.5"
-              } ${on ? "bg-white" : "bg-white/40 hover:bg-white/70"}`}
-            />
-          </button>
-        </li>
-      );
-    });
-
   return (
     <section
       ref={ref}
@@ -172,7 +170,6 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
             mode="pinned"
             lite={lite}
             light={light}
-            lampTaps={taps}
             progress={scrollYProgress}
             index={index}
             company={company}
@@ -203,7 +200,7 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
             ))}
           </h2>
           <p className="body-6 sm:body-3 mt-3 max-w-[440px] text-muted sm:mt-4">
-            Real screens from my case studies, on my desk. Keep scrolling, and try tapping the lamp, the calendar or the mug.
+            Real screens from my case studies, on my desk. Scroll to sit down, drag to look around, and tap any glowing dot.
           </p>
         </motion.div>
         <motion.p
@@ -235,9 +232,6 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
                 </span>
                 <span aria-hidden>/ {String(deskScreens.length).padStart(2, "0")}</span>
               </p>
-              <ol aria-label="Screens" className="-my-3 -mr-2 flex lg:hidden">
-                {marks(true)}
-              </ol>
             </div>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
@@ -251,27 +245,18 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
                 <p className="body-6 mt-1 text-muted">{screen.caption}</p>
               </motion.div>
             </AnimatePresence>
-            <div aria-hidden className="mt-3 h-0.5 overflow-hidden rounded-full bg-surface-3">
-              <motion.div className="h-full origin-left rounded-full bg-white" style={{ scaleX: through }} />
-            </div>
-            <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
-              <Link href={projectHref(screen.slug)} className="group title-4 inline-flex min-h-11 items-center gap-2">
-                Open the case study
-                <ArrowChip />
-              </Link>
-              <LampButton onPress={() => setTaps((t) => t + 1)} />
-            </div>
+            {/* One step per project: done ones full, the current one filling as you scroll. Tap one to go to it */}
+            <ol aria-label="Projects" className="mt-2 -mb-1 flex gap-1">
+              {deskScreens.map((s, i) => (
+                <Step key={s.slug} i={i} n={deskScreens.length} through={through} on={i === index} onGo={() => goTo(i)} />
+              ))}
+            </ol>
+            <Link href={projectHref(screen.slug)} className="group title-4 mt-1 inline-flex min-h-11 items-center gap-2">
+              Open the case study
+              <ArrowChip />
+            </Link>
           </div>
         </motion.div>
-
-        {/* Desktop: one mark per screen down the right edge */}
-        <motion.ol
-          style={{ opacity: captionOpacity }}
-          aria-label="Screens"
-          className="absolute top-1/2 right-6 hidden -translate-y-1/2 flex-col gap-1 lg:flex"
-        >
-          {marks(false)}
-        </motion.ol>
 
         <a
           href="#work"
@@ -279,7 +264,7 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
             e.preventDefault();
             scrollToId(lenis, "work");
           }}
-          className="caption-1 absolute top-20 right-4 inline-flex min-h-11 items-center rounded-full border border-surface-3 bg-surface-1/70 px-4 text-muted backdrop-blur-md transition-colors hover:text-fg sm:top-auto sm:right-6 sm:bottom-8"
+          className="caption-1 absolute top-20 right-4 inline-flex min-h-11 items-center px-2 text-muted underline-offset-4 transition-colors hover:text-fg hover:underline sm:top-auto sm:right-6 sm:bottom-8"
         >
           Skip to the work
         </a>

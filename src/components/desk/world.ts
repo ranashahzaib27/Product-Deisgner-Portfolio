@@ -19,7 +19,10 @@ import { lampColors, type DeskScreen } from "@/lib/desk";
 export type DeskMode = "pinned" | "compact" | "still";
 
 /** The things on the desk that answer a tap. */
-type Hit = "screen" | "lamp" | "calendar" | "keyboard" | "mug";
+export type Hit = "screen" | "lamp" | "calendar" | "keyboard" | "mug";
+
+/** Where a tappable thing sits on the canvas this frame, in CSS pixels. */
+export type Spot = { kind: Hit; x: number; y: number; show: boolean };
 
 type Options = {
   canvas: HTMLCanvasElement;
@@ -30,6 +33,10 @@ type Options = {
   onLamp?: (on: boolean) => void;
   /** The desk calendar was tapped: move on to the next screen */
   onNext?: () => void;
+  /** Each frame: where the tappable things are, for the dots and labels drawn over the canvas */
+  onSpots?: (spots: Spot[]) => void;
+  /** The mouse moved onto or off a tappable thing */
+  onHover?: (kind: Hit | null) => void;
   onReady?: () => void;
   /** Phones and tablets: fewer pixels and particles, and touch never sways the camera */
   lite?: boolean;
@@ -164,11 +171,26 @@ export class DeskWorld {
   private lampIndex = 0;
   private lampNow = new THREE.Color(lampColors[0]);
   private lampTo = new THREE.Color(lampColors[0]);
-  private note!: THREE.Mesh;
-  private noteText = "";
 
   /* Props that drop onto the desk as the section scrolls in, and lift under the mouse */
-  private props: { obj: THREE.Object3D; base: THREE.Vector3; at: number; kind: Hit | null; lift: number }[] = [];
+  private props: {
+    obj: THREE.Object3D;
+    base: THREE.Vector3;
+    at: number;
+    kind: Hit | null;
+    lift: number;
+    shadow: THREE.Mesh;
+    landed: number;
+  }[] = [];
+  private shadowMats: THREE.MeshBasicMaterial[] = [];
+
+  /* Drag to look around */
+  private dragging = false;
+  private dragX0 = 0;
+  private dragMoved = false;
+  private orbit = 0;
+  private orbitTo = 0;
+  private spots: Spot[] = [];
   private assembled = 0;
 
   /* Lamp pull cord */
@@ -258,6 +280,7 @@ export class DeskWorld {
     foot.position.set(0, 0.007, SCREEN.z - 0.06);
     monitor.add(bezel, housing, neck, foot);
     s.add(monitor);
+    this.contactShadow(0, SCREEN.z - 0.06, 0.62, 0.42);
 
     this.screenMat = new THREE.ShaderMaterial({
       vertexShader: screenVert,
@@ -303,7 +326,6 @@ export class DeskWorld {
     this.buildMug(matte);
     this.buildSketchbook(matte);
     this.buildLamp(matte, alu);
-    this.buildNote();
     this.buildDust();
 
     // Mouse
@@ -312,13 +334,28 @@ export class DeskWorld {
     mouse.position.set(0.5, 0.012, 0.38);
     mouse.rotation.y = -0.12;
     s.add(mouse);
-    this.addProp(mouse, 0.012, null);
+    this.addProp(mouse, 0.012, null, [0.12, 0.17]);
     this.buildCalendar(matte);
   }
 
-  private addProp(obj: THREE.Object3D, at: number, kind: Hit | null) {
-    this.props.push({ obj, base: obj.position.clone(), at, kind, lift: 0 });
+  private addProp(obj: THREE.Object3D, at: number, kind: Hit | null, shadow: [number, number] = [0.2, 0.2]) {
+    const s = this.contactShadow(obj.position.x, obj.position.z, shadow[0], shadow[1], obj.rotation.y);
+    this.props.push({ obj, base: obj.position.clone(), at, kind, lift: 0, shadow: s, landed: 0 });
     obj.userData.hit = kind;
+  }
+
+  /** A soft dark patch on the desk under a thing, so it sits on the desk instead of floating. */
+  private contactShadow(x: number, z: number, w: number, d: number, rotY = 0) {
+    const mat = new THREE.MeshBasicMaterial({ map: shadowBlob(), color: 0x000000, transparent: true, depthWrite: false, opacity: 0.55 });
+    this.shadowMats.push(mat);
+    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
+    // Laid flat, then turned to match the thing above it
+    m.rotation.set(-Math.PI / 2, rotY, 0, "YXZ");
+    m.scale.set(w, d, 1);
+    m.position.set(x, 0.0015, z);
+    m.renderOrder = 1;
+    this.scene.add(m);
+    return m;
   }
 
   /** A desk calendar whose page shows the project on the screen, and flips over when it changes. */
@@ -364,7 +401,7 @@ export class DeskWorld {
       face.add(r);
     }
     this.scene.add(g);
-    this.addProp(g, 0.044, "calendar");
+    this.addProp(g, 0.044, "calendar", [0.28, 0.18]);
   }
 
   private buildKeyboard(matte: (c: string, r?: number, m?: number) => THREE.MeshStandardMaterial) {
@@ -401,7 +438,7 @@ export class DeskWorld {
     kb.add(mesh);
     this.keys = { mesh, base: base4, press: new Float32Array(i) };
     this.scene.add(kb);
-    this.addProp(kb, 0.004, "keyboard");
+    this.addProp(kb, 0.004, "keyboard", [0.82, 0.36]);
   }
 
   private buildMug(matte: (c: string, r?: number, m?: number) => THREE.MeshStandardMaterial) {
@@ -426,7 +463,7 @@ export class DeskWorld {
     coffee.position.y = 0.085;
     mug.add(body, handle, coffee);
     this.scene.add(mug);
-    this.addProp(mug, 0.02, "mug");
+    this.addProp(mug, 0.02, "mug", [0.17, 0.17]);
 
     // Steam: soft points that rise, sway and fade
     const n = 26;
@@ -469,7 +506,7 @@ export class DeskWorld {
     pencil.position.set(0.2, 0.006, 0.02);
     book.add(cover, paper, pencil);
     this.scene.add(book);
-    this.addProp(book, 0.028, null);
+    this.addProp(book, 0.028, null, [0.44, 0.34]);
   }
 
   private buildLamp(
@@ -512,7 +549,7 @@ export class DeskWorld {
     g.add(base, arm1, joint, arm2, head, this.cord);
     this.lampGroup = g;
     this.scene.add(g);
-    this.addProp(g, 0.036, "lamp");
+    this.addProp(g, 0.036, "lamp", [0.26, 0.26]);
 
     this.lamp = new THREE.SpotLight(0xffe9cf, 6, 3.2, 0.62, 0.65, 1.6);
     const hw = new THREE.Vector3();
@@ -523,18 +560,8 @@ export class DeskWorld {
     this.scene.add(this.lamp, this.lamp.target);
   }
 
-  private buildNote() {
-    const geo = new THREE.PlaneGeometry(0.11, 0.11);
-    const mat = new THREE.MeshStandardMaterial({ roughness: 0.85, color: 0xffffff });
-    this.note = new THREE.Mesh(geo, mat);
-    this.note.position.set(SCREEN.x + SCREEN.w / 2 - 0.02, SCREEN.y - SCREEN.h / 2 - 0.005, GLASS_Z + 0.004);
-    this.note.rotation.z = 0.09;
-    this.scene.add(this.note);
-    this.setNote("");
-  }
-
   private buildDust() {
-    const n = this.opts.lite ? 50 : this.mode === "pinned" ? 140 : 60;
+    const n = this.opts.lite ? 30 : this.mode === "pinned" ? 70 : 40;
     const pos = new Float32Array(n * 3);
     this.dustSeeds = new Float32Array(n * 3);
     for (let k = 0; k < n * 3; k++) this.dustSeeds[k] = Math.random();
@@ -675,19 +702,14 @@ export class DeskWorld {
     const dust = this.dust.material as THREE.PointsMaterial;
     dust.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
     dust.needsUpdate = true;
+    this.shadowMats.forEach((m) => (m.opacity = light ? 0.32 : 0.55));
     this.needsFrame = true;
     if (!this.running) this.frame(0);
   }
 
+  /** Kept for callers; the greeting now lives in the card beside the desk. */
   setNote(company: string) {
-    const text = company ? `Hi ${company}! Tap the lamp` : "Tap the lamp";
-    if (text === this.noteText) return;
-    this.noteText = text;
-    const mat = this.note.material as THREE.MeshStandardMaterial;
-    mat.map?.dispose();
-    mat.map = noteTexture(text);
-    mat.needsUpdate = true;
-    this.needsFrame = true;
+    void company;
   }
 
   /** Each tap moves the lamp to its next colour; after the last colour it goes off, and the next tap starts over. */
@@ -827,6 +849,17 @@ export class DeskWorld {
       );
       this.look.set(0, 0.4, -0.12);
     }
+    // Drag to look around: the camera swings round the desk and springs back on release
+    this.orbit = damp(this.orbit, this.orbitTo, this.dragging ? 10 : 4, dt);
+    const swing = this.mode === "pinned" ? this.orbit * (1 - smooth(0.78, 0.94, this.shown)) : this.orbit;
+    if (Math.abs(swing) > 1e-4) {
+      const dx = cam.position.x - this.look.x;
+      const dz = cam.position.z - this.look.z;
+      const c = Math.cos(swing);
+      const sn = Math.sin(swing);
+      cam.position.x = this.look.x + dx * c + dz * sn;
+      cam.position.z = this.look.z - dx * sn + dz * c;
+    }
     cam.lookAt(this.look);
   }
 
@@ -834,7 +867,28 @@ export class DeskWorld {
   /* Pointer                                                             */
   /* ------------------------------------------------------------------ */
 
+  private onDown = (e: PointerEvent) => {
+    if (this.mode === "still") return;
+    this.dragging = true;
+    this.dragMoved = false;
+    this.dragX0 = e.clientX;
+  };
+
+  private onUp = () => {
+    if (!this.dragging) return;
+    this.dragging = false;
+    this.orbitTo = 0;
+    this.opts.canvas.style.cursor = this.hovering ? "pointer" : "grab";
+  };
+
   private onMove = (e: PointerEvent) => {
+    if (this.dragging) {
+      const dx = e.clientX - this.dragX0;
+      if (Math.abs(dx) > 6) this.dragMoved = true;
+      const w = this.opts.canvas.clientWidth || 1;
+      this.orbitTo = Math.max(-0.5, Math.min(0.5, (dx / w) * 1.6));
+      if (this.dragMoved) this.opts.canvas.style.cursor = "grabbing";
+    }
     // A finger dragging to scroll should not swing the camera or hover anything
     if (e.pointerType !== "mouse") return;
     const r = this.opts.canvas.getBoundingClientRect();
@@ -844,27 +898,40 @@ export class DeskWorld {
     const hit = this.pick(x, y);
     if (hit !== this.hovering) {
       this.hovering = hit;
-      this.opts.canvas.style.cursor = hit ? "pointer" : "";
+      if (!this.dragging) this.opts.canvas.style.cursor = hit ? "pointer" : "grab";
+      this.opts.onHover?.(hit);
     }
     this.needsFrame = true;
   };
 
   private onLeave = () => {
     this.pointer.set(0, 0);
+    if (this.hovering) this.opts.onHover?.(null);
     this.hovering = null;
-    this.opts.canvas.style.cursor = "";
+    this.onUp();
   };
 
   private onClick = (e: MouseEvent) => {
+    // The end of a drag is not a tap
+    if (this.dragMoved) {
+      this.dragMoved = false;
+      return;
+    }
     const r = this.opts.canvas.getBoundingClientRect();
     const hit = this.pick(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    if (hit === "lamp") this.toggleLamp();
-    else if (hit === "screen" && this.power > 0.5) this.opts.onOpen?.(this.opts.screens[this.current].slug);
-    else if (hit === "calendar") this.opts.onNext?.();
-    else if (hit === "keyboard") this.burst = 1.4;
-    else if (hit === "mug") this.puff = 1.6;
-    if (hit) this.needsFrame = true;
+    if (hit) this.act(hit);
   };
+
+  /** What a tap on each thing does. The dots over the canvas call this too. */
+  act(kind: Hit) {
+    if (kind === "lamp") this.toggleLamp();
+    else if (kind === "screen" && this.power > 0.5) this.opts.onOpen?.(this.opts.screens[this.current].slug);
+    else if (kind === "calendar") this.opts.onNext?.();
+    else if (kind === "keyboard") this.burst = 1.4;
+    else if (kind === "mug") this.puff = 1.6;
+    this.needsFrame = true;
+    if (!this.running) this.frame(0);
+  }
 
   private pick(x: number, y: number): Hit | null {
     this.ray.setFromCamera(new THREE.Vector2(x, y), this.camera);
@@ -881,7 +948,11 @@ export class DeskWorld {
     const c = this.opts.canvas;
     c.addEventListener("pointermove", this.onMove);
     c.addEventListener("pointerleave", this.onLeave);
+    c.addEventListener("pointerdown", this.onDown);
+    window.addEventListener("pointerup", this.onUp);
+    window.addEventListener("pointercancel", this.onUp);
     c.addEventListener("click", this.onClick);
+    if (this.mode !== "still") c.style.cursor = "grab";
   }
 
   /* ------------------------------------------------------------------ */
@@ -1004,7 +1075,37 @@ export class DeskWorld {
 
     this.placeCamera(animate ? dt : 1, t);
     this.renderer.render(this.scene, this.camera);
+    this.reportSpots();
     this.needsFrame = false;
+  }
+
+  private spotAt = new THREE.Vector3();
+  /** Where each tappable thing is on the canvas, for the dots drawn over it. */
+  private reportSpots() {
+    if (!this.opts.onSpots) return;
+    const w = this.opts.canvas.clientWidth;
+    const h = this.opts.canvas.clientHeight;
+    // No dots while the desk is still being set, or once the screen fills the view
+    const calm = this.mode !== "pinned" || (this.shown > 0.12 && this.shown < 0.8);
+    const anchor: Record<Hit, [THREE.Object3D | null, number, number, number]> = {
+      screen: [null, SCREEN.x + SCREEN.w * 0.36, SCREEN.y + SCREEN.h * 0.36, GLASS_Z],
+      lamp: [this.lampGroup, -0.31, 0.62, 0.15],
+      calendar: [this.props.find((p) => p.kind === "calendar")?.obj ?? null, 0, 0.16, 0.02],
+      mug: [this.props.find((p) => p.kind === "mug")?.obj ?? null, 0, 0.14, 0],
+      keyboard: [this.props.find((p) => p.kind === "keyboard")?.obj ?? null, 0.2, 0.04, 0],
+    };
+    this.spots = (Object.keys(anchor) as Hit[]).map((kind) => {
+      const [obj, x, y, z] = anchor[kind];
+      this.spotAt.set(x, y, z);
+      if (obj) obj.localToWorld(this.spotAt);
+      const landed = kind === "screen" ? this.power : (this.props.find((p) => p.obj === obj)?.landed ?? 1);
+      this.spotAt.project(this.camera);
+      const sx = ((this.spotAt.x + 1) / 2) * w;
+      const sy = ((1 - this.spotAt.y) / 2) * h;
+      const inView = this.spotAt.z < 1 && sx > 16 && sx < w - 16 && sy > 16 && sy < h - 16;
+      return { kind, x: sx, y: sy, show: calm && inView && landed > 0.95 };
+    });
+    this.opts.onSpots(this.spots);
   }
 
   private tickKeys(dt: number) {
@@ -1063,6 +1164,11 @@ export class DeskWorld {
       p.lift = dt >= 1 ? target : damp(p.lift, target, 12, dt);
       p.obj.position.set(p.base.x, p.base.y + (1 - e) * 0.35 + p.lift, p.base.z);
       p.obj.visible = local > 0.001 || p.at === 0;
+      p.landed = local;
+      // The shadow darkens and tightens as the thing comes down; a lifted thing casts a softer one
+      const sh = Math.min(1, local * 1.2) * (1 - p.lift * 18);
+      (p.shadow.material as THREE.MeshBasicMaterial).opacity = (this.light ? 0.32 : 0.55) * sh;
+      p.shadow.visible = local > 0.01;
     }
     // Cord: pulled down for a moment, then springs back and wobbles to rest
     const since = t - this.cordPulled;
@@ -1108,6 +1214,9 @@ export class DeskWorld {
     c.removeEventListener("pointermove", this.onMove);
     c.removeEventListener("pointerleave", this.onLeave);
     c.removeEventListener("click", this.onClick);
+    c.removeEventListener("pointerdown", this.onDown);
+    window.removeEventListener("pointerup", this.onUp);
+    window.removeEventListener("pointercancel", this.onUp);
     this.scene.traverse((o) => {
       const mesh = o as THREE.Mesh;
       mesh.geometry?.dispose();
@@ -1151,37 +1260,6 @@ function softDot() {
 
 const fontFamily = () =>
   (typeof document !== "undefined" && getComputedStyle(document.body).fontFamily) || "system-ui, sans-serif";
-
-/** A sticky note on the bezel, written in the site's own type. */
-function noteTexture(text: string) {
-  const { c, g } = canvas2d(256, 256);
-  g.fillStyle = "#f1dd78";
-  g.fillRect(0, 0, 256, 256);
-  // A slightly darker strip where it is stuck down
-  g.fillStyle = "rgba(0,0,0,0.06)";
-  g.fillRect(0, 0, 256, 44);
-  g.fillStyle = "#2a2618";
-  g.textAlign = "center";
-  g.textBaseline = "middle";
-  const words = text.split(" ");
-  const lines: string[] = [];
-  let line = "";
-  g.font = `600 34px ${fontFamily()}`;
-  for (const w of words) {
-    const tryLine = line ? `${line} ${w}` : w;
-    if (g.measureText(tryLine).width > 210 && line) {
-      lines.push(line);
-      line = w;
-    } else line = tryLine;
-  }
-  lines.push(line);
-  const top = 150 - ((lines.length - 1) * 40) / 2;
-  lines.slice(0, 4).forEach((l, i) => g.fillText(l, 128, top + i * 40));
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
 
 /** A page of the sketchbook: a dotted grid and a quick wireframe of a screen and a flow. */
 function sketchTexture() {
@@ -1281,4 +1359,19 @@ function calendarPage(name: string, sub: string, n: number, of: number) {
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = 4;
   return t;
+}
+
+let blob: THREE.Texture | null = null;
+/** A soft round shadow, dark in the middle and fading to nothing at the edge. */
+function shadowBlob() {
+  if (blob) return blob;
+  const { c, g } = canvas2d(128, 128);
+  const grad = g.createRadialGradient(64, 64, 6, 64, 64, 64);
+  grad.addColorStop(0, "rgba(0,0,0,1)");
+  grad.addColorStop(0.5, "rgba(0,0,0,0.45)");
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 128, 128);
+  blob = new THREE.CanvasTexture(c);
+  return blob;
 }
