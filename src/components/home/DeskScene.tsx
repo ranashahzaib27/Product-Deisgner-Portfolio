@@ -7,7 +7,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowChip } from "@/components/ui/ArrowChip";
-import { Rolling } from "@/components/ui/Rolling";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { scrollToId, useLenis } from "@/components/layout/SmoothScroll";
 import { withBase } from "@/lib/base";
@@ -18,7 +17,6 @@ import { ease } from "@/lib/motion";
 import { getProject } from "@/lib/projects";
 import { findSecret } from "@/lib/secrets";
 import { useTheme } from "@/lib/theme";
-import { useVisitor } from "@/lib/visitor";
 
 // three.js arrives in its own chunk, only when the desk is close to the view
 const DeskCanvas = dynamic(() => import("@/components/desk/DeskCanvas"), { ssr: false });
@@ -26,7 +24,7 @@ const DeskCanvas = dynamic(() => import("@/components/desk/DeskCanvas"), { ssr: 
 const title = "Step inside the work";
 
 /**
- * A desk in 3D with real screens from the case studies on its monitor.
+ * A desk in 3D that you can use, with real screens from the case studies on its monitor.
  *
  * Every screen size gets the same story: the section holds still while the
  * page scrolls, the camera comes down to the desk, the screen powers on and
@@ -115,7 +113,6 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
   const { scrollYProgress } = useScroll({ target: ref, offset: ["start start", "end end"] });
   const [index, setIndex] = useState(0);
   const [ready, setReady] = useState(false);
-  const { company } = useVisitor();
   const lenis = useLenis();
   const act = useDeskActions();
   // Phones and tablets, or anything without a mouse, get the lighter scene and a shorter scroll
@@ -153,6 +150,23 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
     else window.scrollTo({ top: y });
   };
 
+  // The dial and the page are one: turning it scrolls, and scrolling turns it
+  const turning = useRef<number | null>(null);
+  const turn = (by: number) => {
+    const el = ref.current;
+    if (!el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const range = el.offsetHeight - window.innerHeight;
+    const y = (turning.current ?? window.scrollY) + (by * range * (b - a)) / deskScreens.length;
+    turning.current = Math.min(top + range * (b - 0.02), Math.max(top + range * (a + 0.02), y));
+    if (lenis) lenis.scrollTo(turning.current, { immediate: true });
+    else window.scrollTo({ top: turning.current });
+  };
+  const turnEnd = () => {
+    turning.current = null;
+    goTo(screenAt(scrollYProgress.get()));
+  };
+
   const screen = deskScreens[index];
   const project = getProject(screen.slug);
 
@@ -172,10 +186,11 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
             light={light}
             progress={scrollYProgress}
             index={index}
-            company={company}
             onOpen={act.open}
             onLamp={act.lamp}
-            onNext={() => goTo((index + 1) % deskScreens.length)}
+            onPick={goTo}
+            onTurn={turn}
+            onTurnEnd={turnEnd}
             onReady={() => setReady(true)}
             onFail={onFail}
             className="absolute inset-0 size-full touch-pan-y"
@@ -200,7 +215,7 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
             ))}
           </h2>
           <p className="body-6 sm:body-3 mt-3 max-w-[440px] text-muted sm:mt-4">
-            Real screens from my case studies, on my desk. Scroll to sit down, drag to look around, and tap any glowing dot.
+            Real screens from my case studies, on a desk you can use. Pull the lamp cord, turn the dial, or type a project’s name.
           </p>
         </motion.div>
         <motion.p
@@ -216,23 +231,10 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
           style={{ opacity: captionOpacity }}
           className="absolute inset-x-4 bottom-4 sm:inset-x-auto sm:bottom-8 sm:left-6 xl:left-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]"
         >
-          <div
-            className="rounded-2xl border border-surface-3 bg-surface-1/85 p-4 backdrop-blur-md transition-shadow duration-700 sm:w-[340px]"
-            // A soft glow in the colour of the project on screen
-            style={{ boxShadow: `0 20px 60px -24px ${screen.light}` }}
-          >
-            <div className="flex items-center justify-between gap-2">
-              <p className="caption-2 flex items-center gap-1 text-muted">
-                <span className="sr-only" aria-live="polite">
-                  On screen, {index + 1} of {deskScreens.length}
-                </span>
-                <span aria-hidden>On screen</span>
-                <span aria-hidden className="title-4 ml-1 text-fg">
-                  <Rolling value={index + 1} />
-                </span>
-                <span aria-hidden>/ {String(deskScreens.length).padStart(2, "0")}</span>
-              </p>
-            </div>
+          <div className="rounded-2xl border border-surface-3 bg-surface-1/85 p-4 backdrop-blur-md sm:w-[320px]">
+            <p className="sr-only" aria-live="polite">
+              On screen, {index + 1} of {deskScreens.length}
+            </p>
             <AnimatePresence mode="wait" initial={false}>
               <motion.div
                 key={screen.slug}
@@ -241,7 +243,7 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
                 exit={{ opacity: 0, y: -10 }}
                 transition={{ duration: 0.35, ease }}
               >
-                <p className="title-3 mt-1">{project?.name ?? screen.slug}</p>
+                <p className="title-3">{project?.name ?? screen.slug}</p>
                 <p className="body-6 mt-1 text-muted">{screen.caption}</p>
               </motion.div>
             </AnimatePresence>
@@ -283,7 +285,6 @@ function FramedDesk({ still, failed, onFail }: { still: boolean; failed: boolean
   const [picked, setPicked] = useState(false);
   const [taps, setTaps] = useState(0);
   const light = useTheme() === "light";
-  const { company } = useVisitor();
   const act = useDeskActions();
 
   // Play through the screens on its own until someone picks one
@@ -318,18 +319,14 @@ function FramedDesk({ still, failed, onFail }: { still: boolean; failed: boolean
         ) : (
           near && (
             <DeskCanvas
-              mode={still ? "still" : "compact"}
+              mode="still"
               lite
               light={light}
               lampTaps={taps}
               index={index}
-              company={company}
               onOpen={act.open}
               onLamp={act.lamp}
-              onNext={() => {
-                setPicked(true);
-                setIndex((x) => (x + 1) % deskScreens.length);
-              }}
+              onPick={(i) => setIndex(i)}
               onReady={() => {}}
               onFail={onFail}
               className="absolute inset-0 size-full touch-pan-y"

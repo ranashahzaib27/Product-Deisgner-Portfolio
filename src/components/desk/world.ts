@@ -1,736 +1,681 @@
 import * as THREE from "three";
-import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
-import { lampColors, type DeskScreen } from "@/lib/desk";
+import { DESK_CYCLE, lampColors, type DeskScreen } from "@/lib/desk";
+import { calendarPage, keyLetters, letterOf, SearchBar } from "./drawn";
+import { loadDesk, loadLight, type DeskInfo } from "./load";
+import { clamp, damp, smooth, Spring } from "./motion";
+import * as glsl from "./shaders";
 
 /**
- * A small desk built from code, lit in real time: a monitor that plays real
- * screens from the case studies, a keyboard that types to itself, a mug with
- * steam, a sketchbook, a lamp you can switch off, and dust in the light of
- * the screen. No downloaded models or textures beyond the screens themselves.
+ * A desk you can use: pull the lamp's cord, turn the dial, type on the keyboard, pick up the mug, flip the
+ * calendar, open what is on the monitor, or drag to look around.
+ *
+ * The shapes and the light on them come ready made from Blender (scripts/desk), so there are no lights to
+ * work out here and a mid-range phone keeps up. The colours are added live, see shaders.ts.
  *
  * Modes:
- * - pinned: the camera follows a path scrubbed by scroll, ending with the
- *   screen filling the view.
- * - compact: a fixed view with a slow sway, for phones and tablets.
+ * - pinned: the camera follows a path scrubbed by scroll, ending with the screen filling the view.
  * - still: one frame per change, for reduced motion.
  */
-export type DeskMode = "pinned" | "compact" | "still";
+export type DeskMode = "pinned" | "still";
 
 /** The things on the desk that answer a tap. */
-export type Hit = "screen" | "lamp" | "calendar" | "keyboard" | "mug";
+export type Hit = "screen" | "lamp" | "dial" | "keyboard" | "mug" | "calendar";
+export const things: Hit[] = ["lamp", "dial", "keyboard", "mug", "calendar", "screen"];
 
 /** Where a tappable thing sits on the canvas this frame, in CSS pixels. */
 export type Spot = { kind: Hit; x: number; y: number; show: boolean };
 
 type Options = {
   canvas: HTMLCanvasElement;
+  files: { json: string; bin: string; light: (map: string) => string };
   /** Each screen with its image addresses resolved, one or more parts from the top down */
   screens: (DeskScreen & { urls: string[]; name: string; sub: string })[];
   mode: DeskMode;
+  /** Phones and tablets: fewer pixels, and touch never sways the camera */
+  lite?: boolean;
   onOpen?: (slug: string) => void;
   onLamp?: (on: boolean) => void;
-  /** The desk calendar was tapped: move on to the next screen */
-  onNext?: () => void;
-  /** Each frame: where the tappable things are, for the dots and labels drawn over the canvas */
+  /** Go to screen i */
+  onPick?: (i: number) => void;
+  /** The dial was turned by this many projects, part ones included; then let go */
+  onTurn?: (by: number) => void;
+  onTurnEnd?: () => void;
+  /** Something on the desk was used */
+  onUse?: (kind: Hit) => void;
   onSpots?: (spots: Spot[]) => void;
-  /** The mouse moved onto or off a tappable thing */
   onHover?: (kind: Hit | null) => void;
   onReady?: () => void;
-  /** Phones and tablets: fewer pixels and particles, and touch never sways the camera */
-  lite?: boolean;
+  onFail?: () => void;
 };
 
-/* Layout, in metres */
-const SCREEN = { w: 1.0, h: 0.625, x: 0, y: 0.56, z: -0.25 };
-const GLASS_Z = SCREEN.z + 0.0162;
-
-const damp = (a: number, b: number, lambda: number, dt: number) => a + (b - a) * (1 - Math.exp(-lambda * dt));
-const smooth = (a: number, b: number, x: number) => {
-  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
-  return t * t * (3 - 2 * t);
+type Prop = {
+  name: string;
+  group: THREE.Group;
+  home: THREE.Vector3;
+  /** when it lands, as a share of the setting of the desk, and how far it has */
+  at: number;
+  landed: number;
+  lift: Spring;
+  hit: Hit | null;
+  box: THREE.Box3;
+  /** how far its shadow reaches */
+  reach: number;
 };
 
-const screenVert = /* glsl */ `
-varying vec2 vUv;
-void main() {
-  vUv = uv;
-  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-}`;
-
-const screenFrag = /* glsl */ `
-uniform sampler2D tA;
-uniform sampler2D tA2;
-uniform sampler2D tB;
-uniform sampler2D tB2;
-uniform vec2 wA;      // x: share of the image's height in view, y: top of the view (1 is the top)
-uniform vec2 wB;
-uniform float sA;     // share of the page held by the first part; 1 for a single image
-uniform float sB;
-uniform float uMix;   // 0 shows A, 1 shows B; B is uncovered from the foot
-uniform float uPower; // 0 off, 1 on
-uniform float uClose; // 1 once the camera is right at the glass
-uniform float uTime;
-varying vec2 vUv;
-
-// A tall page comes in two parts; d is the distance from the top of the whole page.
-// Both parts are sampled with clamped coordinates, so the seam has no mip blur line.
-vec3 pick(sampler2D t1, sampler2D t2, vec2 w, float split, vec2 uv) {
-  float d = 1.0 - (w.y - (1.0 - uv.y) * w.x);
-  vec3 a = texture2D(t1, vec2(uv.x, 1.0 - clamp(d / split, 0.0, 1.0))).rgb;
-  if (split >= 0.999) return a;
-  vec3 b = texture2D(t2, vec2(uv.x, 1.0 - clamp((d - split) / (1.0 - split), 0.0, 1.0))).rgb;
-  return mix(a, b, step(split, d));
-}
-
-void main() {
-  vec2 uv = vUv;
-  float e = uMix < 0.5 ? 4.0 * uMix * uMix * uMix : 1.0 - pow(-2.0 * uMix + 2.0, 3.0) / 2.0;
-  float edge = e * 1.08;
-  float m = 1.0 - smoothstep(edge - 0.08, edge, uv.y);
-  vec3 a = pick(tA, tA2, wA, sA, uv);
-  // The next screen rises into place as it is uncovered
-  vec3 b = pick(tB, tB2, wB, sB, vec2(uv.x, uv.y + (1.0 - e) * 0.05));
-  vec3 col = mix(a, b, m);
-  float moving = step(0.001, uMix) * step(uMix, 0.999);
-  col += vec3(0.9) * exp(-abs(uv.y - (edge - 0.04)) * 90.0) * 0.22 * moving;
-
-  // Power on: a bright line widens, then opens to the full picture
-  float lineW = smoothstep(0.0, 0.35, uPower);
-  float halfH = mix(0.0015, 0.52, smoothstep(0.35, 1.0, uPower));
-  float band = (1.0 - smoothstep(halfH, halfH + 0.006, abs(uv.y - 0.5)))
-             * (1.0 - smoothstep(lineW * 0.5, lineW * 0.5 + 0.006, abs(uv.x - 0.5)));
-  float flash = (1.0 - smoothstep(0.35, 0.95, uPower)) * step(0.001, uPower);
-  col = col * band + vec3(0.85) * band * flash * 0.7;
-
-  // Glass: a soft falloff to the edges and a faint diagonal sheen, both gone at the glass
-  vec2 c = (uv - 0.5) * vec2(1.0, 1.25);
-  float vig = mix(0.86, 1.0, smoothstep(0.75, 0.2, length(c)));
-  col *= mix(vig, 1.0, uClose);
-  float d = uv.x * 0.55 + uv.y;
-  float sheen = smoothstep(0.08, 0.0, abs(d - 1.12 - sin(uTime * 0.15) * 0.04)) * 0.045;
-  col += sheen * (1.0 - uClose) * band;
-  col *= 0.94;
-
-  gl_FragColor = vec4(col, 1.0);
-  #include <colorspace_fragment>
-}`;
-
-type Key = { mesh: THREE.InstancedMesh; base: THREE.Matrix4[]; press: Float32Array };
+/** One turn of the dial from click to click. */
+const NOTCH = Math.PI / 3;
+const CORD = 0.15;
+const uv0 = () => new THREE.Vector2(1, 1);
 
 export class DeskWorld {
   private renderer: THREE.WebGLRenderer;
   private scene = new THREE.Scene();
-  private camera = new THREE.PerspectiveCamera(32, 1, 0.01, 30);
-  private clock = new THREE.Clock();
+  private camera = new THREE.PerspectiveCamera(30, 1, 0.02, 20);
+  private timer = 0;
   private raf = 0;
+  private last = 0;
   private running = false;
   private disposed = false;
-  private mode: DeskMode;
-  private opts: Options;
+  private built = false;
+  private info!: DeskInfo;
+  private trash: { dispose(): void }[] = [];
+
+  /* Uniforms every surface shares */
+  private shared = {
+    uNight: { value: new THREE.Color() },
+    uDay: { value: new THREE.Color() },
+    uLamp: { value: new THREE.Color() },
+    uGlow: { value: new THREE.Color() },
+    uBulb: { value: new THREE.Vector3() },
+    uTheme: { value: 0 },
+    uBg: { value: new THREE.Color(0) },
+    uAccent: { value: new THREE.Color() },
+  };
+  private pic = {
+    tA: { value: null as THREE.Texture | null },
+    tA2: { value: null as THREE.Texture | null },
+    tB: { value: null as THREE.Texture | null },
+    tB2: { value: null as THREE.Texture | null },
+    wA: { value: uv0() },
+    wB: { value: uv0() },
+    sA: { value: 1 },
+    sB: { value: 1 },
+    uMix: { value: 0 },
+    uPower: { value: 0 },
+  };
+  private glassU = {
+    tType: { value: null as THREE.Texture | null },
+    uType: { value: 0 },
+    uPointer: { value: new THREE.Vector3(0.62, 0.42, 0) },
+    uClose: { value: 0 },
+  };
 
   /* Camera */
-  private posCurve!: THREE.CatmullRomCurve3;
-  private tgtCurve!: THREE.CatmullRomCurve3;
-  private times: number[] = [];
+  private S = { w: 1, h: 0.625, x: 0, y: 0.565, z: -0.2 };
+  private pos!: THREE.CatmullRomCurve3;
+  private tgt!: THREE.CatmullRomCurve3;
+  private stops: number[] = [];
   private progress = 0;
   private shown = 0;
-  private pointer = new THREE.Vector2();
-  private pointerS = new THREE.Vector2();
   private look = new THREE.Vector3();
+  private aim = new THREE.Vector2();
+  private aimS = new THREE.Vector2();
+  private turnX = new Spring(0, 60, 13);
+  private turnY = new Spring(0, 60, 13);
+  private dive = 0;
+  private diving = false;
+  private stay = 0;
 
-  /* Screen */
-  private screenMat!: THREE.ShaderMaterial;
-  private screenMesh!: THREE.Mesh;
+  /* Monitor */
   private textures: (THREE.Texture[] | null)[] = [];
   private current = 0;
   private target = 0;
   private incoming = 0;
-  private mixT = 0;
   private mixing = false;
   private power = 0;
-  private powerTarget = 0;
-  private scrollPhase = 0;
-  private lightNow = new THREE.Color("#2fb3b1");
-  private lightTo = new THREE.Color("#2fb3b1");
-  private front!: THREE.RectAreaLight;
-  private back!: THREE.RectAreaLight;
+  private read = 0;
+  private glowTo = new THREE.Color("#2fb3b1");
+  private glow = new THREE.Color("#2fb3b1");
+  private bar = new SearchBar();
+  private typed = "";
+  private typeShow = 0;
+  private typeLeft = 0;
+  private found = -1;
+  private pickIn = -1;
 
-  /* Props */
-  private keys!: Key;
-  private steam!: THREE.Points;
-  private steamSeeds!: Float32Array;
-  private dust!: THREE.Points;
-  private dustSeeds!: Float32Array;
-  private lamp!: THREE.SpotLight;
-  private lampGroup!: THREE.Group;
-  private bulb!: THREE.MeshStandardMaterial;
+  /* Things */
+  private props: Prop[] = [];
+  private things: THREE.Vector4[] = [];
+  private mouseU = { value: new THREE.Vector4(0, 0, 0, 0) };
+  private set = 0;
+  private setU = { value: 0 };
+  private press!: Float32Array;
+  private held!: Float32Array;
+  private keyFar!: number[];
+  private wave = 9;
+  private knobTurn = { value: 0 };
+  private notch = 0;
+  private flip = { value: 0 };
+  private flipping = 0;
+  private pages: THREE.Texture[] = [];
+  private pageNow!: { value: THREE.Texture | null };
+  private pageOld!: { value: THREE.Texture | null };
+  private flyer!: THREE.Mesh;
+  private pageAt = 0;
+  private sip = 9;
+  private steam!: THREE.ShaderMaterial;
+  private lean = new Spring(0, 26, 4);
+
+  /* Lamp */
   private lampOn = true;
-  private lampLevel = 1;
   private lampIndex = 0;
+  private lampLevel = 1;
   private lampNow = new THREE.Color(lampColors[0]);
   private lampTo = new THREE.Color(lampColors[0]);
-
-  /* Props that drop onto the desk as the section scrolls in, and lift under the mouse */
-  private props: {
-    obj: THREE.Object3D;
-    base: THREE.Vector3;
-    at: number;
-    kind: Hit | null;
-    lift: number;
-    shadow: THREE.Mesh;
-    landed: number;
-  }[] = [];
-  private shadowMats: THREE.MeshBasicMaterial[] = [];
-
-  /* Drag to look around */
-  private dragging = false;
-  private dragX0 = 0;
-  private dragMoved = false;
-  private orbit = 0;
-  private orbitTo = 0;
-  private spots: Spot[] = [];
-  private assembled = 0;
-
-  /* Lamp pull cord */
-  private cord!: THREE.Group;
-  private cordPulled = -10;
-
-  /* Flip calendar */
-  private calPages: THREE.Texture[] = [];
-  private calUnder!: THREE.MeshStandardMaterial;
-  private calFlip!: THREE.Group;
-  private calFlipFront!: THREE.MeshStandardMaterial;
-  private calShown = 0;
-  private calT = 1;
-
-  /* Little reactions */
-  private burst = 0;
-  private puff = 0;
+  private bulb!: THREE.MeshBasicMaterial;
+  private rope: { p: THREE.Vector3; o: THREE.Vector3 }[] = [];
+  private ropeTop = new THREE.Vector3();
+  private ropeMesh!: THREE.Mesh;
+  private ropeMat!: THREE.MeshBasicMaterial;
+  private bead!: THREE.Mesh;
+  private pulled = false;
+  private tug = 0;
 
   /* Theme */
-  private deskMat!: THREE.MeshStandardMaterial;
-  private wallMat!: THREE.MeshStandardMaterial;
-  private hemi!: THREE.HemisphereLight;
-  private rim!: THREE.DirectionalLight;
   private light = false;
+  private theme = 0;
 
+  /* Pointer */
   private ray = new THREE.Raycaster();
   private hovering: Hit | null = null;
-  private needsFrame = true;
-  private readyFired = false;
+  private hoverKey = -1;
+  private grabbed: "look" | "cord" | "dial" | null = null;
+  private from = new THREE.Vector2();
+  private lastX = 0;
+  private moved = false;
 
-  constructor(opts: Options) {
-    this.opts = opts;
-    this.mode = opts.mode;
-    const { canvas } = opts;
+  /* Keeping it smooth */
+  private ratio = 1;
+  private slow = 0;
+  private frames = 0;
+
+  constructor(private opts: Options) {
     // Throws when WebGL is not available; the caller shows the still picture instead
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    this.renderer = new THREE.WebGLRenderer({ canvas: opts.canvas, antialias: true, powerPreference: "high-performance" });
+    this.renderer.toneMapping = THREE.NoToneMapping;
     this.renderer.setClearColor(0x000000, 1);
-    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.05;
-    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-    RectAreaLightUniformsLib.init();
-    const pmrem = new THREE.PMREMGenerator(this.renderer);
-    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
-    this.scene.environmentIntensity = 0.12;
-    pmrem.dispose();
-    this.scene.background = new THREE.Color(0x000000);
-    this.scene.fog = new THREE.Fog(0x000000, 3.4, 7.5);
-
-    this.build();
-    this.loadScreens();
+    this.glow.set(opts.screens[0]?.light ?? "#ffffff");
+    this.glowTo.copy(this.glow);
+    this.load().catch(() => {
+      if (!this.disposed) opts.onFail?.();
+    });
     this.resize();
     this.bindPointer();
   }
 
   /* ------------------------------------------------------------------ */
-  /* Building the desk                                                   */
+  /* Setting up                                                          */
   /* ------------------------------------------------------------------ */
 
-  private build() {
-    const s = this.scene;
-    const matte = (color: string, roughness = 0.6, metalness = 0) =>
-      new THREE.MeshStandardMaterial({ color, roughness, metalness });
-
-    // Desk and the wall behind it
-    this.deskMat = matte("#151515", 0.38);
-    const desk = new THREE.Mesh(new RoundedBoxGeometry(3.4, 0.06, 1.5, 2, 0.01), this.deskMat);
-    desk.position.set(0, -0.03, 0.12);
-    s.add(desk);
-    this.wallMat = matte("#1a1a1a", 0.95);
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(10, 5), this.wallMat);
-    wall.position.set(0, 1.6, -0.75);
-    s.add(wall);
-
-    // Monitor: bezel, glass, housing, neck and foot
-    const black = matte("#0b0b0b", 0.32, 0.55);
-    const alu = matte("#8d8d8d", 0.28, 1);
-    const monitor = new THREE.Group();
-    const bezel = new THREE.Mesh(new RoundedBoxGeometry(1.05, 0.67, 0.03, 4, 0.016), black);
-    bezel.position.set(SCREEN.x, SCREEN.y, SCREEN.z);
-    const housing = new THREE.Mesh(new RoundedBoxGeometry(0.86, 0.48, 0.06, 4, 0.03), alu);
-    housing.position.set(SCREEN.x, SCREEN.y - 0.02, SCREEN.z - 0.04);
-    const neck = new THREE.Mesh(new RoundedBoxGeometry(0.075, 0.5, 0.024, 3, 0.01), alu);
-    neck.position.set(0, 0.27, SCREEN.z - 0.085);
-    neck.rotation.x = 0.1;
-    const foot = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.014, 0.22, 3, 0.006), alu);
-    foot.position.set(0, 0.007, SCREEN.z - 0.06);
-    monitor.add(bezel, housing, neck, foot);
-    s.add(monitor);
-    this.contactShadow(0, SCREEN.z - 0.06, 0.62, 0.42);
-
-    this.screenMat = new THREE.ShaderMaterial({
-      vertexShader: screenVert,
-      fragmentShader: screenFrag,
-      toneMapped: false,
-      fog: false,
-      uniforms: {
-        tA: { value: null },
-        tA2: { value: null },
-        tB: { value: null },
-        tB2: { value: null },
-        sA: { value: 1 },
-        sB: { value: 1 },
-        wA: { value: new THREE.Vector2(1, 1) },
-        wB: { value: new THREE.Vector2(1, 1) },
-        uMix: { value: 0 },
-        uPower: { value: 0 },
-        uClose: { value: 0 },
-        uTime: { value: 0 },
-      },
-    });
-    this.screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.w, SCREEN.h), this.screenMat);
-    this.screenMesh.position.set(SCREEN.x, SCREEN.y, GLASS_Z);
-    s.add(this.screenMesh);
-
-    // The screen lights the desk in front, and a glow on the wall behind
-    this.front = new THREE.RectAreaLight(this.lightNow, 0, SCREEN.w, SCREEN.h);
-    this.front.position.set(SCREEN.x, SCREEN.y, GLASS_Z + 0.002);
-    this.front.lookAt(SCREEN.x, SCREEN.y, 3);
-    this.back = new THREE.RectAreaLight(this.lightNow, 0, 0.8, 0.42);
-    this.back.position.set(SCREEN.x, SCREEN.y, SCREEN.z - 0.075);
-    this.back.lookAt(SCREEN.x, SCREEN.y + 0.15, -3);
-    s.add(this.front, this.back);
-
-    this.hemi = new THREE.HemisphereLight(0x9aa0a6, 0x050505, 0.18);
-    s.add(this.hemi);
-    const rim = new THREE.DirectionalLight(0xc8d0dc, 0.55);
-    this.rim = rim;
-    rim.position.set(-2.4, 2.2, -1.6);
-    s.add(rim);
-
-    this.buildKeyboard(matte);
-    this.buildMug(matte);
-    this.buildSketchbook(matte);
-    this.buildLamp(matte, alu);
-    this.buildDust();
-
-    // Mouse
-    const mouse = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), matte("#1b1b1b", 0.35, 0.2));
-    mouse.scale.set(0.034, 0.016, 0.055);
-    mouse.position.set(0.5, 0.012, 0.38);
-    mouse.rotation.y = -0.12;
-    s.add(mouse);
-    this.addProp(mouse, 0.012, null, [0.12, 0.17]);
-    this.buildCalendar(matte);
+  private async load() {
+    const { files, screens } = this.opts;
+    this.textures = screens.map(() => null);
+    const first = this.loadScreen(0);
+    const [desk, ...maps] = await Promise.all([
+      loadDesk(files.json, files.bin),
+      ...["desk", "bare", "wall", "small"].map((m) => loadLight(this.renderer, files.light(m))),
+      // The typeface has to be there before anything is lettered with it
+      document.fonts?.ready,
+      first,
+    ]);
+    const lights = maps.slice(0, 4) as THREE.WebGLRenderTarget[];
+    this.trash.push(...lights, ...desk.shapes.values());
+    if (this.disposed) return this.trash.forEach((t) => t.dispose());
+    this.info = desk.info;
+    this.build(desk.shapes, { desk: lights[0].texture, bare: lights[1].texture, wall: lights[2].texture, small: lights[3].texture });
+    this.built = true;
+    this.buildPath();
+    this.renderNow();
+    this.opts.onReady?.();
+    // The rest of the screens follow once the desk is up
+    for (let i = 1; i < screens.length; i++) await this.loadScreen(i).catch(() => {});
   }
 
-  private addProp(obj: THREE.Object3D, at: number, kind: Hit | null, shadow: [number, number] = [0.2, 0.2]) {
-    const s = this.contactShadow(obj.position.x, obj.position.z, shadow[0], shadow[1], obj.rotation.y);
-    this.props.push({ obj, base: obj.position.clone(), at, kind, lift: 0, shadow: s, landed: 0 });
-    obj.userData.hit = kind;
-  }
+  private build(shapes: Map<string, THREE.BufferGeometry>, map: Record<"desk" | "bare" | "wall" | "small", THREE.Texture>) {
+    const { info, scene, shared } = this;
+    this.S = info.screen;
+    const v4 = (a: number[]) => new THREE.Vector4(...(a as [number, number, number, number]));
+    const keep = <T extends { dispose(): void }>(x: T) => (this.trash.push(x), x);
 
-  /** A soft dark patch on the desk under a thing, so it sits on the desk instead of floating. */
-  private contactShadow(x: number, z: number, w: number, d: number, rotY = 0) {
-    const mat = new THREE.MeshBasicMaterial({ map: shadowBlob(), color: 0x000000, transparent: true, depthWrite: false, opacity: 0.55 });
-    this.shadowMats.push(mat);
-    const m = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), mat);
-    // Laid flat, then turned to match the thing above it
-    m.rotation.set(-Math.PI / 2, rotY, 0, "YXZ");
-    m.scale.set(w, d, 1);
-    m.position.set(x, 0.0015, z);
-    m.renderOrder = 1;
-    this.scene.add(m);
-    return m;
-  }
+    /* Materials: colour in the dark room, colour in the light one, how rough, how much like metal */
+    type Look = [dark: string, lite: string, rough: number, metal?: number, gloss?: number];
+    const looks: Record<string, Look> = {
+      desk: ["#1f1e1d", "#d2bd9f", 0.5],
+      alu: ["#b9bbbf", "#dcdee1", 0.3, 1],
+      glass: ["#050506", "#0a0a0b", 0.08, 0, 0.8],
+      caps: ["#26272a", "#fafafa", 0.5],
+      soft: ["#2c2d30", "#f1f0ee", 0.45],
+      ceramic: ["#e9e7e2", "#ffffff", 0.16],
+      coffee: ["#1d0f08", "#2b170c", 0.06],
+      paper: ["#e8e6e1", "#ffffff", 0.9],
+      page: ["#ffffff", "#ffffff", 0.9, 0, 0.3],
+      dome: ["#2a2b2e", "#fbfbfa", 0.32],
+      lining: ["#f2f0ec", "#ffffff", 0.6],
+      knob: ["#a9abb0", "#d6d8dc", 0.26, 1],
+    };
+    const surface = (name: string, defines: Record<string, string | number> = {}, extra: Record<string, THREE.IUniform> = {}) => {
+      const [dark, lite, rough, metal = 0, gloss = 1] = looks[name];
+      return keep(
+        new THREE.ShaderMaterial({
+          vertexShader: glsl.surfaceVert,
+          fragmentShader: glsl.surfaceFrag,
+          defines,
+          uniforms: {
+            ...shared,
+            tLight: { value: map.small },
+            uScale: { value: v4(info.light.small) },
+            uDark: { value: new THREE.Color(dark) },
+            uLite: { value: new THREE.Color(lite) },
+            uRough: { value: rough },
+            uMetal: { value: metal },
+            uGloss: { value: gloss },
+            ...extra,
+          },
+        }),
+      );
+    };
 
-  /** A desk calendar whose page shows the project on the screen, and flips over when it changes. */
-  private buildCalendar(matte: (c: string, r?: number, m?: number) => THREE.MeshStandardMaterial) {
-    const g = new THREE.Group();
-    g.position.set(-0.78, 0, -0.16);
-    g.rotation.y = 0.42;
-    const W = 0.17;
-    const H = 0.12;
-    // A tent stand leaning back
-    const stand = new THREE.Mesh(new RoundedBoxGeometry(W + 0.01, 0.135, 0.006, 2, 0.002), matte("#1e1e1e", 0.6));
-    stand.position.set(0, 0.066, -0.025);
-    stand.rotation.x = -0.32;
-    g.add(stand);
-    const face = new THREE.Group();
-    face.position.set(0, 0.126, -0.002);
-    face.rotation.x = -0.32;
-    g.add(face);
-    // The page underneath, then the page that flips up over the rings
-    const paper = (map?: THREE.Texture) => new THREE.MeshStandardMaterial({ map, color: map ? 0xffffff : 0xe9e7e1, roughness: 0.9 });
-    this.calPages = this.opts.screens.map((sc, i) => calendarPage(sc.name, sc.sub, i + 1, this.opts.screens.length));
-    this.calUnder = paper(this.calPages[0]);
-    const under = new THREE.Mesh(new THREE.PlaneGeometry(W, H), this.calUnder);
-    under.position.set(0, -H / 2, 0.004);
-    face.add(under);
-    this.calFlip = new THREE.Group();
-    this.calFlip.position.set(0, 0, 0.006);
-    this.calFlipFront = paper(this.calPages[0]);
-    const front = new THREE.Mesh(new THREE.PlaneGeometry(W, H), this.calFlipFront);
-    front.position.y = -H / 2;
-    const back = new THREE.Mesh(new THREE.PlaneGeometry(W, H), paper());
-    back.position.set(0, -H / 2, -0.0005);
-    back.rotation.y = Math.PI;
-    this.calFlip.add(front, back);
-    this.calFlip.visible = false;
-    face.add(this.calFlip);
-    // Spiral rings along the top
-    const ring = matte("#bdbdbd", 0.3, 1);
-    for (let k = 0; k < 9; k++) {
-      const r = new THREE.Mesh(new THREE.TorusGeometry(0.006, 0.0012, 6, 12), ring);
-      r.position.set(-W / 2 + 0.014 + k * ((W - 0.028) / 8), 0.002, 0.006);
-      r.rotation.y = Math.PI / 2;
-      face.add(r);
+    this.press = new Float32Array(info.keys.length);
+    this.held = new Float32Array(info.keys.length);
+    const enter = info.keys.findIndex((k) => k[0] === "Enter");
+    this.keyFar = info.keys.map((k) => Math.hypot(k[1] - info.keys[enter][1], k[2] - info.keys[enter][2]));
+    const letters = keep(keyLetters(info.keys.map((k) => k[0])));
+    this.pages = this.opts.screens.map((s, i) => keep(calendarPage(s.name, s.sub, i + 1, s.light)));
+    this.pageNow = { value: this.pages[0] };
+    this.pageOld = { value: this.pages[0] };
+
+    const mats: Record<string, THREE.Material> = {};
+    for (const k of Object.keys(looks)) {
+      if (k === "caps")
+        mats[k] = surface(k, { KEYS: info.keys.length, RETURN: enter }, { uPress: { value: this.press }, tCaps: { value: letters } });
+      else if (k === "knob") mats[k] = surface(k, { KNOB: 1 }, { uTurn: this.knobTurn });
+      else if (k !== "page") mats[k] = surface(k);
     }
-    this.scene.add(g);
-    this.addProp(g, 0.044, "calendar", [0.28, 0.18]);
-  }
+    // The page hangs a little in front of the pad, so its hinge does too
+    const [, hy, hz] = info.hinge;
+    const hinge = new THREE.Vector3(0, hy + 0.0078 * Math.sin(info.lean), hz + 0.0078 * Math.cos(info.lean));
+    const page = (t: THREE.IUniform, f: THREE.IUniform) => {
+      const m = surface("page", { PAGE: 1 }, { tPage: t, uFlip: f, uHinge: { value: hinge }, uLean: { value: info.lean } });
+      m.side = THREE.DoubleSide;
+      return m;
+    };
+    mats.page = page(this.pageNow, { value: 0 });
 
-  private buildKeyboard(matte: (c: string, r?: number, m?: number) => THREE.MeshStandardMaterial) {
-    const kb = new THREE.Group();
-    kb.position.set(-0.02, 0, 0.36);
-    kb.rotation.y = 0.02;
-    const base = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.016, 0.215, 3, 0.006), matte("#8d8d8d", 0.3, 1));
-    base.position.y = 0.008;
-    kb.add(base);
+    mats.desktop = keep(
+      new THREE.ShaderMaterial({
+        vertexShader: glsl.topVert,
+        fragmentShader: glsl.topFrag,
+        defines: { THINGS: 5 },
+        uniforms: {
+          ...shared,
+          ...this.pic,
+          tFull: { value: map.desk },
+          tBare: { value: map.bare },
+          uScale: { value: v4(info.light.desk) },
+          uThings: { value: this.things },
+          uSet: this.setU,
+          uMat: { value: new THREE.Vector4(0.025, 0.335, 0.455, 0.17) },
+          uMouse: this.mouseU,
+          uScreen: { value: new THREE.Vector4(this.S.x, this.S.y, this.S.z, this.S.w) },
+        },
+      }),
+    );
+    mats.wall = keep(
+      new THREE.ShaderMaterial({
+        vertexShader: glsl.topVert,
+        fragmentShader: glsl.wallFrag,
+        uniforms: { ...shared, tLight: { value: map.wall }, uScale: { value: v4(info.light.wall) } },
+      }),
+    );
+    this.bulb = keep(new THREE.MeshBasicMaterial());
+    mats.bulb = this.bulb;
 
-    const cols = 14;
-    const rows = 5;
-    const pitch = 0.0445;
-    const count = cols * rows;
-    const geo = new RoundedBoxGeometry(0.037, 0.009, 0.037, 2, 0.004);
-    const mesh = new THREE.InstancedMesh(geo, matte("#1d1d1d", 0.5, 0.1), count + 1);
-    const base4: THREE.Matrix4[] = [];
-    const m = new THREE.Matrix4();
-    let i = 0;
-    for (let r = 0; r < rows; r++) {
-      for (let c = 0; c < cols; c++) {
-        // The bottom row is shorter around the space bar
-        if (r === rows - 1 && c >= 4 && c <= 9) continue;
-        m.makeTranslation((c - (cols - 1) / 2) * pitch, 0.02, (r - (rows - 1) / 2) * pitch);
-        base4.push(m.clone());
-        mesh.setMatrixAt(i++, m);
+    /* Things that land on the desk, in the order they land */
+    const order: [string, Hit | null, number, number][] = [
+      ["keyboard", "keyboard", 0, 0.5],
+      ["mouse", null, 0.12, 0],
+      ["lamp", "lamp", 0.2, 0.34],
+      ["calendar", "calendar", 0.32, 0.28],
+      ["mug", "mug", 0.42, 0.22],
+      ["dial", "dial", 0.52, 0.2],
+    ];
+    for (const [name, hit, at, reach] of order) {
+      const [x, y, z, turn] = info.props[name];
+      const group = new THREE.Group();
+      group.position.set(x, y, z);
+      group.rotation.y = turn;
+      scene.add(group);
+      this.props.push({ name, group, home: group.position.clone(), at, landed: 0, lift: new Spring(0, 220, 20), hit, box: new THREE.Box3(), reach });
+      if (reach) this.things.push(new THREE.Vector4(x, z, reach, 0));
+    }
+    for (const p of info.parts) {
+      const g = shapes.get(p.name)!;
+      const mesh = new THREE.Mesh(g, mats[p.mat]);
+      if (p.name === "lining") (mesh.material as THREE.Material).side = THREE.DoubleSide;
+      const prop = this.prop(p.prop);
+      if (prop) {
+        prop.group.add(mesh);
+        prop.box.union(g.boundingBox!);
+      } else scene.add(mesh);
+      if (p.name === "page") {
+        this.flyer = new THREE.Mesh(g, page(this.pageOld, this.flip));
+        this.flyer.visible = false;
+        this.flyer.frustumCulled = false;
+        prop!.group.add(this.flyer);
       }
     }
-    // Space bar
-    m.compose(new THREE.Vector3(0, 0.02, (rows - 1) / 2 * pitch), new THREE.Quaternion(), new THREE.Vector3(6.6, 1, 1));
-    base4.push(m.clone());
-    mesh.setMatrixAt(i++, m);
-    mesh.count = i;
-    kb.add(mesh);
-    this.keys = { mesh, base: base4, press: new Float32Array(i) };
-    this.scene.add(kb);
-    this.addProp(kb, 0.004, "keyboard", [0.82, 0.36]);
-  }
+    // Easier to hit than they are big
+    for (const p of this.props) p.box.expandByScalar(p.name === "keyboard" ? 0.004 : 0.014);
 
-  private buildMug(matte: (c: string, r?: number, m?: number) => THREE.MeshStandardMaterial) {
-    const mug = new THREE.Group();
-    mug.position.set(-0.68, 0, 0.12);
-    const pts = [
-      new THREE.Vector2(0, 0),
-      new THREE.Vector2(0.042, 0),
-      new THREE.Vector2(0.045, 0.004),
-      new THREE.Vector2(0.046, 0.1),
-      new THREE.Vector2(0.041, 0.1),
-      new THREE.Vector2(0.04, 0.012),
-      new THREE.Vector2(0, 0.012),
-    ];
-    const ceramic = matte("#d8d8d4", 0.22, 0);
-    const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 40), ceramic);
-    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0065, 12, 24, Math.PI), ceramic);
-    handle.position.set(0.046, 0.052, 0);
-    handle.rotation.z = -Math.PI / 2;
-    const coffee = new THREE.Mesh(new THREE.CircleGeometry(0.0405, 32), matte("#1a110b", 0.15));
-    coffee.rotation.x = -Math.PI / 2;
-    coffee.position.y = 0.085;
-    mug.add(body, handle, coffee);
-    this.scene.add(mug);
-    this.addProp(mug, 0.02, "mug", [0.17, 0.17]);
+    /* The glass */
+    this.glassU.tType.value = keep(this.bar.texture);
+    const glass = new THREE.Mesh(
+      keep(new THREE.PlaneGeometry(this.S.w, this.S.h)),
+      keep(new THREE.ShaderMaterial({ vertexShader: glsl.screenVert, fragmentShader: glsl.screenFrag, uniforms: { ...this.pic, ...this.glassU } })),
+    );
+    glass.position.set(this.S.x, this.S.y, this.S.z + 0.0032);
+    scene.add(glass);
 
-    // Steam: soft points that rise, sway and fade
-    const n = 26;
-    const pos = new Float32Array(n * 3);
-    this.steamSeeds = new Float32Array(n);
-    for (let k = 0; k < n; k++) this.steamSeeds[k] = Math.random();
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    this.steam = new THREE.Points(
-      geo,
-      new THREE.PointsMaterial({
-        size: 0.05,
-        map: softDot(),
+    /* Lamp cord: a short rope with a bead, hung inside the front of the dome */
+    const lamp = this.prop("lamp")!;
+    const [bx, by, bz] = info.bulb;
+    shared.uBulb.value.set(lamp.home.x + bx, lamp.home.y + by, lamp.home.z + bz);
+    this.ropeTop.set(bx - 0.03, by + 0.002, bz + info.dome - 0.022);
+    const start = this.ropeTop.clone().add(lamp.home);
+    for (let i = 0; i < 9; i++) {
+      const p = start.clone().setY(start.y - (CORD * i) / 8);
+      this.rope.push({ p, o: p.clone() });
+    }
+    this.ropeMat = keep(new THREE.MeshBasicMaterial());
+    this.ropeMesh = new THREE.Mesh(keep(new THREE.BufferGeometry()), this.ropeMat);
+    this.ropeMesh.frustumCulled = false;
+    this.bead = new THREE.Mesh(keep(new THREE.SphereGeometry(0.0105, 20, 14)), this.ropeMat);
+    scene.add(this.ropeMesh, this.bead);
+
+    /* Steam */
+    const card = keep(new THREE.PlaneGeometry(0.13, 0.3, 1, 12));
+    card.translate(0, 0.15, 0);
+    this.steam = keep(
+      new THREE.ShaderMaterial({
+        vertexShader: glsl.steamVert,
+        fragmentShader: glsl.steamFrag,
         transparent: true,
-        opacity: 0.16,
         depthWrite: false,
-        color: 0xffffff,
-        blending: THREE.AdditiveBlending,
+        uniforms: { uTime: { value: 0 }, uPuff: { value: 0 }, uLean: { value: 0 }, uColor: { value: new THREE.Color(1, 1, 1) }, uAlpha: { value: 0 } },
       }),
     );
-    this.steam.position.set(-0.68, 0.09, 0.12);
-    this.scene.add(this.steam);
-  }
+    const steam = new THREE.Mesh(card, this.steam);
+    steam.position.y = 0.088;
+    steam.frustumCulled = false;
+    this.prop("mug")!.group.add(steam);
 
-  private buildSketchbook(matte: (c: string, r?: number, m?: number) => THREE.MeshStandardMaterial) {
-    const book = new THREE.Group();
-    book.position.set(-0.98, 0.0, 0.42);
-    book.rotation.y = 0.32;
-    const cover = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.014, 0.23, 2, 0.004), matte("#202020", 0.7));
-    cover.position.y = 0.007;
-    const paper = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.3, 0.215),
-      new THREE.MeshStandardMaterial({ map: sketchTexture(), roughness: 0.92 }),
-    );
-    paper.rotation.x = -Math.PI / 2;
-    paper.position.y = 0.0145;
-    const pencil = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.17, 6), matte("#c9c9c9", 0.5));
-    pencil.rotation.z = Math.PI / 2;
-    pencil.rotation.y = 0.5;
-    pencil.position.set(0.2, 0.006, 0.02);
-    book.add(cover, paper, pencil);
-    this.scene.add(book);
-    this.addProp(book, 0.028, null, [0.44, 0.34]);
-  }
-
-  private buildLamp(
-    matte: (c: string, r?: number, m?: number) => THREE.MeshStandardMaterial,
-    alu: THREE.MeshStandardMaterial,
-  ) {
-    const g = new THREE.Group();
-    g.position.set(0.98, 0, -0.18);
-    const dark = matte("#141414", 0.4, 0.6);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.022, 40), dark);
-    base.position.y = 0.011;
-    // Two arms, the second bent back over the desk
-    const arm1 = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.5, 12), alu);
-    arm1.position.set(0.02, 0.26, 0);
-    arm1.rotation.z = -0.15;
-    const joint = new THREE.Mesh(new THREE.SphereGeometry(0.016, 16, 12), dark);
-    joint.position.set(0.057, 0.505, 0);
-    const arm2 = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.42, 12), alu);
-    arm2.position.set(-0.13, 0.59, 0.07);
-    arm2.rotation.set(0.35, 0, 1.15);
-    const head = new THREE.Group();
-    head.position.set(-0.31, 0.65, 0.15);
-    // Tipped toward the middle of the desk
-    head.rotation.set(0.25, 0, -0.55);
-    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.13, 40, 1, true), dark);
-    shade.material = dark.clone();
-    (shade.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
-    this.bulb = new THREE.MeshStandardMaterial({ color: "#222", emissive: new THREE.Color("#fff1dc"), emissiveIntensity: 3 });
-    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.03, 20, 12), this.bulb);
-    bulb.position.y = -0.045;
-    head.add(shade, bulb);
-    // A pull cord with a bead hangs from the shade: tap the lamp and it is pulled
-    this.cord = new THREE.Group();
-    this.cord.position.set(-0.265, 0.6, 0.16);
-    const string = new THREE.Mesh(new THREE.CylinderGeometry(0.0012, 0.0012, 1, 6), matte("#9a9a9a", 0.6));
-    string.position.y = -0.5;
-    const bead = new THREE.Mesh(new THREE.SphereGeometry(0.009, 16, 12), matte("#d9d9d9", 0.25, 0.4));
-    bead.name = "bead";
-    this.cord.add(string, bead);
-    g.add(base, arm1, joint, arm2, head, this.cord);
-    this.lampGroup = g;
-    this.scene.add(g);
-    this.addProp(g, 0.036, "lamp", [0.26, 0.26]);
-
-    this.lamp = new THREE.SpotLight(0xffe9cf, 6, 3.2, 0.62, 0.65, 1.6);
-    const hw = new THREE.Vector3();
-    g.updateMatrixWorld(true);
-    bulb.getWorldPosition(hw);
-    this.lamp.position.copy(hw);
-    this.lamp.target.position.set(0.25, 0, 0.3);
-    this.scene.add(this.lamp, this.lamp.target);
-  }
-
-  private buildDust() {
-    const n = this.opts.lite ? 30 : this.mode === "pinned" ? 70 : 40;
-    const pos = new Float32Array(n * 3);
-    this.dustSeeds = new Float32Array(n * 3);
-    for (let k = 0; k < n * 3; k++) this.dustSeeds[k] = Math.random();
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
-    this.dust = new THREE.Points(
-      geo,
-      new THREE.PointsMaterial({
-        size: 0.008,
-        map: softDot(),
-        transparent: true,
-        opacity: 0.55,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
-        color: this.lightNow,
-      }),
-    );
-    this.scene.add(this.dust);
-  }
-
-  /* ------------------------------------------------------------------ */
-  /* Screens                                                             */
-  /* ------------------------------------------------------------------ */
-
-  private loadScreens() {
-    const loader = new THREE.TextureLoader();
-    const aniso = Math.min(16, this.renderer.capabilities.getMaxAnisotropy());
-    this.textures = this.opts.screens.map(() => null);
-    this.opts.screens.forEach((sc, i) => {
-      const parts: THREE.Texture[] = [];
-      let left = sc.urls.length;
-      sc.urls.forEach((url, k) => {
-        loader.load(url, (t) => {
-          if (this.disposed) return t.dispose();
-          t.colorSpace = THREE.SRGBColorSpace;
-          t.anisotropy = aniso;
-          t.generateMipmaps = true;
-          t.minFilter = THREE.LinearMipmapLinearFilter;
-          t.magFilter = THREE.LinearFilter;
-          parts[k] = t;
-          if (--left > 0) return;
-          this.textures[i] = parts;
-          if (i === this.current) this.bind("A", i, this.scrollPhase);
-          this.needsFrame = true;
-          if (!this.running) this.frame(0);
-          if (!this.readyFired && this.textures[this.current]) {
-            this.readyFired = true;
-            this.opts.onReady?.();
-          }
-        });
-      });
-    });
-    this.lightNow.set(this.opts.screens[0]?.light ?? "#ffffff");
-    this.lightTo.copy(this.lightNow);
-  }
-
-  /** Put screen i's images on slot A or B, at a scroll position for a tall page. */
-  private bind(slot: "A" | "B", i: number, phase: number) {
-    const u = this.screenMat.uniforms;
-    const tx = this.textures[i];
-    if (!tx) return;
-    u[`t${slot}`].value = tx[0];
-    u[`t${slot}2`].value = tx[1] ?? tx[0];
-    u[`s${slot}`].value = tx.length > 1 ? 1 / tx.length : 1;
-    this.setWindow(slot === "A" ? "wA" : "wB", i, phase);
-  }
-
-  /** The window onto a tall image: how much of it shows, and where the top sits. */
-  private setWindow(which: "wA" | "wB", i: number, phase: number) {
-    const sc = this.opts.screens[i];
-    const h = Math.min(1, SCREEN.h / SCREEN.w / (sc?.ratio ?? 0.625));
-    const top = 1 - phase * (1 - h);
-    (this.screenMat.uniforms[which].value as THREE.Vector2).set(h, top);
-  }
-
-  private flipCalendar(i: number) {
-    if (i === this.calShown) return;
-    this.calFlipFront.map = this.calPages[this.calShown];
-    this.calFlipFront.needsUpdate = true;
-    this.calUnder.map = this.calPages[i];
-    this.calUnder.needsUpdate = true;
-    this.calShown = i;
-    if (this.mode === "still") return;
-    this.calT = 0;
-    this.calFlip.visible = true;
-  }
-
-  /** Show screen i, uncovering it from the foot over the one before. */
-  show(i: number) {
-    const n = this.opts.screens.length;
-    this.target = ((i % n) + n) % n;
-    this.lightTo.set(this.opts.screens[this.target].light);
-    if (this.mode === "still") {
-      this.current = this.target;
-      this.bind("A", this.current, 0);
-      this.flipCalendar(this.current);
-      this.lightNow.copy(this.lightTo);
-      this.needsFrame = true;
+    this.shown = this.progress;
+    this.pageAt = this.current;
+    this.pageNow.value = this.pages[this.current];
+    this.bind("A", this.current, 0);
+    if (this.opts.mode === "still") {
+      this.power = 1;
+      this.set = 1;
     }
   }
 
-  setProgress(p: number) {
-    this.progress = Math.min(1, Math.max(0, p));
-    this.needsFrame = true;
+  private prop(name: string | null) {
+    return this.props.find((p) => p.name === name);
   }
 
-  setPower(on: boolean) {
-    this.powerTarget = on ? 1 : 0;
-    if (this.mode === "still") this.power = this.powerTarget;
-    this.needsFrame = true;
+  /* ------------------------------------------------------------------ */
+  /* Monitor                                                             */
+  /* ------------------------------------------------------------------ */
+
+  private async loadScreen(i: number) {
+    const loader = new THREE.TextureLoader();
+    const parts = await Promise.all(this.opts.screens[i].urls.map((u) => loader.loadAsync(u)));
+    if (this.disposed) return parts.forEach((t) => t.dispose());
+    for (const t of parts) {
+      t.colorSpace = THREE.SRGBColorSpace;
+      t.anisotropy = Math.min(16, this.renderer.capabilities.getMaxAnisotropy());
+      this.trash.push(t);
+    }
+    this.textures[i] = parts;
+    if (i === this.current) this.bind("A", i, 0);
+    if (!this.running) this.renderNow();
   }
 
-  /**
-   * The site's light theme: a pale room in daylight. The desk turns light
-   * oak, the wall and the background white, and steam and dust are drawn
-   * darker so they still show against a bright room.
-   */
-  setLight(light: boolean) {
-    if (light === this.light) return;
-    this.light = light;
-    const bg = new THREE.Color(light ? 0xffffff : 0x000000);
-    this.renderer.setClearColor(bg, 1);
-    (this.scene.background as THREE.Color).copy(bg);
-    (this.scene.fog as THREE.Fog).color.copy(bg);
-    this.deskMat.color.set(light ? "#cfc6b8" : "#151515");
-    this.deskMat.roughness = light ? 0.5 : 0.38;
-    this.wallMat.color.set(light ? "#ececea" : "#1a1a1a");
-    this.hemi.color.set(light ? 0xffffff : 0x9aa0a6);
-    this.hemi.groundColor.set(light ? 0xb8b4ae : 0x050505);
-    this.hemi.intensity = light ? 1.5 : 0.18;
-    this.rim.intensity = light ? 0.9 : 0.55;
-    this.scene.environmentIntensity = light ? 0.5 : 0.12;
-    this.renderer.toneMappingExposure = light ? 1.0 : 1.05;
-    const steam = this.steam.material as THREE.PointsMaterial;
-    steam.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
-    steam.color.set(light ? 0x8a8a8a : 0xffffff);
-    steam.needsUpdate = true;
-    const dust = this.dust.material as THREE.PointsMaterial;
-    dust.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
-    dust.needsUpdate = true;
-    this.shadowMats.forEach((m) => (m.opacity = light ? 0.32 : 0.55));
-    this.needsFrame = true;
-    if (!this.running) this.frame(0);
+  /** Put screen i on slot A or B, at a place down a tall page. */
+  private bind(slot: "A" | "B", i: number, down: number) {
+    const t = this.textures[i];
+    if (!t) return;
+    this.pic[`t${slot}`].value = t[0];
+    this.pic[`t${slot}2`].value = t[1] ?? t[0];
+    this.pic[`s${slot}`].value = 1 / t.length;
+    if (slot === "A" && !this.pic.tB.value) {
+      this.pic.tB.value = this.pic.tB2.value = t[0];
+    }
+    this.window(slot, i, down);
   }
 
-  /** Kept for callers; the greeting now lives in the card beside the desk. */
-  setNote(company: string) {
-    void company;
+  private window(slot: "A" | "B", i: number, down: number) {
+    const h = Math.min(1, this.S.h / this.S.w / this.opts.screens[i].ratio);
+    this.pic[`w${slot}`].value.set(h, 1 - down * (1 - h));
   }
 
-  /** Each tap moves the lamp to its next colour; after the last colour it goes off, and the next tap starts over. */
-  toggleLamp() {
-    this.cordPulled = this.clock.elapsedTime;
+  /** Show screen i. */
+  show(i: number) {
+    this.target = clamp(i, 0, this.opts.screens.length - 1);
+    this.glowTo.set(this.opts.screens[this.target].light);
+    if (this.opts.mode === "still") {
+      this.current = this.target;
+      this.glow.copy(this.glowTo);
+      if (!this.built) return;
+      this.bind("A", this.current, 0);
+      this.pageNow.value = this.pages[this.current];
+      this.knobTurn.value = this.current * NOTCH;
+      this.renderNow();
+    }
+  }
+
+  private tickScreen(dt: number) {
+    const { screens } = this.opts;
+    if (!this.mixing && this.target !== this.current && this.textures[this.target]) {
+      this.mixing = true;
+      this.incoming = this.target;
+      this.pic.uMix.value = 0;
+      this.bind("B", this.incoming, 0);
+      this.turnPage(this.incoming);
+      this.wave = 0;
+    }
+    if (this.mixing) {
+      // On time, not on scroll, so a quick scroll never leaves two screens half way
+      const m = Math.min(1, this.pic.uMix.value + dt / 0.9);
+      this.pic.uMix.value = m;
+      if (m >= 1) {
+        this.current = this.incoming;
+        this.read = 0;
+        this.bind("A", this.current, 0);
+        this.pic.uMix.value = 0;
+        this.mixing = false;
+      }
+    } else if (screens[this.current].ratio > 0.7) {
+      // A tall page reads itself, slowly down and back up
+      this.read += dt * 0.07;
+      this.window("A", this.current, 0.5 - 0.5 * Math.cos(this.read * Math.PI));
+    }
+    this.glow.lerp(this.glowTo, 1 - Math.exp(-dt * 3));
+  }
+
+  private turnPage(i: number) {
+    if (i === this.pageAt) return;
+    this.pageOld.value = this.pages[this.pageAt];
+    this.pageNow.value = this.pages[i];
+    this.pageAt = i;
+    this.flipping = 0.0001;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Typing                                                              */
+  /* ------------------------------------------------------------------ */
+
+  /** True while the desk is in front of the visitor and set, so keys belong to it. */
+  get listening() {
+    return this.built && this.opts.mode === "pinned" && this.running && this.shown > 0.1 && this.shown < 0.84 && !this.diving;
+  }
+
+  /** Part way through typing a name. */
+  get typing() {
+    return this.typed.length > 0;
+  }
+
+  /** A key went down or up, on the visitor's own keyboard or on the desk's. */
+  key(code: string, down: boolean) {
+    const i = this.info?.keys.findIndex((k) => k[0] === code) ?? -1;
+    if (i >= 0) this.held[i] = down ? 1 : 0;
+    if (!down) return;
+    const letter = letterOf(code);
+    if (code === "Backspace") this.typed = this.typed.slice(0, -1);
+    else if (code === "Escape") this.typed = "";
+    else if (code === "Enter") {
+      if (this.typed && this.found >= 0) this.pickIn = 0;
+      else if (!this.typed) this.openScreen();
+      return;
+    } else if (letter && this.typed.length < 14) {
+      if (letter === " " && !this.typed) return;
+      this.typed += this.typed ? letter.toLowerCase() : letter;
+    } else return;
+    this.opts.onUse?.("keyboard");
+    this.search();
+  }
+
+  /** Finds the project a few letters stand for: any word of its name will do. */
+  private search() {
+    const q = this.typed.toLowerCase().trim();
+    this.typeLeft = q ? 2.6 : 0;
+    this.found = -1;
+    this.pickIn = -1;
+    if (!q) return;
+    let rest = "";
+    this.opts.screens.some((s, i) => {
+      const name = s.name.toLowerCase();
+      const at = name.startsWith(q) ? 0 : name.indexOf(` ${q}`) + 1;
+      if (at === 0 && !name.startsWith(q)) return false;
+      this.found = i;
+      rest = s.name.slice(at + q.length);
+      return true;
+    });
+    if (this.found >= 0) this.pickIn = 0.75;
+    this.bar.draw(this.typed, rest, this.found >= 0 ? `${this.found + 1} of ${this.opts.screens.length}` : "No project by that name");
+  }
+
+  private tickKeys(dt: number) {
+    // When the screen changes, a ripple runs out over the keys from Return
+    this.wave += dt;
+    for (let i = 0; i < this.press.length; i++) {
+      const w = (this.wave - this.keyFar[i] * 0.95) / 0.22;
+      const ripple = w > 0 && w < 1 ? Math.sin(w * Math.PI) * 0.6 : 0;
+      const to = Math.max(this.held[i], ripple, i === this.hoverKey ? 0.3 : 0);
+      this.press[i] = damp(this.press[i], to, to > this.press[i] ? 45 : 14, dt);
+    }
+    if (this.pickIn >= 0 && (this.pickIn -= dt) <= 0) {
+      this.pickIn = -1;
+      if (this.found >= 0) this.opts.onPick?.(this.found);
+      this.typeLeft = Math.min(this.typeLeft, 0.5);
+    }
+    this.typeLeft = Math.max(0, this.typeLeft - dt);
+    if (this.typeLeft === 0) this.typed = "";
+    this.typeShow = damp(this.typeShow, this.typeLeft > 0 ? 1 : 0, 12, dt);
+    this.glassU.uType.value = this.typeShow < 0.01 ? 0 : this.typeShow;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Lamp                                                                */
+  /* ------------------------------------------------------------------ */
+
+  /** Each pull moves the lamp to its next colour; after the last it goes off, and the next pull starts over. */
+  private nextLamp() {
     if (!this.lampOn) {
       this.lampOn = true;
       this.lampIndex = 0;
-    } else if (this.lampIndex < lampColors.length - 1) {
-      this.lampIndex++;
-    } else {
-      this.lampOn = false;
-    }
+    } else if (this.lampIndex < lampColors.length - 1) this.lampIndex++;
+    else this.lampOn = false;
     this.lampTo.set(lampColors[this.lampIndex]);
-    this.opts.onLamp?.(this.lampOn);
-    if (this.mode === "still") {
+    if (this.opts.mode === "still") {
       this.lampLevel = this.lampOn ? 1 : 0;
       this.lampNow.copy(this.lampTo);
+      this.renderNow();
     }
-    this.needsFrame = true;
-    if (!this.running) this.frame(0);
+    this.opts.onLamp?.(this.lampOn);
+    this.opts.onUse?.("lamp");
+  }
+
+  private tickRope(dt: number) {
+    const lamp = this.prop("lamp")!;
+    const seg = CORD / 8;
+    const n = this.rope.length;
+    const bead = this.rope[n - 1];
+    // While the lamp is coming down the cord comes with it
+    const drop = this.ropeTop.y + lamp.group.position.y - this.rope[0].p.y;
+    for (const r of this.rope) {
+      r.p.y += drop;
+      r.o.y += drop;
+    }
+    const h = clamp(dt, 0.004, 0.02);
+    // A quick tug, for a tap: straight down, then let go
+    this.tug = Math.max(0, this.tug - dt);
+    for (let i = 1; i < n; i++) {
+      const r = this.rope[i];
+      const vx = (r.p.x - r.o.x) * 0.985;
+      const vy = (r.p.y - r.o.y) * 0.985;
+      const vz = (r.p.z - r.o.z) * 0.985;
+      r.o.copy(r.p);
+      r.p.x += vx;
+      r.p.y += vy - 9.8 * h * h * (this.tug > 0 ? 9 : 1);
+      r.p.z += vz;
+    }
+    const slack = this.tug > 0 || this.grabbed === "cord" ? 1.3 : 1;
+    if (this.grabbed === "cord") {
+      const d = this.hand.distanceTo(this.rope[0].p);
+      const max = CORD * slack;
+      bead.p.copy(this.hand);
+      if (d > max) bead.p.sub(this.rope[0].p).multiplyScalar(max / d).add(this.rope[0].p);
+      if (d > CORD * 1.17 && !this.pulled) {
+        this.pulled = true;
+        this.nextLamp();
+      }
+    }
+    for (let k = 0; k < 10; k++)
+      for (let i = 1; i < n; i++) {
+        const a = this.rope[i - 1].p;
+        const b = this.rope[i].p;
+        const d = a.distanceTo(b) || 1e-5;
+        const over = d - seg * slack;
+        if (over <= 0 && slack > 1) continue;
+        const fixA = i === 1;
+        const fixB = i === n - 1 && this.grabbed === "cord";
+        const f = over / d / (fixA || fixB ? 1 : 2);
+        const dx = (b.x - a.x) * f;
+        const dy = (b.y - a.y) * f;
+        const dz = (b.z - a.z) * f;
+        if (!fixA) a.set(a.x + dx, a.y + dy, a.z + dz);
+        if (!fixB) b.set(b.x - dx, b.y - dy, b.z - dz);
+      }
+    this.drawRope();
+  }
+
+  private drawRope() {
+    this.ropeMesh.geometry.dispose();
+    this.ropeMesh.geometry = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(this.rope.map((r) => r.p)), 14, 0.0013, 5);
+    this.bead.position.copy(this.rope[this.rope.length - 1].p);
+    const on = this.prop("lamp")!.landed > 0.4;
+    this.ropeMesh.visible = this.bead.visible = on;
   }
 
   /* ------------------------------------------------------------------ */
@@ -738,255 +683,423 @@ export class DeskWorld {
   /* ------------------------------------------------------------------ */
 
   /**
-   * Where the push-in stops. On a wide view the screen covers the whole view.
-   * On a narrow or portrait view covering it would crop most of the screen
-   * away, so the screen fits the width exactly instead, sharp edge to edge.
+   * Where the push-in stops. On a wide view the screen covers the whole view. On a narrow or portrait view
+   * covering it would crop most of the screen away, so it fits the width exactly instead.
    */
-  private fitDistance() {
+  private fit() {
     const f = THREE.MathUtils.degToRad(this.camera.fov) / 2;
-    const byH = SCREEN.h / 2 / Math.tan(f);
-    const byW = SCREEN.w / 2 / (Math.tan(f) * this.camera.aspect);
-    if (this.camera.aspect < 1.2) return byW;
-    return Math.min(byH, byW) * 0.985;
-  }
-
-  /** Portrait: the monitor sits across the phone's width, the desk below it, the title above. */
-  private portraitPath(d: number) {
-    const Z = (k: number) => GLASS_Z + d * k;
-    return {
-      pos: [
-        new THREE.Vector3(0.55, 1.5, Z(1.9)),
-        new THREE.Vector3(0.3, 1.05, Z(1.45)),
-        new THREE.Vector3(-0.12, 0.86, Z(1.22)),
-        new THREE.Vector3(-0.24, 0.76, Z(1.16)),
-        new THREE.Vector3(0.06, 0.62, Z(1.07)),
-        new THREE.Vector3(SCREEN.x, SCREEN.y, Z(1)),
-      ],
-      tgt: [
-        new THREE.Vector3(0, 0.3, -0.1),
-        new THREE.Vector3(0, 0.38, -0.15),
-        new THREE.Vector3(0.01, 0.44, -0.2),
-        new THREE.Vector3(-0.02, 0.47, -0.22),
-        new THREE.Vector3(0, 0.53, -0.25),
-        new THREE.Vector3(SCREEN.x, SCREEN.y, GLASS_Z),
-      ],
-    };
+    const byH = this.S.h / 2 / Math.tan(f);
+    const byW = this.S.w / 2 / (Math.tan(f) * this.camera.aspect);
+    return this.camera.aspect < 1.2 ? byW : Math.min(byH, byW) * 0.985;
   }
 
   private buildPath() {
-    const d = this.fitDistance();
+    const { x, y } = this.S;
+    const z = this.S.z + 0.0032;
+    const d = this.fit();
     const a = this.camera.aspect;
-    this.times = [0, 0.14, 0.4, 0.66, 0.84, 1];
+    const V = (...p: [number, number, number]) => new THREE.Vector3(...p);
+    this.stops = [0, 0.13, 0.42, 0.72, 0.86, 1];
+    let pos: THREE.Vector3[];
+    let tgt: THREE.Vector3[];
     if (a < 1) {
-      const p = this.portraitPath(d);
-      this.posCurve = new THREE.CatmullRomCurve3(p.pos, false, "centripetal");
-      this.tgtCurve = new THREE.CatmullRomCurve3(p.tgt, false, "centripetal");
-      return;
+      // Portrait: the monitor across the phone's width, the desk below it, the words above
+      const Z = (k: number) => z + d * k;
+      pos = [V(0.75, 1.66, Z(2.1)), V(0.4, 1.62, Z(1.78)), V(0.0, 1.6, Z(1.74)), V(-0.38, 1.52, Z(1.68)), V(0.0, 0.8, Z(1.2)), V(x, y, Z(1))];
+      tgt = [V(0.03, 0.36, 0), V(0.03, 0.31, 0), V(0.02, 0.31, 0), V(0.0, 0.31, 0), V(0, 0.52, -0.1), V(x, y, z)];
+    } else {
+      // Narrower views stand further back so the whole desk still fits
+      const k = a < 1.3 ? 1.3 : a < 1.55 ? 1.1 : 1;
+      const P = (px: number, py: number, pz: number) => V(px * k, 0.4 + (py - 0.4) * k, pz * k);
+      pos = [P(1.75, 1.5, 3.3), P(0.95, 1.1, 2.85), P(0.1, 1.02, 2.78), P(-0.8, 0.94, 2.6), V(-0.12, 0.66, 1.4), V(x, y, z + d)];
+      tgt = [V(0.0, 0.34, 0), V(0.02, 0.34, 0), V(0.03, 0.34, 0), V(0.0, 0.34, 0), V(0, 0.53, -0.1), V(x, y, z)];
     }
-    // Narrower views stand further back so the whole desk still fits
-    const back = a < 1.3 ? 1.25 : 1;
-    const P = (x: number, y: number, z: number) => new THREE.Vector3(x * back, y, z * back);
-    const pos = [
-      P(2.05, 1.55, 3.3),
-      P(1.25, 1.0, 2.35),
-      P(0.1, 0.86, 2.05),
-      P(-0.55, 0.78, 1.75),
-      new THREE.Vector3(0.22, 0.66, 1.15),
-      new THREE.Vector3(SCREEN.x, SCREEN.y, GLASS_Z + d),
-    ];
-    const tgt = [
-      new THREE.Vector3(0, 0.36, -0.1),
-      new THREE.Vector3(0, 0.42, -0.15),
-      new THREE.Vector3(0.02, 0.46, -0.2),
-      new THREE.Vector3(-0.05, 0.48, -0.22),
-      new THREE.Vector3(0, 0.53, -0.25),
-      new THREE.Vector3(SCREEN.x, SCREEN.y, GLASS_Z),
-    ];
-    this.posCurve = new THREE.CatmullRomCurve3(pos, false, "centripetal");
-    this.tgtCurve = new THREE.CatmullRomCurve3(tgt, false, "centripetal");
+    this.pos = new THREE.CatmullRomCurve3(pos, false, "centripetal");
+    this.tgt = new THREE.CatmullRomCurve3(tgt, false, "centripetal");
   }
 
-  /** Scroll progress to a point along the path, so each keyframe lands at its own scroll position. */
-  private pathU(p: number) {
-    const t = this.times;
+  /** Scroll progress to a point along the path, so each stop lands at its own scroll position. */
+  private along(p: number) {
+    const t = this.stops;
     const n = t.length - 1;
-    for (let k = 0; k < n; k++) {
+    for (let k = 0; k < n; k++)
       if (p <= t[k + 1]) {
-        const local = (p - t[k]) / (t[k + 1] - t[k]);
-        // Ease only into the very last stop, so the push-in settles exactly on the glass
-        const l = k === n - 1 ? 1 - Math.pow(1 - local, 2) : local;
-        return (k + l) / n;
+        const l = (p - t[k]) / (t[k + 1] - t[k]);
+        // Eases only into the very last stop, so the push-in settles on the glass
+        return (k + (k === n - 1 ? 1 - (1 - l) ** 2 : l)) / n;
       }
-    }
     return 1;
   }
 
-  private placeCamera(dt: number, t: number) {
+  private placeCamera(dt: number) {
     const cam = this.camera;
-    if (this.mode === "pinned") {
-      this.shown = damp(this.shown, this.progress, 5, dt);
-      const u = this.pathU(this.shown);
-      this.posCurve.getPoint(u, cam.position);
-      this.tgtCurve.getPoint(u, this.look);
-      const loose = 1 - smooth(0.78, 0.96, this.shown);
-      this.pointerS.x = damp(this.pointerS.x, this.pointer.x, 4, dt);
-      this.pointerS.y = damp(this.pointerS.y, this.pointer.y, 4, dt);
-      cam.position.x += this.pointerS.x * 0.12 * loose;
-      cam.position.y += this.pointerS.y * 0.07 * loose;
-      // A slow breath so the scene never sits dead still
-      cam.position.y += Math.sin(t * 0.6) * 0.008 * loose;
-    } else {
-      const a = cam.aspect;
-      // The lens widens for narrow views (see resize), so these stay close to 1
-      const back = a < 1 ? 1.05 : a < 1.3 ? 1.1 : a < 1.4 ? 1.3 : 1.05;
-      const sway = this.mode === "compact" ? Math.sin(t * 0.25) : 0;
-      this.pointerS.x = damp(this.pointerS.x, this.pointer.x, 3, dt);
-      this.pointerS.y = damp(this.pointerS.y, this.pointer.y, 3, dt);
-      cam.position.set(
-        (0.75 + sway * 0.35 + this.pointerS.x * 0.15) * back,
-        0.92 + this.pointerS.y * 0.06,
-        2.25 * back,
-      );
-      this.look.set(0, 0.4, -0.12);
-    }
-    // Drag to look around: the camera swings round the desk and springs back on release
-    this.orbit = damp(this.orbit, this.orbitTo, this.dragging ? 10 : 4, dt);
-    const swing = this.mode === "pinned" ? this.orbit * (1 - smooth(0.78, 0.94, this.shown)) : this.orbit;
-    if (Math.abs(swing) > 1e-4) {
-      const dx = cam.position.x - this.look.x;
-      const dz = cam.position.z - this.look.z;
-      const c = Math.cos(swing);
-      const sn = Math.sin(swing);
-      cam.position.x = this.look.x + dx * c + dz * sn;
-      cam.position.z = this.look.z - dx * sn + dz * c;
+    const still = this.opts.mode === "still";
+    this.shown = still ? 0.3 : damp(this.shown, this.progress, 6, dt);
+    const u = this.along(this.shown);
+    this.pos.getPoint(u, cam.position);
+    this.tgt.getPoint(u, this.look);
+    const free = (1 - smooth(0.76, 0.94, this.shown)) * (1 - this.dive);
+    this.aimS.x = damp(this.aimS.x, this.aim.x, 5, dt);
+    this.aimS.y = damp(this.aimS.y, this.aim.y, 5, dt);
+    // Swing round the desk: a little with the pointer, a lot when dragged
+    const yaw = (this.turnX.step(dt) - this.aimS.x * 0.05) * free;
+    const pitch = (this.turnY.step(dt) - this.aimS.y * 0.03) * free;
+    const o = cam.position.clone().sub(this.look);
+    const r = o.length();
+    const az = Math.atan2(o.x, o.z) + yaw;
+    const el = clamp(Math.asin(o.y / r) + pitch, 0.02, 1.2);
+    cam.position.set(this.look.x + r * Math.cos(el) * Math.sin(az), this.look.y + r * Math.sin(el), this.look.z + r * Math.cos(el) * Math.cos(az));
+    // Opening a project: on into the screen
+    if (this.dive > 0) {
+      const e = this.dive * this.dive * (3 - 2 * this.dive);
+      const z = this.S.z + 0.0032;
+      cam.position.lerp(new THREE.Vector3(this.S.x, this.S.y, z + this.fit()), e);
+      this.look.lerp(new THREE.Vector3(this.S.x, this.S.y, z), e);
     }
     cam.lookAt(this.look);
+    // On a wide view the desk moves over to make room for the card at the left
+    const w = this.opts.canvas.clientWidth || 1;
+    const h = this.opts.canvas.clientHeight || 1;
+    const over = still || cam.aspect < 1.3 ? 0 : 0.085 * smooth(0.02, 0.16, this.shown) * free;
+    cam.setViewOffset(w, h, -over * w, 0, w, h);
+    cam.updateMatrixWorld();
+  }
+
+  private openScreen() {
+    if (this.diving || this.dive > 0 || this.power < 0.5) return;
+    this.opts.onUse?.("screen");
+    if (this.opts.mode === "still") return this.opts.onOpen?.(this.opts.screens[this.current].slug);
+    this.diving = true;
   }
 
   /* ------------------------------------------------------------------ */
   /* Pointer                                                             */
   /* ------------------------------------------------------------------ */
 
+  private hand = new THREE.Vector3();
+  private aimRay(e: { clientX: number; clientY: number }) {
+    const r = this.opts.canvas.getBoundingClientRect();
+    const v = new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    this.ray.setFromCamera(v, this.camera);
+    return v;
+  }
+
+  /** What is under the ray, by simple boxes: forgiving to hit and next to free to check. */
+  private under(): { hit: Hit | null; bead: boolean; key: number } {
+    if (!this.built) return { hit: null, bead: false, key: -1 };
+    const ray = this.ray.ray;
+    const grip = this.opts.lite ? 0.045 : 0.026;
+    if (ray.distanceToPoint(this.bead.position) < grip) return { hit: "lamp", bead: true, key: -1 };
+    let best = Infinity;
+    let hit: Hit | null = null;
+    let key = -1;
+    const at = new THREE.Vector3();
+    const local = new THREE.Ray();
+    const inv = new THREE.Matrix4();
+    for (const p of this.props) {
+      if (p.landed < 0.9) continue;
+      local.copy(ray).applyMatrix4(inv.copy(p.group.matrixWorld).invert());
+      if (!local.intersectBox(p.box, at)) continue;
+      const d = at.distanceTo(local.origin);
+      // The lamp's box is mostly air: only its dome, its pole and its foot count
+      if (p.name === "lamp") {
+        const [bx, by, bz] = this.info.bulb;
+        const dome = local.distanceToPoint(new THREE.Vector3(bx, by, bz)) < this.info.dome;
+        const pole = local.distanceSqToSegment(new THREE.Vector3(0, 0, 0), new THREE.Vector3(0, 0.75, 0)) < 0.0012;
+        if (!dome && !pole) continue;
+      }
+      if (d >= best) continue;
+      best = d;
+      hit = p.hit;
+      key = -1;
+      if (p.name === "keyboard") {
+        const { keys, pitch } = this.info;
+        key = keys.findIndex(([, x, z, w]) => Math.abs(at.x - x) < w / 2 && Math.abs(at.z - z) < pitch / 2);
+      }
+    }
+    const t = (this.S.z - ray.origin.z) / ray.direction.z;
+    if (t > 0 && t < best) {
+      ray.at(t, at);
+      if (Math.abs(at.x - this.S.x) < this.S.w / 2 && Math.abs(at.y - this.S.y) < this.S.h / 2) {
+        hit = "screen";
+        key = -1;
+      }
+    }
+    return { hit, bead: false, key };
+  }
+
+  /** Take hold of the cord or the dial. The buttons over the canvas call this too, so a finger can. */
+  grab(kind: Hit | null, e: PointerEvent) {
+    if (this.opts.mode === "still" || !this.built) return;
+    this.moved = false;
+    this.from.set(e.clientX, e.clientY);
+    this.lastX = e.clientX;
+    if (kind === "lamp") {
+      this.grabbed = "cord";
+      this.pulled = false;
+      this.reach(e);
+    } else this.grabbed = kind === "dial" ? "dial" : "look";
+  }
+
+  /** The hand moves in a flat plane through the bead, facing the camera. */
+  private reach(e: PointerEvent) {
+    this.aimRay(e);
+    const n = this.camera.getWorldDirection(new THREE.Vector3());
+    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(n, this.rope[this.rope.length - 1].p);
+    this.ray.ray.intersectPlane(plane, this.hand);
+  }
+
   private onDown = (e: PointerEvent) => {
-    if (this.mode === "still") return;
-    this.dragging = true;
-    this.dragMoved = false;
-    this.dragX0 = e.clientX;
+    if (e.button !== 0) return;
+    this.aimRay(e);
+    const u = this.under();
+    this.grab(u.bead ? "lamp" : u.hit === "dial" ? "dial" : null, e);
   };
 
   private onUp = () => {
-    if (!this.dragging) return;
-    this.dragging = false;
-    this.orbitTo = 0;
-    this.opts.canvas.style.cursor = this.hovering ? "pointer" : "grab";
+    if (!this.grabbed) return;
+    if (this.grabbed === "dial" && this.moved) this.opts.onTurnEnd?.();
+    this.grabbed = null;
+    this.turnX.to = this.turnY.to = 0;
+    // The tap that ends a drag comes straight after this; anything later is a tap of its own
+    window.setTimeout(() => (this.moved = false), 60);
   };
 
   private onMove = (e: PointerEvent) => {
-    if (this.dragging) {
-      const dx = e.clientX - this.dragX0;
-      if (Math.abs(dx) > 6) this.dragMoved = true;
-      const w = this.opts.canvas.clientWidth || 1;
-      this.orbitTo = Math.max(-0.5, Math.min(0.5, (dx / w) * 1.6));
-      if (this.dragMoved) this.opts.canvas.style.cursor = "grabbing";
+    const c = this.opts.canvas;
+    if (this.grabbed) {
+      const dx = e.clientX - this.from.x;
+      const dy = e.clientY - this.from.y;
+      if (Math.hypot(dx, dy) > 6) this.moved = true;
+      if (this.grabbed === "look" && this.moved) {
+        const w = c.clientWidth || 1;
+        this.turnX.to = clamp((-dx / w) * 2.2, -0.75, 0.75);
+        this.turnY.to = e.pointerType === "mouse" ? clamp((dy / w) * 1.4, -0.3, 0.45) : 0;
+      } else if (this.grabbed === "dial") {
+        // 90 pixels of hand to one project
+        this.opts.onTurn?.((e.clientX - this.lastX) / 90);
+        if (this.moved) this.opts.onUse?.("dial");
+      } else if (this.grabbed === "cord") this.reach(e);
+      this.lastX = e.clientX;
     }
-    // A finger dragging to scroll should not swing the camera or hover anything
-    if (e.pointerType !== "mouse") return;
-    const r = this.opts.canvas.getBoundingClientRect();
-    const x = ((e.clientX - r.left) / r.width) * 2 - 1;
-    const y = -((e.clientY - r.top) / r.height) * 2 + 1;
-    this.pointer.set(x, y);
-    const hit = this.pick(x, y);
-    if (hit !== this.hovering) {
-      this.hovering = hit;
-      if (!this.dragging) this.opts.canvas.style.cursor = hit ? "pointer" : "grab";
-      this.opts.onHover?.(hit);
-    }
-    this.needsFrame = true;
+    // A finger on its way down the page should not sway the camera or wake anything
+    if (e.pointerType !== "mouse" || e.target !== c) return;
+    const v = this.aimRay(e);
+    if (this.steam) this.lean.v += clamp((v.x - this.aim.x) * 26, -3, 3);
+    this.aim.copy(v);
+    const u = this.under();
+    this.hoverKey = u.key;
+    this.hover(u.hit);
   };
 
+  private hover(k: Hit | null) {
+    if (k === this.hovering) return;
+    this.hovering = k;
+    this.opts.canvas.style.cursor = k ? "pointer" : "grab";
+    this.opts.onHover?.(k);
+  }
+
   private onLeave = () => {
-    this.pointer.set(0, 0);
-    if (this.hovering) this.opts.onHover?.(null);
-    this.hovering = null;
-    this.onUp();
+    this.aim.set(0, 0);
+    this.hoverKey = -1;
+    this.hover(null);
   };
 
   private onClick = (e: MouseEvent) => {
     // The end of a drag is not a tap
-    if (this.dragMoved) {
-      this.dragMoved = false;
-      return;
-    }
-    const r = this.opts.canvas.getBoundingClientRect();
-    const hit = this.pick(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
-    if (hit) this.act(hit);
+    if (this.moved) return;
+    this.aimRay(e);
+    const u = this.under();
+    if (!u.hit) return;
+    // On a phone the keys are too small to aim for, so the whole keyboard answers as one
+    if (u.key >= 0 && !this.opts.lite) {
+      if (this.opts.mode === "still") return;
+      // Pressed on the desk's own keyboard
+      const code = this.info.keys[u.key][0];
+      this.key(code, true);
+      window.setTimeout(() => this.key(code, false), 110);
+    } else this.act(u.hit);
   };
 
-  /** What a tap on each thing does. The dots over the canvas call this too. */
+  /** What a tap on each thing does. */
   act(kind: Hit) {
-    if (kind === "lamp") this.toggleLamp();
-    else if (kind === "screen" && this.power > 0.5) this.opts.onOpen?.(this.opts.screens[this.current].slug);
-    else if (kind === "calendar") this.opts.onNext?.();
-    else if (kind === "keyboard") this.burst = 1.4;
-    else if (kind === "mug") this.puff = 1.6;
-    this.needsFrame = true;
-    if (!this.running) this.frame(0);
-  }
-
-  private pick(x: number, y: number): Hit | null {
-    this.ray.setFromCamera(new THREE.Vector2(x, y), this.camera);
-    const targets: THREE.Object3D[] = [this.screenMesh, ...this.props.filter((p) => p.kind).map((p) => p.obj)];
-    const first = this.ray.intersectObjects(targets, true)[0]?.object;
-    if (!first) return null;
-    if (first === this.screenMesh) return "screen";
-    // Walk up to the prop that owns the mesh that was hit
-    for (let o: THREE.Object3D | null = first; o; o = o.parent) if (o.userData.hit) return o.userData.hit as Hit;
-    return null;
+    if (!this.built) return;
+    // The end of a pull or a turn arrives as a tap too
+    if (this.moved) return;
+    const n = this.opts.screens.length;
+    if (kind === "lamp") {
+      this.tug = 0.09;
+      this.nextLamp();
+    } else if (kind === "screen") this.openScreen();
+    else if (kind === "calendar" || kind === "dial") this.opts.onPick?.((this.target + 1) % n);
+    else if (this.opts.mode === "still") return;
+    else if (kind === "mug") this.sip = 0;
+    else if (kind === "keyboard") {
+      // Types the start of the next project, to show how it is done
+      const next = this.opts.screens[(this.target + 1) % n].name.replace(/^the /i, "");
+      this.typed = "";
+      [...next.slice(0, 3)].forEach((ch, i) => {
+        const code = `Key${ch.toUpperCase()}`;
+        window.setTimeout(() => !this.disposed && this.key(code, true), i * 170);
+        window.setTimeout(() => !this.disposed && this.key(code, false), i * 170 + 110);
+      });
+    }
+    this.opts.onUse?.(kind);
   }
 
   private bindPointer() {
     const c = this.opts.canvas;
-    c.addEventListener("pointermove", this.onMove);
-    c.addEventListener("pointerleave", this.onLeave);
     c.addEventListener("pointerdown", this.onDown);
+    c.addEventListener("pointerleave", this.onLeave);
+    c.addEventListener("click", this.onClick);
+    window.addEventListener("pointermove", this.onMove);
     window.addEventListener("pointerup", this.onUp);
     window.addEventListener("pointercancel", this.onUp);
-    c.addEventListener("click", this.onClick);
-    if (this.mode !== "still") c.style.cursor = "grab";
+    if (this.opts.mode !== "still") c.style.cursor = "grab";
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Things                                                              */
+  /* ------------------------------------------------------------------ */
+
+  private tickThings(dt: number) {
+    if (this.opts.mode === "pinned") this.set = smooth(0, 0.115, this.shown);
+    this.setU.value = smooth(0.5, 1, this.set);
+    let slot = 0;
+    for (const p of this.props) {
+      const l = clamp((this.set - p.at) / 0.42);
+      p.landed = l;
+      // Falls, touches down, and gives once
+      const fall = l < 0.72 ? 1 - (l / 0.72) ** 2 : -0.035 * Math.sin(((l - 0.72) / 0.28) * Math.PI) * -1;
+      p.lift.to = p.hit && p.hit === this.hovering && (p.name === "mug" || p.name === "calendar") ? 0.008 : 0;
+      const lift = p.lift.step(dt);
+      p.group.visible = l > 0.001;
+      // Grows out of nothing on the way down, so nothing blinks into the air
+      p.group.scale.setScalar(Math.max(smooth(0, 0.4, l), 0.001));
+      p.group.position.set(p.home.x, p.home.y + fall * 0.42 + Math.max(lift, 0), p.home.z);
+      if (p.reach) {
+        let solid = smooth(0.5, 0.74, l) * (1 - clamp(lift, 0, 0.05) * 12);
+        if (p.name === "mug") solid *= 1 - this.mugUp * 0.85;
+        this.things[slot++].w = solid;
+      }
+    }
+
+    // The desk's mouse follows the visitor's, and so does the pointer on the monitor
+    const mouse = this.prop("mouse")!;
+    const mx = this.aimS.x * 0.045;
+    const mz = -this.aimS.y * 0.03;
+    mouse.group.position.x += mx;
+    mouse.group.position.z += mz;
+    this.mouseU.value.set(mouse.group.position.x, mouse.group.position.z, mouse.group.rotation.y, smooth(0.55, 0.74, mouse.landed));
+    const p = this.glassU.uPointer.value;
+    p.x = clamp(0.5 + this.aimS.x * 0.52, 0.03, 0.97);
+    p.y = clamp(0.46 + this.aimS.y * 0.5, 0.06, 0.97);
+    p.z = damp(p.z, !this.opts.lite && this.hovering !== "screen" && this.aim.lengthSq() > 0 ? this.power * (1 - this.glassU.uClose.value) : 0, 8, dt);
+
+    // Mug: up, a sip, and back down
+    this.sip += dt;
+    const up = smooth(0, 0.35, this.sip) * (1 - smooth(0.95, 1.4, this.sip));
+    this.mugUp = up;
+    const mug = this.prop("mug")!;
+    mug.group.position.y += up * 0.13;
+    mug.group.position.z += up * 0.05;
+    mug.group.rotation.x = 0.5 * smooth(0.25, 0.6, this.sip) * (1 - smooth(0.75, 1.1, this.sip));
+    const puff = smooth(0, 0.3, this.sip) * (1 - smooth(1.2, 2.6, this.sip));
+    const s = this.steam.uniforms;
+    s.uTime.value += dt * (0.55 + puff * 0.7);
+    s.uPuff.value = puff;
+    s.uLean.value = clamp(this.lean.step(dt), -1.2, 1.2);
+    s.uColor.value.setScalar(1 - this.theme * 0.45);
+    s.uAlpha.value = (0.3 + this.theme * 0.12) * smooth(0.8, 1, mug.landed);
+
+    // Dial: one click per project, in step with the page
+    const [a, b] = DESK_CYCLE;
+    if (this.opts.mode === "pinned") {
+      const at = clamp((this.progress - a) / (b - a)) * this.opts.screens.length - 0.5;
+      // Rests in the notches: slow in the middle of a project, quick between two
+      const near = Math.round(at);
+      const off = at - near;
+      const to = (near + Math.sign(off) * Math.pow(Math.abs(off) * 2, 1.7) * 0.5) * NOTCH;
+      this.notch = damp(this.notch, to, 14, dt);
+      this.knobTurn.value = this.notch;
+    }
+
+    // Calendar page, up and over
+    if (this.flipping > 0) {
+      this.flipping = Math.min(1, this.flipping + dt / 0.85);
+      this.flip.value = this.flipping;
+      this.flyer.visible = this.flipping < 1;
+      if (this.flipping >= 1) this.flipping = 0;
+    }
+  }
+  private mugUp = 0;
+
+  /* ------------------------------------------------------------------ */
+  /* Light                                                               */
+  /* ------------------------------------------------------------------ */
+
+  /** The site's light theme: a bright room and a pale oak desk. */
+  setLight(light: boolean) {
+    this.light = light;
+    if (!this.running) this.theme = light ? 1 : 0;
+    if (!this.running) this.renderNow();
+  }
+
+  private tickLight(dt: number) {
+    const u = this.shared;
+    this.theme = damp(this.theme, this.light ? 1 : 0, 9, dt);
+    if (Math.abs(this.theme - (this.light ? 1 : 0)) < 0.004) this.theme = this.light ? 1 : 0;
+    const t = this.theme;
+    this.lampLevel = damp(this.lampLevel, this.lampOn ? 1 : 0, 7, dt);
+    this.lampNow.lerp(this.lampTo, 1 - Math.exp(-dt * 7));
+    const lamp = this.lampLevel * smooth(0.6, 1, this.prop("lamp")!.landed);
+    u.uTheme.value = t;
+    u.uBg.value.setScalar(t);
+    this.renderer.setClearColor(new THREE.Color().setScalar(t), 1);
+    u.uNight.value.setRGB(0.8, 0.88, 1).multiplyScalar(0.95 * (1 - t));
+    u.uDay.value.setRGB(1, 0.985, 0.955).multiplyScalar(0.8 * t);
+    u.uLamp.value.copy(this.lampNow).multiplyScalar(lamp * (2.9 - 2.3 * t));
+    const white = new THREE.Color(1, 1, 1);
+    u.uGlow.value.copy(this.glow).lerp(white, 0.18).multiplyScalar(this.power * (1.35 - 1.0 * t));
+    u.uAccent.value.copy(this.glow);
+    this.bulb.color.setRGB(0.2, 0.2, 0.2).lerp(white.copy(this.lampNow).lerp(new THREE.Color(1, 1, 1), 0.5), lamp);
+    const beadLight = 0.16 - t * 0.06;
+    this.ropeMat.color.setScalar(beadLight).lerp(this.lampNow, lamp * (0.55 - t * 0.45));
   }
 
   /* ------------------------------------------------------------------ */
   /* Loop                                                                */
   /* ------------------------------------------------------------------ */
 
+  setProgress(p: number) {
+    this.progress = clamp(p);
+  }
+
   resize() {
     const c = this.opts.canvas;
     const w = c.clientWidth || 1;
     const h = c.clientHeight || 1;
-    const cap = this.opts.lite ? 1.5 : this.mode === "pinned" ? 2 : 1.5;
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
+    this.ratio = Math.min(window.devicePixelRatio || 1, this.opts.lite ? 1.75 : 2);
+    this.renderer.setPixelRatio(this.ratio);
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
-    // Portrait views widen the lens and push the fog back, so the desk still reads
-    const portrait = this.camera.aspect < 1;
-    this.camera.fov = portrait ? 50 : this.camera.aspect < 1.3 ? 38 : 32;
-    const fog = this.scene.fog as THREE.Fog;
-    fog.near = portrait ? 5 : 3.4;
-    fog.far = portrait ? 11 : 7.5;
+    this.camera.fov = w / h < 1 ? 46 : 28;
     this.camera.updateProjectionMatrix();
-    this.buildPath();
-    this.needsFrame = true;
-    if (!this.running) this.frame(0);
+    if (this.built) this.buildPath();
+    if (!this.running) this.renderNow();
   }
 
   start() {
     if (this.running || this.disposed) return;
     this.running = true;
-    this.clock.getDelta();
-    const loop = () => {
+    this.last = performance.now();
+    const loop = (now: number) => {
       if (!this.running) return;
       this.raf = requestAnimationFrame(loop);
-      this.frame(Math.min(this.clock.getDelta(), 1 / 20));
+      const dt = (now - this.last) / 1000;
+      this.last = now;
+      this.pace(dt);
+      this.frame(clamp(dt, 0, 1 / 20));
     };
     this.raf = requestAnimationFrame(loop);
   }
@@ -996,382 +1109,87 @@ export class DeskWorld {
     cancelAnimationFrame(this.raf);
   }
 
-  /** Render one frame now, for the still mode after a change. */
+  /** If the device can't keep up, draw fewer pixels rather than fewer frames. */
+  private pace(dt: number) {
+    if (dt > 0.2) return;
+    this.frames++;
+    if (dt > 0.024) this.slow++;
+    if (this.frames < 60) return;
+    if (this.slow > 30 && this.ratio > 1) {
+      this.ratio = Math.max(1, this.ratio - 0.25);
+      this.renderer.setPixelRatio(this.ratio);
+    }
+    this.frames = this.slow = 0;
+  }
+
+  /** Draw one frame now, for the still mode and before the loop starts. */
   renderNow() {
-    this.needsFrame = true;
     this.frame(0);
   }
 
   private frame(dt: number) {
-    const animate = this.mode !== "still";
-    const t = this.clock.elapsedTime;
-    const u = this.screenMat.uniforms;
-    u.uTime.value = t;
-
-    // Power: scrubbed by scroll when pinned, eased on otherwise
-    if (this.mode === "pinned") this.power = smooth(0.035, 0.13, this.shown);
-    else if (animate) this.power = damp(this.power, this.powerTarget, 2.2, dt);
-    u.uPower.value = this.power;
-    u.uClose.value = this.mode === "pinned" ? smooth(0.82, 1, this.shown) : 0;
-
-    // Screen changes run on time, not scroll, so a fast scroll never tears a wipe
-    if (animate) {
-      if (!this.mixing && this.target !== this.current && this.textures[this.target]) {
-        this.mixing = true;
-        this.incoming = this.target;
-        this.mixT = 0;
-        this.bind("B", this.target, 0);
+    if (!this.built || this.disposed) return;
+    const pinned = this.opts.mode === "pinned";
+    this.timer += dt;
+    if (this.diving) {
+      this.dive = Math.min(1, this.dive + dt / 0.75);
+      if (this.dive >= 1) {
+        this.diving = false;
+        this.stay = 1.6;
+        this.opts.onOpen?.(this.opts.screens[this.current].slug);
       }
-      if (this.mixing) {
-        this.mixT = Math.min(1, this.mixT + dt / 1.1);
-        u.uMix.value = this.mixT;
-        if (this.mixT >= 1) {
-          // The new screen becomes A, at the top of its page
-          this.current = this.incoming;
-          this.flipCalendar(this.current);
-          this.scrollPhase = 0;
-          this.bind("A", this.current, 0);
-          u.uMix.value = 0;
-          this.mixing = false;
-        }
-      }
-      // A tall page scrolls slowly down and back up while it is on the glass
-      const sc = this.opts.screens[this.current];
-      if (!this.mixing && sc && sc.ratio > 0.7) {
-        // About 14 seconds top to bottom: slow enough to read, eased at both ends
-        this.scrollPhase += dt * 0.07;
-        this.setWindow("wA", this.current, 0.5 - 0.5 * Math.cos(this.scrollPhase * Math.PI));
-      }
-
-      this.lightNow.lerp(this.lightTo, 1 - Math.exp(-dt * 2.5));
-      // Soft fades: the lamp dims and changes colour over about half a second
-      this.lampLevel = damp(this.lampLevel, this.lampOn ? 1 : 0, 4, dt);
-      this.lampNow.lerp(this.lampTo, 1 - Math.exp(-dt * 4));
-    }
-
-    // Lights follow the screen and the lamp
-    const glow = this.power;
-    this.front.color.copy(this.lightNow);
-    this.front.intensity = 5.5 * glow + (1 - this.lampLevel) * 1.5 * glow;
-    this.back.color.copy(this.lightNow);
-    this.back.intensity = 14 * glow;
-    this.lamp.color.copy(this.lampNow);
-    // The lamp only lights once it has landed on the desk
-    this.lamp.intensity = 6 * this.lampLevel * Math.min(1, this.assembled * 1.6);
-    this.bulb.emissive.copy(this.lampNow);
-    this.bulb.emissiveIntensity = 3 * this.lampLevel;
-    (this.dust.material as THREE.PointsMaterial).color.copy(this.lightNow);
-
-    if (animate) {
-      this.tickKeys(dt);
-      this.tickSteam(t, dt);
-      this.tickDust(t, glow);
-      this.tickProps(dt, t);
-    } else if (this.needsFrame) {
-      this.tickSteam(0, 0);
-      this.tickDust(0, glow);
-      this.tickProps(1, t);
-    }
-
-    this.placeCamera(animate ? dt : 1, t);
+    } else if (this.stay > 0) this.stay -= dt;
+    // Still here after a while: the page did not change, so sit back down
+    else if (this.dive > 0) this.dive = Math.max(0, this.dive - dt / 0.9);
+    this.placeCamera(dt);
+    if (pinned) this.power = smooth(0.05, 0.13, this.shown);
+    this.pic.uPower.value = this.power;
+    this.glassU.uClose.value = Math.max(pinned ? smooth(0.88, 1, this.shown) : 0, smooth(0.7, 1, this.dive));
+    if (pinned) this.tickScreen(dt);
+    this.tickThings(dt);
+    this.tickKeys(dt);
+    this.tickLight(dt);
+    if (dt > 0) this.tickRope(dt);
+    else this.drawRope();
     this.renderer.render(this.scene, this.camera);
     this.reportSpots();
-    this.needsFrame = false;
   }
 
-  private spotAt = new THREE.Vector3();
-  /** Where each tappable thing is on the canvas, for the dots drawn over it. */
+  private spot = new THREE.Vector3();
+  /** Where each tappable thing is on the canvas, for the hint and buttons drawn over it. */
   private reportSpots() {
     if (!this.opts.onSpots) return;
     const w = this.opts.canvas.clientWidth;
     const h = this.opts.canvas.clientHeight;
-    // No dots while the desk is still being set, or once the screen fills the view
-    const calm = this.mode !== "pinned" || (this.shown > 0.12 && this.shown < 0.8);
-    const anchor: Record<Hit, [THREE.Object3D | null, number, number, number]> = {
-      screen: [null, SCREEN.x + SCREEN.w * 0.36, SCREEN.y + SCREEN.h * 0.36, GLASS_Z],
-      lamp: [this.lampGroup, -0.31, 0.62, 0.15],
-      calendar: [this.props.find((p) => p.kind === "calendar")?.obj ?? null, 0, 0.16, 0.02],
-      mug: [this.props.find((p) => p.kind === "mug")?.obj ?? null, 0, 0.14, 0],
-      keyboard: [this.props.find((p) => p.kind === "keyboard")?.obj ?? null, 0.2, 0.04, 0],
-    };
-    this.spots = (Object.keys(anchor) as Hit[]).map((kind) => {
-      const [obj, x, y, z] = anchor[kind];
-      this.spotAt.set(x, y, z);
-      if (obj) obj.localToWorld(this.spotAt);
-      const landed = kind === "screen" ? this.power : (this.props.find((p) => p.obj === obj)?.landed ?? 1);
-      this.spotAt.project(this.camera);
-      const sx = ((this.spotAt.x + 1) / 2) * w;
-      const sy = ((1 - this.spotAt.y) / 2) * h;
-      const inView = this.spotAt.z < 1 && sx > 16 && sx < w - 16 && sy > 16 && sy < h - 16;
-      return { kind, x: sx, y: sy, show: calm && inView && landed > 0.95 };
-    });
-    this.opts.onSpots(this.spots);
-  }
-
-  private tickKeys(dt: number) {
-    const k = this.keys;
-    // Someone is typing, a few keys a second, in little bursts
-    // A tap on the keyboard sets off a fast burst
-    this.burst = Math.max(0, this.burst - dt);
-    const rate = (this.power > 0.5 ? 9 : 0) + (this.burst > 0 ? 70 : 0);
-    if (Math.random() < rate * dt * (0.6 + 0.4 * Math.sin(this.clock.elapsedTime * 1.7))) {
-      k.press[Math.floor(Math.random() * k.press.length)] = 1;
-    }
-    const m = new THREE.Matrix4();
-    let changed = false;
-    for (let i = 0; i < k.press.length; i++) {
-      if (k.press[i] <= 0) continue;
-      k.press[i] = Math.max(0, k.press[i] - dt * 7);
-      const down = Math.sin(k.press[i] * Math.PI) * 0.005;
-      m.copy(k.base[i]);
-      m.elements[13] -= down;
-      k.mesh.setMatrixAt(i, m);
-      changed = true;
-    }
-    if (changed) k.mesh.instanceMatrix.needsUpdate = true;
-  }
-
-  private steamClock = 0;
-  private tickSteam(t: number, dt: number) {
-    // A tap on the mug sends up a thicker, faster puff
-    this.puff = Math.max(0, this.puff - dt);
-    const boost = Math.min(1, this.puff);
-    this.steamClock += dt * (0.18 + boost * 0.5);
-    const tt = dt === 0 ? t * 0.18 : this.steamClock;
-    const attr = this.steam.geometry.getAttribute("position") as THREE.BufferAttribute;
-    const a = attr.array as Float32Array;
-    for (let k = 0; k < this.steamSeeds.length; k++) {
-      const s = this.steamSeeds[k];
-      const life = (tt + s) % 1;
-      const spread = 1 + boost * 1.5;
-      a[k * 3] = Math.sin(life * 6 + s * 20) * 0.018 * life * spread;
-      a[k * 3 + 1] = life * (0.22 + boost * 0.12);
-      a[k * 3 + 2] = Math.cos(life * 5 + s * 13) * 0.014 * life * spread;
-    }
-    attr.needsUpdate = true;
-    (this.steam.material as THREE.PointsMaterial).opacity = (this.light ? 0.24 : 0.16) + boost * 0.22;
-  }
-
-  /** Props drop in as the section scrolls in, lift under the mouse; the cord springs; the calendar page flips. */
-  private tickProps(dt: number, t: number) {
-    // How far the desk has been set: scrubbed by scroll when pinned, played once on its own otherwise
-    if (this.mode === "pinned") this.assembled = smooth(0, 0.11, this.shown) * 1.0001;
-    else this.assembled = this.mode === "still" ? 1 : Math.min(1, this.assembled + dt / 1.6);
-    for (const p of this.props) {
-      const local = Math.min(1, Math.max(0, (this.assembled - p.at * 4) / 0.45));
-      const e = backOut(local);
-      const target = p.kind && p.kind === this.hovering ? 0.012 : 0;
-      p.lift = dt >= 1 ? target : damp(p.lift, target, 12, dt);
-      p.obj.position.set(p.base.x, p.base.y + (1 - e) * 0.35 + p.lift, p.base.z);
-      p.obj.visible = local > 0.001 || p.at === 0;
-      p.landed = local;
-      // The shadow darkens and tightens as the thing comes down; a lifted thing casts a softer one
-      const sh = Math.min(1, local * 1.2) * (1 - p.lift * 18);
-      (p.shadow.material as THREE.MeshBasicMaterial).opacity = (this.light ? 0.32 : 0.55) * sh;
-      p.shadow.visible = local > 0.01;
-    }
-    // Cord: pulled down for a moment, then springs back and wobbles to rest
-    const since = t - this.cordPulled;
-    let pull = 0;
-    if (since >= 0 && since < 0.12) pull = Math.sin((since / 0.12) * (Math.PI / 2));
-    else if (since >= 0.12) pull = Math.exp(-(since - 0.12) * 7) * Math.cos((since - 0.12) * 22);
-    const len = 0.15 + pull * 0.035;
-    this.cord.children[0].scale.y = len;
-    this.cord.children[0].position.y = -len / 2;
-    this.cord.children[1].position.y = -len;
-    this.cord.rotation.z = Math.sin(t * 1.3) * 0.03 + (since < 2 ? pull * 0.05 : 0);
-    // Calendar page: flips up and over the rings in about half a second
-    if (this.calT < 1) {
-      this.calT = Math.min(1, this.calT + dt / 0.55);
-      const e = this.calT < 0.5 ? 2 * this.calT * this.calT : 1 - Math.pow(-2 * this.calT + 2, 2) / 2;
-      this.calFlip.rotation.x = e * Math.PI * 0.95;
-      if (this.calT >= 1) this.calFlip.visible = false;
-    }
-  }
-
-  private tickDust(t: number, glow: number) {
-    const attr = this.dust.geometry.getAttribute("position") as THREE.BufferAttribute;
-    const a = attr.array as Float32Array;
-    const s = this.dustSeeds;
-    const n = s.length / 3;
-    for (let k = 0; k < n; k++) {
-      // A slow drift inside the column of light in front of the screen
-      const x = (s[k * 3] - 0.5) * 1.2 + Math.sin(t * 0.13 + k) * 0.04;
-      const y = 0.08 + ((s[k * 3 + 1] + t * 0.012 * (0.5 + s[k * 3 + 2])) % 1) * 0.85;
-      const z = GLASS_Z + 0.05 + s[k * 3 + 2] * 0.9 + Math.cos(t * 0.1 + k * 0.7) * 0.03;
-      a[k * 3] = x;
-      a[k * 3 + 1] = y;
-      a[k * 3 + 2] = z;
-    }
-    attr.needsUpdate = true;
-    (this.dust.material as THREE.PointsMaterial).opacity = 0.5 * glow;
+    const calm = this.opts.mode === "still" || (this.shown > 0.12 && this.shown < 0.8 && !this.diving);
+    const above: Partial<Record<Hit, [number, number, number]>> = { dial: [0, 0.04, 0], keyboard: [0.12, 0.03, 0], mug: [0, 0.075, 0.047], calendar: [0, 0.09, 0.05] };
+    this.opts.onSpots(
+      things.map((kind) => {
+        const p = this.props.find((x) => x.hit === kind);
+        if (kind === "screen") this.spot.set(this.S.x + this.S.w * 0.38, this.S.y - this.S.h * 0.36, this.S.z);
+        else if (kind === "lamp") this.spot.copy(this.bead.position);
+        else p!.group.localToWorld(this.spot.set(...above[kind]!));
+        this.spot.project(this.camera);
+        const x = ((this.spot.x + 1) / 2) * w;
+        const y = ((1 - this.spot.y) / 2) * h;
+        const inside = this.spot.z < 1 && x > 20 && x < w - 20 && y > 20 && y < h - 20;
+        return { kind, x, y, show: calm && inside && (kind === "screen" ? this.power : p!.landed) > 0.95 };
+      }),
+    );
   }
 
   dispose() {
     this.disposed = true;
     this.stop();
     const c = this.opts.canvas;
-    c.removeEventListener("pointermove", this.onMove);
+    c.removeEventListener("pointerdown", this.onDown);
     c.removeEventListener("pointerleave", this.onLeave);
     c.removeEventListener("click", this.onClick);
-    c.removeEventListener("pointerdown", this.onDown);
+    window.removeEventListener("pointermove", this.onMove);
     window.removeEventListener("pointerup", this.onUp);
     window.removeEventListener("pointercancel", this.onUp);
-    this.scene.traverse((o) => {
-      const mesh = o as THREE.Mesh;
-      mesh.geometry?.dispose();
-      const mat = mesh.material as THREE.Material | THREE.Material[] | undefined;
-      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((m) => {
-        const mm = m as THREE.MeshStandardMaterial;
-        mm.map?.dispose();
-        m.dispose();
-      });
-    });
-    this.textures.forEach((tx) => tx?.forEach((t) => t.dispose()));
-    this.scene.environment?.dispose();
+    this.ropeMesh?.geometry.dispose();
+    this.trash.forEach((t) => t.dispose());
     this.renderer.dispose();
   }
-}
-
-/* -------------------------------------------------------------------- */
-/* Small drawn textures                                                  */
-/* -------------------------------------------------------------------- */
-
-function canvas2d(w: number, h: number) {
-  const c = document.createElement("canvas");
-  c.width = w;
-  c.height = h;
-  return { c, g: c.getContext("2d")! };
-}
-
-let dot: THREE.Texture | null = null;
-function softDot() {
-  if (dot) return dot;
-  const { c, g } = canvas2d(64, 64);
-  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grad.addColorStop(0, "rgba(255,255,255,1)");
-  grad.addColorStop(0.4, "rgba(255,255,255,0.35)");
-  grad.addColorStop(1, "rgba(255,255,255,0)");
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 64, 64);
-  dot = new THREE.CanvasTexture(c);
-  return dot;
-}
-
-const fontFamily = () =>
-  (typeof document !== "undefined" && getComputedStyle(document.body).fontFamily) || "system-ui, sans-serif";
-
-/** A page of the sketchbook: a dotted grid and a quick wireframe of a screen and a flow. */
-function sketchTexture() {
-  const { c, g } = canvas2d(768, 552);
-  g.fillStyle = "#e9e7e1";
-  g.fillRect(0, 0, 768, 552);
-  g.fillStyle = "rgba(0,0,0,0.12)";
-  for (let x = 24; x < 768; x += 24) for (let y = 24; y < 552; y += 24) g.fillRect(x, y, 2, 2);
-  g.strokeStyle = "#3a3a3a";
-  g.lineWidth = 3;
-  g.lineJoin = "round";
-  g.lineCap = "round";
-  const wob = (x: number) => x + (Math.random() - 0.5) * 2.5;
-  const box = (x: number, y: number, w: number, h: number) => {
-    g.beginPath();
-    g.moveTo(wob(x), wob(y));
-    g.lineTo(wob(x + w), wob(y));
-    g.lineTo(wob(x + w), wob(y + h));
-    g.lineTo(wob(x), wob(y + h));
-    g.closePath();
-    g.stroke();
-  };
-  // A screen: nav, sidebar, cards
-  box(60, 70, 360, 260);
-  box(60, 70, 360, 34);
-  box(72, 118, 70, 200);
-  for (let i = 0; i < 3; i++) box(158 + i * 86, 120, 74, 60);
-  box(158, 196, 246, 120);
-  g.beginPath();
-  for (let i = 0; i < 6; i++) g.lineTo(wob(170 + i * 44), wob(290 - Math.sin(i) * 40 - i * 8));
-  g.stroke();
-  // A three step flow with arrows
-  const steps = [470, 560, 650];
-  steps.forEach((x, i) => {
-    box(x, 120, 70, 110);
-    if (i < steps.length - 1) {
-      g.beginPath();
-      g.moveTo(x + 76, 175);
-      g.lineTo(x + 86, 175);
-      g.moveTo(x + 80, 169);
-      g.lineTo(x + 86, 175);
-      g.lineTo(x + 80, 181);
-      g.stroke();
-    }
-  });
-  // Notes
-  g.lineWidth = 2;
-  for (let i = 0; i < 5; i++) {
-    g.beginPath();
-    g.moveTo(470, 280 + i * 30);
-    g.lineTo(470 + 120 + Math.random() * 110, 280 + i * 30);
-    g.stroke();
-  }
-  g.beginPath();
-  g.ellipse(250, 430, 150, 40, -0.05, 0, Math.PI * 2);
-  g.stroke();
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
-
-/** Ease out with a small overshoot, so a prop lands with a little bounce. */
-function backOut(t: number) {
-  const c = 1.4;
-  const u = t - 1;
-  return 1 + (c + 1) * u * u * u + c * u * u;
-}
-
-/** One page of the desk calendar: the project's number, name and a short line. */
-function calendarPage(name: string, sub: string, n: number, of: number) {
-  const { c, g } = canvas2d(512, 360);
-  g.fillStyle = "#f2f0ea";
-  g.fillRect(0, 0, 512, 360);
-  g.fillStyle = "#1b1b1b";
-  g.fillRect(0, 0, 512, 64);
-  const font = fontFamily();
-  g.fillStyle = "#f2f0ea";
-  g.font = `600 30px ${font}`;
-  g.textBaseline = "middle";
-  g.fillText("Now on screen", 28, 34);
-  g.textAlign = "right";
-  g.fillText(`${String(n).padStart(2, "0")} / ${String(of).padStart(2, "0")}`, 484, 34);
-  g.textAlign = "left";
-  g.fillStyle = "#151515";
-  // Shrink a long name until it fits on one line
-  let size = 74;
-  do {
-    g.font = `600 ${size}px ${font}`;
-    size -= 4;
-  } while (g.measureText(name).width > 456 && size > 30);
-  g.fillText(name, 28, 172);
-  g.fillStyle = "#5a5a5a";
-  g.font = `500 30px ${font}`;
-  g.fillText(sub, 28, 262);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace;
-  t.anisotropy = 4;
-  return t;
-}
-
-let blob: THREE.Texture | null = null;
-/** A soft round shadow, dark in the middle and fading to nothing at the edge. */
-function shadowBlob() {
-  if (blob) return blob;
-  const { c, g } = canvas2d(128, 128);
-  const grad = g.createRadialGradient(64, 64, 6, 64, 64, 64);
-  grad.addColorStop(0, "rgba(0,0,0,1)");
-  grad.addColorStop(0.5, "rgba(0,0,0,0.45)");
-  grad.addColorStop(1, "rgba(0,0,0,0)");
-  g.fillStyle = grad;
-  g.fillRect(0, 0, 128, 128);
-  blob = new THREE.CanvasTexture(c);
-  return blob;
 }
