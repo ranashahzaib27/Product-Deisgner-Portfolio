@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle, EnvelopeSimple, WarningCircle } from "@phosphor-icons/react";
+import { ArrowLeft, CheckCircle, EnvelopeSimple, WarningCircle } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { sendMessage, type ContactResult } from "@/app/actions";
 import { MagneticButton } from "@/components/ui/MagneticButton";
@@ -12,6 +12,21 @@ type Field = "name" | "email" | "message";
 type Values = Record<Field, string>;
 type Errors = Partial<Record<Field, string>>;
 type Status = "idle" | "sending" | "sent" | "failed";
+
+/** The first two steps: what they need and when, one tap each. */
+const steps = [
+  {
+    id: "need",
+    question: "What do you need?",
+    options: ["A full-time role", "A contract or freelance project", "Design feedback or a review", "Just saying hello"],
+  },
+  {
+    id: "when",
+    question: "When would you like to start?",
+    options: ["As soon as possible", "Within a month", "In the next few months", "Just exploring"],
+  },
+] as const;
+const STEPS = steps.length + 1;
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -36,6 +51,11 @@ const inputCls =
 
 export function ContactForm({ onClose }: { onClose: () => void }) {
   const [values, setValues] = useState<Values>({ name: "", email: "", message: "" });
+  // Three short steps: what they need, when, then their details
+  const [step, setStep] = useState(0);
+  const [picks, setPicks] = useState<string[]>([]);
+  const [back, setBack] = useState(false);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
   const [touched, setTouched] = useState<Partial<Record<Field, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
   const [status, setStatus] = useState<Status>("idle");
@@ -47,6 +67,22 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
 
   const errors = validate(values);
   const show = (f: Field) => (submitted || touched[f]) && errors[f];
+
+  // Keyboard and screen reader users land on each new step's question
+  useEffect(() => {
+    if (step > 0) stepHeading.current?.focus();
+  }, [step]);
+
+  const choose = (i: number, option: string) => {
+    setPicks((p) => {
+      const n = [...p];
+      n[i] = option;
+      return n;
+    });
+    setBack(false);
+    // A short beat so the choice is seen before the next step slides in
+    window.setTimeout(() => setStep(i + 1), 220);
+  };
 
   useEffect(() => {
     if (status === "sent") successHeading.current?.focus();
@@ -66,7 +102,10 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
     setServerError(null);
     startTransition(async () => {
       // A static host (GitHub Pages) has no server, so the call itself can fail.
-      const res: ContactResult = await sendMessage({ ...values, company: company.current?.value }).catch(
+      // The answers from the first two steps go at the top of the message
+      const brief = steps.map((st, i) => (picks[i] ? `${st.question} ${picks[i]}` : "")).filter(Boolean).join("\n");
+      const message = brief ? `${brief}\n\n${values.message}` : values.message;
+      const res: ContactResult = await sendMessage({ ...values, message, company: company.current?.value }).catch(
         () => ({ ok: false, error: "send_failed" }) as const,
       );
       if (res.ok) setStatus("sent");
@@ -119,7 +158,95 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
         )}
 
         {(status === "idle" || status === "failed") && (
-          <motion.form key="form" {...fade} onSubmit={onSubmit} noValidate className="space-y-6">
+          <div key="steps">
+            {/* Where they are: "1 of 3" and a bar that fills */}
+            <div className="mb-6 flex items-center gap-3">
+              {step > 0 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBack(true);
+                    setStep((s) => s - 1);
+                  }}
+                  aria-label="Back to the previous step"
+                  className="inline-flex size-11 items-center justify-center rounded-full border border-surface-3 text-muted transition-colors hover:text-fg"
+                >
+                  <ArrowLeft size={18} aria-hidden />
+                </button>
+              )}
+              <p className="caption-2 text-muted">
+                {step + 1} of {STEPS}
+              </p>
+              <span aria-hidden className="h-0.5 flex-1 overflow-hidden rounded-full bg-surface-3">
+                <motion.span
+                  className="block h-full origin-left rounded-full bg-white"
+                  initial={false}
+                  animate={{ scaleX: (step + 1) / STEPS }}
+                  transition={{ duration: 0.5, ease }}
+                />
+              </span>
+            </div>
+            <AnimatePresence mode="wait" initial={false}>
+              {step < steps.length ? (
+                <motion.fieldset
+                  key={steps[step].id}
+                  initial={{ opacity: 0, x: back ? -24 : 24 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  exit={{ opacity: 0, x: back ? 24 : -24 }}
+                  transition={{ duration: 0.3, ease }}
+                >
+                  <legend className="sr-only">{steps[step].question}</legend>
+                  <h3 ref={stepHeading} tabIndex={-1} className="heading-6 focus-visible:outline-none">
+                    {steps[step].question}
+                  </h3>
+                  <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    {steps[step].options.map((o) => {
+                      const on = picks[step] === o;
+                      return (
+                        <label
+                          key={o}
+                          className={`title-4 flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-3 transition-colors duration-300 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-white ${
+                            on ? "border-white bg-white text-black" : "border-surface-3 hover:bg-surface-2"
+                          }`}
+                        >
+                          <input
+                            type="radio"
+                            name={steps[step].id}
+                            value={o}
+                            checked={on}
+                            onChange={() => choose(step, o)}
+                            className="sr-only"
+                          />
+                          {o}
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBack(false);
+                      setStep((s) => s + 1);
+                    }}
+                    className="caption-1 mt-4 inline-flex min-h-11 items-center text-muted underline-offset-4 hover:text-fg hover:underline"
+                  >
+                    Skip this question
+                  </button>
+                </motion.fieldset>
+              ) : (
+          <motion.form
+            key="form"
+            initial={{ opacity: 0, x: back ? -24 : 24 }}
+            animate={{ opacity: 1, x: 0 }}
+            exit={{ opacity: 0, x: back ? 24 : -24 }}
+            transition={{ duration: 0.3, ease }}
+            onSubmit={onSubmit}
+            noValidate
+            className="space-y-6"
+          >
+            <h3 ref={stepHeading} tabIndex={-1} className="heading-6 focus-visible:outline-none">
+              Last step: how to reach you
+            </h3>
             {/* Honeypot, hidden from people and assistive tech */}
             <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
               <label>
@@ -225,6 +352,9 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
               </a>
             </div>
           </motion.form>
+              )}
+            </AnimatePresence>
+          </div>
         )}
       </AnimatePresence>
     </div>
