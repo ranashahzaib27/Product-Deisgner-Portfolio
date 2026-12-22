@@ -4,6 +4,7 @@ import type { MotionValue } from "framer-motion";
 import { useEffect, useRef } from "react";
 import { withBase } from "@/lib/base";
 import { deskScreens } from "@/lib/desk";
+import { getProject } from "@/lib/projects";
 import { DeskWorld, type DeskMode } from "./world";
 
 type Props = {
@@ -19,6 +20,8 @@ type Props = {
   lampTaps?: number;
   onOpen: (slug: string) => void;
   onLamp: (on: boolean) => void;
+  /** The desk calendar was tapped */
+  onNext?: () => void;
   onReady: () => void;
   onFail: () => void;
   className?: string;
@@ -29,13 +32,13 @@ type Props = {
  * never weighs on the first paint. It only draws while it is on screen and the
  * tab is visible.
  */
-export default function DeskCanvas({ mode, progress, index, company = "", lite = false, lampTaps = 0, onOpen, onLamp, onReady, onFail, className }: Props) {
+export default function DeskCanvas({ mode, progress, index, company = "", lite = false, lampTaps = 0, onOpen, onLamp, onNext, onReady, onFail, className }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useRef<DeskWorld | null>(null);
   // Callbacks change identity on every render; the world keeps the latest
-  const cbs = useRef({ onOpen, onLamp, onReady, onFail });
+  const cbs = useRef({ onOpen, onLamp, onNext, onReady, onFail });
   useEffect(() => {
-    cbs.current = { onOpen, onLamp, onReady, onFail };
+    cbs.current = { onOpen, onLamp, onNext, onReady, onFail };
   });
 
   useEffect(() => {
@@ -47,9 +50,18 @@ export default function DeskCanvas({ mode, progress, index, company = "", lite =
         canvas: el,
         mode,
         lite,
-        screens: deskScreens.map((s) => ({ ...s, urls: (Array.isArray(s.src) ? s.src : [s.src]).map(withBase) })),
+        screens: deskScreens.map((s) => {
+          const p = getProject(s.slug);
+          return {
+            ...s,
+            urls: (Array.isArray(s.src) ? s.src : [s.src]).map(withBase),
+            name: p?.name ?? s.slug,
+            sub: [p?.discipline, p?.years].filter(Boolean).join(", "),
+          };
+        }),
         onOpen: (slug) => cbs.current.onOpen(slug),
         onLamp: (on) => cbs.current.onLamp(on),
+        onNext: () => cbs.current.onNext?.(),
         onReady: () => cbs.current.onReady(),
       });
     } catch {
