@@ -1,0 +1,953 @@
+import * as THREE from "three";
+import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
+import type { DeskScreen } from "@/lib/desk";
+
+/**
+ * A small desk built from code, lit in real time: a monitor that plays real
+ * screens from the case studies, a keyboard that types to itself, a mug with
+ * steam, a sketchbook, a lamp you can switch off, and dust in the light of
+ * the screen. No downloaded models or textures beyond the screens themselves.
+ *
+ * Modes:
+ * - pinned: the camera follows a path scrubbed by scroll, ending with the
+ *   screen filling the view.
+ * - compact: a fixed view with a slow sway, for phones and tablets.
+ * - still: one frame per change, for reduced motion.
+ */
+export type DeskMode = "pinned" | "compact" | "still";
+
+type Options = {
+  canvas: HTMLCanvasElement;
+  screens: (DeskScreen & { url: string })[];
+  mode: DeskMode;
+  onOpen?: (slug: string) => void;
+  onLamp?: (on: boolean) => void;
+  onReady?: () => void;
+};
+
+/* Layout, in metres */
+const SCREEN = { w: 1.0, h: 0.625, x: 0, y: 0.56, z: -0.25 };
+const GLASS_Z = SCREEN.z + 0.0162;
+
+const damp = (a: number, b: number, lambda: number, dt: number) => a + (b - a) * (1 - Math.exp(-lambda * dt));
+const smooth = (a: number, b: number, x: number) => {
+  const t = Math.min(1, Math.max(0, (x - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+};
+
+const screenVert = /* glsl */ `
+varying vec2 vUv;
+void main() {
+  vUv = uv;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+}`;
+
+const screenFrag = /* glsl */ `
+uniform sampler2D tA;
+uniform sampler2D tB;
+uniform vec2 wA;      // x: share of the image's height in view, y: top of the view (1 is the top)
+uniform vec2 wB;
+uniform float uMix;   // 0 shows A, 1 shows B; B is uncovered from the foot
+uniform float uPower; // 0 off, 1 on
+uniform float uClose; // 1 once the camera is right at the glass
+uniform float uTime;
+varying vec2 vUv;
+
+vec3 pick(sampler2D t, vec2 w, vec2 uv) {
+  return texture2D(t, vec2(uv.x, w.y - (1.0 - uv.y) * w.x)).rgb;
+}
+
+void main() {
+  vec2 uv = vUv;
+  float e = uMix < 0.5 ? 4.0 * uMix * uMix * uMix : 1.0 - pow(-2.0 * uMix + 2.0, 3.0) / 2.0;
+  float edge = e * 1.08;
+  float m = 1.0 - smoothstep(edge - 0.08, edge, uv.y);
+  vec3 a = pick(tA, wA, uv);
+  // The next screen rises into place as it is uncovered
+  vec3 b = pick(tB, wB, vec2(uv.x, uv.y + (1.0 - e) * 0.05));
+  vec3 col = mix(a, b, m);
+  float moving = step(0.001, uMix) * step(uMix, 0.999);
+  col += vec3(0.9) * exp(-abs(uv.y - (edge - 0.04)) * 90.0) * 0.22 * moving;
+
+  // Power on: a bright line widens, then opens to the full picture
+  float lineW = smoothstep(0.0, 0.35, uPower);
+  float halfH = mix(0.0015, 0.52, smoothstep(0.35, 1.0, uPower));
+  float band = (1.0 - smoothstep(halfH, halfH + 0.006, abs(uv.y - 0.5)))
+             * (1.0 - smoothstep(lineW * 0.5, lineW * 0.5 + 0.006, abs(uv.x - 0.5)));
+  float flash = (1.0 - smoothstep(0.35, 0.95, uPower)) * step(0.001, uPower);
+  col = col * band + vec3(0.85) * band * flash * 0.7;
+
+  // Glass: a soft falloff to the edges and a faint diagonal sheen, both gone at the glass
+  vec2 c = (uv - 0.5) * vec2(1.0, 1.25);
+  float vig = mix(0.86, 1.0, smoothstep(0.75, 0.2, length(c)));
+  col *= mix(vig, 1.0, uClose);
+  float d = uv.x * 0.55 + uv.y;
+  float sheen = smoothstep(0.08, 0.0, abs(d - 1.12 - sin(uTime * 0.15) * 0.04)) * 0.045;
+  col += sheen * (1.0 - uClose) * band;
+  col *= 0.94;
+
+  gl_FragColor = vec4(col, 1.0);
+  #include <colorspace_fragment>
+}`;
+
+type Key = { mesh: THREE.InstancedMesh; base: THREE.Matrix4[]; press: Float32Array };
+
+export class DeskWorld {
+  private renderer: THREE.WebGLRenderer;
+  private scene = new THREE.Scene();
+  private camera = new THREE.PerspectiveCamera(32, 1, 0.01, 30);
+  private clock = new THREE.Clock();
+  private raf = 0;
+  private running = false;
+  private disposed = false;
+  private mode: DeskMode;
+  private opts: Options;
+
+  /* Camera */
+  private posCurve!: THREE.CatmullRomCurve3;
+  private tgtCurve!: THREE.CatmullRomCurve3;
+  private times: number[] = [];
+  private progress = 0;
+  private shown = 0;
+  private pointer = new THREE.Vector2();
+  private pointerS = new THREE.Vector2();
+  private look = new THREE.Vector3();
+
+  /* Screen */
+  private screenMat!: THREE.ShaderMaterial;
+  private screenMesh!: THREE.Mesh;
+  private textures: (THREE.Texture | null)[] = [];
+  private current = 0;
+  private target = 0;
+  private incoming = 0;
+  private mixT = 0;
+  private mixing = false;
+  private power = 0;
+  private powerTarget = 0;
+  private scrollPhase = 0;
+  private lightNow = new THREE.Color("#2fb3b1");
+  private lightTo = new THREE.Color("#2fb3b1");
+  private front!: THREE.RectAreaLight;
+  private back!: THREE.RectAreaLight;
+
+  /* Props */
+  private keys!: Key;
+  private steam!: THREE.Points;
+  private steamSeeds!: Float32Array;
+  private dust!: THREE.Points;
+  private dustSeeds!: Float32Array;
+  private lamp!: THREE.SpotLight;
+  private lampGroup!: THREE.Group;
+  private bulb!: THREE.MeshStandardMaterial;
+  private lampOn = true;
+  private lampLevel = 1;
+  private note!: THREE.Mesh;
+  private noteText = "";
+
+  private ray = new THREE.Raycaster();
+  private hovering: "screen" | "lamp" | null = null;
+  private needsFrame = true;
+  private readyFired = false;
+
+  constructor(opts: Options) {
+    this.opts = opts;
+    this.mode = opts.mode;
+    const { canvas } = opts;
+    // Throws when WebGL is not available; the caller shows the still picture instead
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    this.renderer.setClearColor(0x000000, 1);
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.05;
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    RectAreaLightUniformsLib.init();
+    const pmrem = new THREE.PMREMGenerator(this.renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.12;
+    pmrem.dispose();
+    this.scene.background = new THREE.Color(0x000000);
+    this.scene.fog = new THREE.Fog(0x000000, 3.4, 7.5);
+
+    this.build();
+    this.loadScreens();
+    this.resize();
+    this.bindPointer();
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Building the desk                                                   */
+  /* ------------------------------------------------------------------ */
+
+  private build() {
+    const s = this.scene;
+    const matte = (color: string, roughness = 0.6, metalness = 0) =>
+      new THREE.MeshStandardMaterial({ color, roughness, metalness });
+
+    // Desk and the wall behind it
+    const desk = new THREE.Mesh(new RoundedBoxGeometry(3.4, 0.06, 1.5, 2, 0.01), matte("#151515", 0.38));
+    desk.position.set(0, -0.03, 0.12);
+    s.add(desk);
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(10, 5), matte("#1a1a1a", 0.95));
+    wall.position.set(0, 1.6, -0.75);
+    s.add(wall);
+
+    // Monitor: bezel, glass, housing, neck and foot
+    const black = matte("#0b0b0b", 0.32, 0.55);
+    const alu = matte("#8d8d8d", 0.28, 1);
+    const monitor = new THREE.Group();
+    const bezel = new THREE.Mesh(new RoundedBoxGeometry(1.05, 0.67, 0.03, 4, 0.016), black);
+    bezel.position.set(SCREEN.x, SCREEN.y, SCREEN.z);
+    const housing = new THREE.Mesh(new RoundedBoxGeometry(0.86, 0.48, 0.06, 4, 0.03), alu);
+    housing.position.set(SCREEN.x, SCREEN.y - 0.02, SCREEN.z - 0.04);
+    const neck = new THREE.Mesh(new RoundedBoxGeometry(0.075, 0.5, 0.024, 3, 0.01), alu);
+    neck.position.set(0, 0.27, SCREEN.z - 0.085);
+    neck.rotation.x = 0.1;
+    const foot = new THREE.Mesh(new RoundedBoxGeometry(0.34, 0.014, 0.22, 3, 0.006), alu);
+    foot.position.set(0, 0.007, SCREEN.z - 0.06);
+    monitor.add(bezel, housing, neck, foot);
+    s.add(monitor);
+
+    this.screenMat = new THREE.ShaderMaterial({
+      vertexShader: screenVert,
+      fragmentShader: screenFrag,
+      toneMapped: false,
+      fog: false,
+      uniforms: {
+        tA: { value: null },
+        tB: { value: null },
+        wA: { value: new THREE.Vector2(1, 1) },
+        wB: { value: new THREE.Vector2(1, 1) },
+        uMix: { value: 0 },
+        uPower: { value: 0 },
+        uClose: { value: 0 },
+        uTime: { value: 0 },
+      },
+    });
+    this.screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(SCREEN.w, SCREEN.h), this.screenMat);
+    this.screenMesh.position.set(SCREEN.x, SCREEN.y, GLASS_Z);
+    s.add(this.screenMesh);
+
+    // The screen lights the desk in front, and a glow on the wall behind
+    this.front = new THREE.RectAreaLight(this.lightNow, 0, SCREEN.w, SCREEN.h);
+    this.front.position.set(SCREEN.x, SCREEN.y, GLASS_Z + 0.002);
+    this.front.lookAt(SCREEN.x, SCREEN.y, 3);
+    this.back = new THREE.RectAreaLight(this.lightNow, 0, 0.8, 0.42);
+    this.back.position.set(SCREEN.x, SCREEN.y, SCREEN.z - 0.075);
+    this.back.lookAt(SCREEN.x, SCREEN.y + 0.15, -3);
+    s.add(this.front, this.back);
+
+    s.add(new THREE.HemisphereLight(0x9aa0a6, 0x050505, 0.18));
+    const rim = new THREE.DirectionalLight(0xc8d0dc, 0.55);
+    rim.position.set(-2.4, 2.2, -1.6);
+    s.add(rim);
+
+    this.buildKeyboard(matte);
+    this.buildMug(matte);
+    this.buildSketchbook(matte);
+    this.buildLamp(matte, alu);
+    this.buildNote();
+    this.buildDust();
+
+    // Mouse
+    const mouse = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 16), matte("#1b1b1b", 0.35, 0.2));
+    mouse.scale.set(0.034, 0.016, 0.055);
+    mouse.position.set(0.5, 0.012, 0.38);
+    mouse.rotation.y = -0.12;
+    s.add(mouse);
+  }
+
+  private buildKeyboard(matte: (c: string, r?: number, m?: number) => THREE.MeshStandardMaterial) {
+    const kb = new THREE.Group();
+    kb.position.set(-0.02, 0, 0.36);
+    kb.rotation.y = 0.02;
+    const base = new THREE.Mesh(new RoundedBoxGeometry(0.66, 0.016, 0.215, 3, 0.006), matte("#8d8d8d", 0.3, 1));
+    base.position.y = 0.008;
+    kb.add(base);
+
+    const cols = 14;
+    const rows = 5;
+    const pitch = 0.0445;
+    const count = cols * rows;
+    const geo = new RoundedBoxGeometry(0.037, 0.009, 0.037, 2, 0.004);
+    const mesh = new THREE.InstancedMesh(geo, matte("#1d1d1d", 0.5, 0.1), count + 1);
+    const base4: THREE.Matrix4[] = [];
+    const m = new THREE.Matrix4();
+    let i = 0;
+    for (let r = 0; r < rows; r++) {
+      for (let c = 0; c < cols; c++) {
+        // The bottom row is shorter around the space bar
+        if (r === rows - 1 && c >= 4 && c <= 9) continue;
+        m.makeTranslation((c - (cols - 1) / 2) * pitch, 0.02, (r - (rows - 1) / 2) * pitch);
+        base4.push(m.clone());
+        mesh.setMatrixAt(i++, m);
+      }
+    }
+    // Space bar
+    m.compose(new THREE.Vector3(0, 0.02, (rows - 1) / 2 * pitch), new THREE.Quaternion(), new THREE.Vector3(6.6, 1, 1));
+    base4.push(m.clone());
+    mesh.setMatrixAt(i++, m);
+    mesh.count = i;
+    kb.add(mesh);
+    this.keys = { mesh, base: base4, press: new Float32Array(i) };
+    this.scene.add(kb);
+  }
+
+  private buildMug(matte: (c: string, r?: number, m?: number) => THREE.MeshStandardMaterial) {
+    const mug = new THREE.Group();
+    mug.position.set(-0.68, 0, 0.12);
+    const pts = [
+      new THREE.Vector2(0, 0),
+      new THREE.Vector2(0.042, 0),
+      new THREE.Vector2(0.045, 0.004),
+      new THREE.Vector2(0.046, 0.1),
+      new THREE.Vector2(0.041, 0.1),
+      new THREE.Vector2(0.04, 0.012),
+      new THREE.Vector2(0, 0.012),
+    ];
+    const ceramic = matte("#d8d8d4", 0.22, 0);
+    const body = new THREE.Mesh(new THREE.LatheGeometry(pts, 40), ceramic);
+    const handle = new THREE.Mesh(new THREE.TorusGeometry(0.026, 0.0065, 12, 24, Math.PI), ceramic);
+    handle.position.set(0.046, 0.052, 0);
+    handle.rotation.z = -Math.PI / 2;
+    const coffee = new THREE.Mesh(new THREE.CircleGeometry(0.0405, 32), matte("#1a110b", 0.15));
+    coffee.rotation.x = -Math.PI / 2;
+    coffee.position.y = 0.085;
+    mug.add(body, handle, coffee);
+    this.scene.add(mug);
+
+    // Steam: soft points that rise, sway and fade
+    const n = 26;
+    const pos = new Float32Array(n * 3);
+    this.steamSeeds = new Float32Array(n);
+    for (let k = 0; k < n; k++) this.steamSeeds[k] = Math.random();
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    this.steam = new THREE.Points(
+      geo,
+      new THREE.PointsMaterial({
+        size: 0.05,
+        map: softDot(),
+        transparent: true,
+        opacity: 0.16,
+        depthWrite: false,
+        color: 0xffffff,
+        blending: THREE.AdditiveBlending,
+      }),
+    );
+    this.steam.position.set(-0.68, 0.09, 0.12);
+    this.scene.add(this.steam);
+  }
+
+  private buildSketchbook(matte: (c: string, r?: number, m?: number) => THREE.MeshStandardMaterial) {
+    const book = new THREE.Group();
+    book.position.set(-0.98, 0.0, 0.42);
+    book.rotation.y = 0.32;
+    const cover = new THREE.Mesh(new RoundedBoxGeometry(0.32, 0.014, 0.23, 2, 0.004), matte("#202020", 0.7));
+    cover.position.y = 0.007;
+    const paper = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.3, 0.215),
+      new THREE.MeshStandardMaterial({ map: sketchTexture(), roughness: 0.92 }),
+    );
+    paper.rotation.x = -Math.PI / 2;
+    paper.position.y = 0.0145;
+    const pencil = new THREE.Mesh(new THREE.CylinderGeometry(0.0045, 0.0045, 0.17, 6), matte("#c9c9c9", 0.5));
+    pencil.rotation.z = Math.PI / 2;
+    pencil.rotation.y = 0.5;
+    pencil.position.set(0.2, 0.006, 0.02);
+    book.add(cover, paper, pencil);
+    this.scene.add(book);
+  }
+
+  private buildLamp(
+    matte: (c: string, r?: number, m?: number) => THREE.MeshStandardMaterial,
+    alu: THREE.MeshStandardMaterial,
+  ) {
+    const g = new THREE.Group();
+    g.position.set(0.98, 0, -0.18);
+    const dark = matte("#141414", 0.4, 0.6);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.022, 40), dark);
+    base.position.y = 0.011;
+    // Two arms, the second bent back over the desk
+    const arm1 = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.5, 12), alu);
+    arm1.position.set(0.02, 0.26, 0);
+    arm1.rotation.z = -0.15;
+    const joint = new THREE.Mesh(new THREE.SphereGeometry(0.016, 16, 12), dark);
+    joint.position.set(0.057, 0.505, 0);
+    const arm2 = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.42, 12), alu);
+    arm2.position.set(-0.13, 0.59, 0.07);
+    arm2.rotation.set(0.35, 0, 1.15);
+    const head = new THREE.Group();
+    head.position.set(-0.31, 0.65, 0.15);
+    // Tipped toward the middle of the desk
+    head.rotation.set(0.25, 0, -0.55);
+    const shade = new THREE.Mesh(new THREE.ConeGeometry(0.075, 0.13, 40, 1, true), dark);
+    shade.material = dark.clone();
+    (shade.material as THREE.MeshStandardMaterial).side = THREE.DoubleSide;
+    this.bulb = new THREE.MeshStandardMaterial({ color: "#222", emissive: new THREE.Color("#fff1dc"), emissiveIntensity: 3 });
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.03, 20, 12), this.bulb);
+    bulb.position.y = -0.045;
+    head.add(shade, bulb);
+    g.add(base, arm1, joint, arm2, head);
+    this.lampGroup = g;
+    this.scene.add(g);
+
+    this.lamp = new THREE.SpotLight(0xffe9cf, 6, 3.2, 0.62, 0.65, 1.6);
+    const hw = new THREE.Vector3();
+    g.updateMatrixWorld(true);
+    bulb.getWorldPosition(hw);
+    this.lamp.position.copy(hw);
+    this.lamp.target.position.set(0.25, 0, 0.3);
+    this.scene.add(this.lamp, this.lamp.target);
+  }
+
+  private buildNote() {
+    const geo = new THREE.PlaneGeometry(0.11, 0.11);
+    const mat = new THREE.MeshStandardMaterial({ roughness: 0.85, color: 0xffffff });
+    this.note = new THREE.Mesh(geo, mat);
+    this.note.position.set(SCREEN.x + SCREEN.w / 2 - 0.02, SCREEN.y - SCREEN.h / 2 - 0.005, GLASS_Z + 0.004);
+    this.note.rotation.z = 0.09;
+    this.scene.add(this.note);
+    this.setNote("");
+  }
+
+  private buildDust() {
+    const n = this.mode === "pinned" ? 140 : 60;
+    const pos = new Float32Array(n * 3);
+    this.dustSeeds = new Float32Array(n * 3);
+    for (let k = 0; k < n * 3; k++) this.dustSeeds[k] = Math.random();
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    this.dust = new THREE.Points(
+      geo,
+      new THREE.PointsMaterial({
+        size: 0.008,
+        map: softDot(),
+        transparent: true,
+        opacity: 0.55,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        color: this.lightNow,
+      }),
+    );
+    this.scene.add(this.dust);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Screens                                                             */
+  /* ------------------------------------------------------------------ */
+
+  private loadScreens() {
+    const loader = new THREE.TextureLoader();
+    const aniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    this.textures = this.opts.screens.map(() => null);
+    this.opts.screens.forEach((sc, i) => {
+      loader.load(sc.url, (t) => {
+        if (this.disposed) return t.dispose();
+        t.colorSpace = THREE.SRGBColorSpace;
+        t.anisotropy = aniso;
+        t.generateMipmaps = true;
+        this.textures[i] = t;
+        if (i === this.current) {
+          this.screenMat.uniforms.tA.value = t;
+          this.setWindow("wA", i, this.scrollPhase);
+        }
+        this.needsFrame = true;
+        if (!this.running) this.frame(0);
+        if (!this.readyFired && this.textures[this.current]) {
+          this.readyFired = true;
+          this.opts.onReady?.();
+        }
+      });
+    });
+    this.lightNow.set(this.opts.screens[0]?.light ?? "#ffffff");
+    this.lightTo.copy(this.lightNow);
+  }
+
+  /** The window onto a tall image: how much of it shows, and where the top sits. */
+  private setWindow(which: "wA" | "wB", i: number, phase: number) {
+    const sc = this.opts.screens[i];
+    const h = Math.min(1, SCREEN.h / SCREEN.w / (sc?.ratio ?? 0.625));
+    const top = 1 - phase * (1 - h);
+    (this.screenMat.uniforms[which].value as THREE.Vector2).set(h, top);
+  }
+
+  /** Show screen i, uncovering it from the foot over the one before. */
+  show(i: number) {
+    const n = this.opts.screens.length;
+    this.target = ((i % n) + n) % n;
+    this.lightTo.set(this.opts.screens[this.target].light);
+    if (this.mode === "still") {
+      this.current = this.target;
+      this.screenMat.uniforms.tA.value = this.textures[this.current];
+      this.setWindow("wA", this.current, 0);
+      this.lightNow.copy(this.lightTo);
+      this.needsFrame = true;
+    }
+  }
+
+  setProgress(p: number) {
+    this.progress = Math.min(1, Math.max(0, p));
+    this.needsFrame = true;
+  }
+
+  setPower(on: boolean) {
+    this.powerTarget = on ? 1 : 0;
+    if (this.mode === "still") this.power = this.powerTarget;
+    this.needsFrame = true;
+  }
+
+  setNote(company: string) {
+    const text = company ? `Hi ${company}!` : "psst, try the lamp";
+    if (text === this.noteText) return;
+    this.noteText = text;
+    const mat = this.note.material as THREE.MeshStandardMaterial;
+    mat.map?.dispose();
+    mat.map = noteTexture(text);
+    mat.needsUpdate = true;
+    this.needsFrame = true;
+  }
+
+  toggleLamp() {
+    this.lampOn = !this.lampOn;
+    this.opts.onLamp?.(this.lampOn);
+    if (this.mode === "still") this.lampLevel = this.lampOn ? 1 : 0;
+    this.needsFrame = true;
+    if (!this.running) this.frame(0);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Camera                                                              */
+  /* ------------------------------------------------------------------ */
+
+  /** Distance from the glass at which the screen just covers the whole view. */
+  private fitDistance() {
+    const f = THREE.MathUtils.degToRad(this.camera.fov) / 2;
+    const byH = SCREEN.h / 2 / Math.tan(f);
+    const byW = SCREEN.w / 2 / (Math.tan(f) * this.camera.aspect);
+    return Math.min(byH, byW) * 0.985;
+  }
+
+  private buildPath() {
+    const d = this.fitDistance();
+    const a = this.camera.aspect;
+    // Narrower views stand further back so the whole desk still fits
+    const back = a < 1.3 ? 1.25 : 1;
+    const P = (x: number, y: number, z: number) => new THREE.Vector3(x * back, y, z * back);
+    const pos = [
+      P(2.05, 1.55, 3.3),
+      P(1.25, 1.0, 2.35),
+      P(0.1, 0.86, 2.05),
+      P(-0.55, 0.78, 1.75),
+      new THREE.Vector3(0.22, 0.66, 1.15),
+      new THREE.Vector3(SCREEN.x, SCREEN.y, GLASS_Z + d),
+    ];
+    const tgt = [
+      new THREE.Vector3(0, 0.36, -0.1),
+      new THREE.Vector3(0, 0.42, -0.15),
+      new THREE.Vector3(0.02, 0.46, -0.2),
+      new THREE.Vector3(-0.05, 0.48, -0.22),
+      new THREE.Vector3(0, 0.53, -0.25),
+      new THREE.Vector3(SCREEN.x, SCREEN.y, GLASS_Z),
+    ];
+    this.times = [0, 0.14, 0.4, 0.66, 0.84, 1];
+    this.posCurve = new THREE.CatmullRomCurve3(pos, false, "centripetal");
+    this.tgtCurve = new THREE.CatmullRomCurve3(tgt, false, "centripetal");
+  }
+
+  /** Scroll progress to a point along the path, so each keyframe lands at its own scroll position. */
+  private pathU(p: number) {
+    const t = this.times;
+    const n = t.length - 1;
+    for (let k = 0; k < n; k++) {
+      if (p <= t[k + 1]) {
+        const local = (p - t[k]) / (t[k + 1] - t[k]);
+        // Ease only into the very last stop, so the push-in settles exactly on the glass
+        const l = k === n - 1 ? 1 - Math.pow(1 - local, 2) : local;
+        return (k + l) / n;
+      }
+    }
+    return 1;
+  }
+
+  private placeCamera(dt: number, t: number) {
+    const cam = this.camera;
+    if (this.mode === "pinned") {
+      this.shown = damp(this.shown, this.progress, 7, dt);
+      const u = this.pathU(this.shown);
+      this.posCurve.getPoint(u, cam.position);
+      this.tgtCurve.getPoint(u, this.look);
+      const loose = 1 - smooth(0.78, 0.96, this.shown);
+      this.pointerS.x = damp(this.pointerS.x, this.pointer.x, 4, dt);
+      this.pointerS.y = damp(this.pointerS.y, this.pointer.y, 4, dt);
+      cam.position.x += this.pointerS.x * 0.12 * loose;
+      cam.position.y += this.pointerS.y * 0.07 * loose;
+      // A slow breath so the scene never sits dead still
+      cam.position.y += Math.sin(t * 0.6) * 0.008 * loose;
+    } else {
+      const a = cam.aspect;
+      const back = a < 1 ? 1.7 : a < 1.4 ? 1.3 : 1.05;
+      const sway = this.mode === "compact" ? Math.sin(t * 0.25) : 0;
+      this.pointerS.x = damp(this.pointerS.x, this.pointer.x, 3, dt);
+      this.pointerS.y = damp(this.pointerS.y, this.pointer.y, 3, dt);
+      cam.position.set(
+        (0.75 + sway * 0.35 + this.pointerS.x * 0.15) * back,
+        0.92 + this.pointerS.y * 0.06,
+        2.25 * back,
+      );
+      this.look.set(0, 0.4, -0.12);
+    }
+    cam.lookAt(this.look);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Pointer                                                             */
+  /* ------------------------------------------------------------------ */
+
+  private onMove = (e: PointerEvent) => {
+    const r = this.opts.canvas.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * 2 - 1;
+    const y = -((e.clientY - r.top) / r.height) * 2 + 1;
+    this.pointer.set(x, y);
+    const hit = this.pick(x, y);
+    if (hit !== this.hovering) {
+      this.hovering = hit;
+      this.opts.canvas.style.cursor = hit ? "pointer" : "";
+    }
+    this.needsFrame = true;
+  };
+
+  private onLeave = () => {
+    this.pointer.set(0, 0);
+    this.hovering = null;
+    this.opts.canvas.style.cursor = "";
+  };
+
+  private onClick = (e: MouseEvent) => {
+    const r = this.opts.canvas.getBoundingClientRect();
+    const hit = this.pick(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    if (hit === "lamp") this.toggleLamp();
+    else if (hit === "screen" && this.power > 0.5) this.opts.onOpen?.(this.opts.screens[this.current].slug);
+  };
+
+  private pick(x: number, y: number): "screen" | "lamp" | null {
+    this.ray.setFromCamera(new THREE.Vector2(x, y), this.camera);
+    const hits = this.ray.intersectObjects([this.screenMesh, this.lampGroup], true);
+    const first = hits[0]?.object;
+    if (!first) return null;
+    if (first === this.screenMesh) return "screen";
+    return "lamp";
+  }
+
+  private bindPointer() {
+    const c = this.opts.canvas;
+    c.addEventListener("pointermove", this.onMove);
+    c.addEventListener("pointerleave", this.onLeave);
+    c.addEventListener("click", this.onClick);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* Loop                                                                */
+  /* ------------------------------------------------------------------ */
+
+  resize() {
+    const c = this.opts.canvas;
+    const w = c.clientWidth || 1;
+    const h = c.clientHeight || 1;
+    const cap = this.mode === "pinned" ? 1.75 : 1.5;
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.camera.updateProjectionMatrix();
+    this.buildPath();
+    this.needsFrame = true;
+    if (!this.running) this.frame(0);
+  }
+
+  start() {
+    if (this.running || this.disposed) return;
+    this.running = true;
+    this.clock.getDelta();
+    const loop = () => {
+      if (!this.running) return;
+      this.raf = requestAnimationFrame(loop);
+      this.frame(Math.min(this.clock.getDelta(), 1 / 20));
+    };
+    this.raf = requestAnimationFrame(loop);
+  }
+
+  stop() {
+    this.running = false;
+    cancelAnimationFrame(this.raf);
+  }
+
+  /** Render one frame now, for the still mode after a change. */
+  renderNow() {
+    this.needsFrame = true;
+    this.frame(0);
+  }
+
+  private frame(dt: number) {
+    const animate = this.mode !== "still";
+    const t = this.clock.elapsedTime;
+    const u = this.screenMat.uniforms;
+    u.uTime.value = t;
+
+    // Power: scrubbed by scroll when pinned, eased on otherwise
+    if (this.mode === "pinned") this.power = smooth(0.035, 0.13, this.shown);
+    else if (animate) this.power = damp(this.power, this.powerTarget, 2.2, dt);
+    u.uPower.value = this.power;
+    u.uClose.value = this.mode === "pinned" ? smooth(0.82, 1, this.shown) : 0;
+
+    // Screen changes run on time, not scroll, so a fast scroll never tears a wipe
+    if (animate) {
+      if (!this.mixing && this.target !== this.current && this.textures[this.target]) {
+        this.mixing = true;
+        this.incoming = this.target;
+        this.mixT = 0;
+        u.tB.value = this.textures[this.target];
+        this.setWindow("wB", this.target, 0);
+      }
+      if (this.mixing) {
+        this.mixT = Math.min(1, this.mixT + dt / 0.9);
+        u.uMix.value = this.mixT;
+        if (this.mixT >= 1) {
+          // The new screen becomes A, at the top of its page
+          this.current = this.incoming;
+          u.tA.value = u.tB.value;
+          this.scrollPhase = 0;
+          this.setWindow("wA", this.current, 0);
+          u.uMix.value = 0;
+          this.mixing = false;
+        }
+      }
+      // A tall page scrolls slowly down and back up while it is on the glass
+      const sc = this.opts.screens[this.current];
+      if (!this.mixing && sc && sc.ratio > 0.7) {
+        this.scrollPhase += dt * 0.11;
+        this.setWindow("wA", this.current, 0.5 - 0.5 * Math.cos(this.scrollPhase * Math.PI));
+      }
+
+      this.lightNow.lerp(this.lightTo, 1 - Math.exp(-dt * 2.5));
+      this.lampLevel = damp(this.lampLevel, this.lampOn ? 1 : 0, 9, dt);
+    }
+
+    // Lights follow the screen and the lamp
+    const glow = this.power;
+    this.front.color.copy(this.lightNow);
+    this.front.intensity = 5.5 * glow + (1 - this.lampLevel) * 1.5 * glow;
+    this.back.color.copy(this.lightNow);
+    this.back.intensity = 14 * glow;
+    this.lamp.intensity = 6 * this.lampLevel;
+    this.bulb.emissiveIntensity = 3 * this.lampLevel;
+    (this.dust.material as THREE.PointsMaterial).color.copy(this.lightNow);
+
+    if (animate) {
+      this.tickKeys(dt);
+      this.tickSteam(t);
+      this.tickDust(t, glow);
+    } else if (this.needsFrame) {
+      this.tickSteam(0);
+      this.tickDust(0, glow);
+    }
+
+    this.placeCamera(animate ? dt : 1, t);
+    this.renderer.render(this.scene, this.camera);
+    this.needsFrame = false;
+  }
+
+  private tickKeys(dt: number) {
+    const k = this.keys;
+    // Someone is typing, a few keys a second, in little bursts
+    const rate = this.power > 0.5 ? 9 : 0;
+    if (Math.random() < rate * dt * (0.6 + 0.4 * Math.sin(this.clock.elapsedTime * 1.7))) {
+      k.press[Math.floor(Math.random() * k.press.length)] = 1;
+    }
+    const m = new THREE.Matrix4();
+    let changed = false;
+    for (let i = 0; i < k.press.length; i++) {
+      if (k.press[i] <= 0) continue;
+      k.press[i] = Math.max(0, k.press[i] - dt * 7);
+      const down = Math.sin(k.press[i] * Math.PI) * 0.005;
+      m.copy(k.base[i]);
+      m.elements[13] -= down;
+      k.mesh.setMatrixAt(i, m);
+      changed = true;
+    }
+    if (changed) k.mesh.instanceMatrix.needsUpdate = true;
+  }
+
+  private tickSteam(t: number) {
+    const attr = this.steam.geometry.getAttribute("position") as THREE.BufferAttribute;
+    const a = attr.array as Float32Array;
+    for (let k = 0; k < this.steamSeeds.length; k++) {
+      const s = this.steamSeeds[k];
+      const life = (t * 0.18 + s) % 1;
+      a[k * 3] = Math.sin(life * 6 + s * 20) * 0.018 * life;
+      a[k * 3 + 1] = life * 0.22;
+      a[k * 3 + 2] = Math.cos(life * 5 + s * 13) * 0.014 * life;
+    }
+    attr.needsUpdate = true;
+  }
+
+  private tickDust(t: number, glow: number) {
+    const attr = this.dust.geometry.getAttribute("position") as THREE.BufferAttribute;
+    const a = attr.array as Float32Array;
+    const s = this.dustSeeds;
+    const n = s.length / 3;
+    for (let k = 0; k < n; k++) {
+      // A slow drift inside the column of light in front of the screen
+      const x = (s[k * 3] - 0.5) * 1.2 + Math.sin(t * 0.13 + k) * 0.04;
+      const y = 0.08 + ((s[k * 3 + 1] + t * 0.012 * (0.5 + s[k * 3 + 2])) % 1) * 0.85;
+      const z = GLASS_Z + 0.05 + s[k * 3 + 2] * 0.9 + Math.cos(t * 0.1 + k * 0.7) * 0.03;
+      a[k * 3] = x;
+      a[k * 3 + 1] = y;
+      a[k * 3 + 2] = z;
+    }
+    attr.needsUpdate = true;
+    (this.dust.material as THREE.PointsMaterial).opacity = 0.5 * glow;
+  }
+
+  dispose() {
+    this.disposed = true;
+    this.stop();
+    const c = this.opts.canvas;
+    c.removeEventListener("pointermove", this.onMove);
+    c.removeEventListener("pointerleave", this.onLeave);
+    c.removeEventListener("click", this.onClick);
+    this.scene.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      mesh.geometry?.dispose();
+      const mat = mesh.material as THREE.Material | THREE.Material[] | undefined;
+      (Array.isArray(mat) ? mat : mat ? [mat] : []).forEach((m) => {
+        const mm = m as THREE.MeshStandardMaterial;
+        mm.map?.dispose();
+        m.dispose();
+      });
+    });
+    this.textures.forEach((tx) => tx?.dispose());
+    this.scene.environment?.dispose();
+    this.renderer.dispose();
+  }
+}
+
+/* -------------------------------------------------------------------- */
+/* Small drawn textures                                                  */
+/* -------------------------------------------------------------------- */
+
+function canvas2d(w: number, h: number) {
+  const c = document.createElement("canvas");
+  c.width = w;
+  c.height = h;
+  return { c, g: c.getContext("2d")! };
+}
+
+let dot: THREE.Texture | null = null;
+function softDot() {
+  if (dot) return dot;
+  const { c, g } = canvas2d(64, 64);
+  const grad = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  grad.addColorStop(0, "rgba(255,255,255,1)");
+  grad.addColorStop(0.4, "rgba(255,255,255,0.35)");
+  grad.addColorStop(1, "rgba(255,255,255,0)");
+  g.fillStyle = grad;
+  g.fillRect(0, 0, 64, 64);
+  dot = new THREE.CanvasTexture(c);
+  return dot;
+}
+
+const fontFamily = () =>
+  (typeof document !== "undefined" && getComputedStyle(document.body).fontFamily) || "system-ui, sans-serif";
+
+/** A sticky note on the bezel, written in the site's own type. */
+function noteTexture(text: string) {
+  const { c, g } = canvas2d(256, 256);
+  g.fillStyle = "#f1dd78";
+  g.fillRect(0, 0, 256, 256);
+  // A slightly darker strip where it is stuck down
+  g.fillStyle = "rgba(0,0,0,0.06)";
+  g.fillRect(0, 0, 256, 44);
+  g.fillStyle = "#2a2618";
+  g.textAlign = "center";
+  g.textBaseline = "middle";
+  const words = text.split(" ");
+  const lines: string[] = [];
+  let line = "";
+  g.font = `600 34px ${fontFamily()}`;
+  for (const w of words) {
+    const tryLine = line ? `${line} ${w}` : w;
+    if (g.measureText(tryLine).width > 210 && line) {
+      lines.push(line);
+      line = w;
+    } else line = tryLine;
+  }
+  lines.push(line);
+  const top = 150 - ((lines.length - 1) * 40) / 2;
+  lines.slice(0, 4).forEach((l, i) => g.fillText(l, 128, top + i * 40));
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}
+
+/** A page of the sketchbook: a dotted grid and a quick wireframe of a screen and a flow. */
+function sketchTexture() {
+  const { c, g } = canvas2d(768, 552);
+  g.fillStyle = "#e9e7e1";
+  g.fillRect(0, 0, 768, 552);
+  g.fillStyle = "rgba(0,0,0,0.12)";
+  for (let x = 24; x < 768; x += 24) for (let y = 24; y < 552; y += 24) g.fillRect(x, y, 2, 2);
+  g.strokeStyle = "#3a3a3a";
+  g.lineWidth = 3;
+  g.lineJoin = "round";
+  g.lineCap = "round";
+  const wob = (x: number) => x + (Math.random() - 0.5) * 2.5;
+  const box = (x: number, y: number, w: number, h: number) => {
+    g.beginPath();
+    g.moveTo(wob(x), wob(y));
+    g.lineTo(wob(x + w), wob(y));
+    g.lineTo(wob(x + w), wob(y + h));
+    g.lineTo(wob(x), wob(y + h));
+    g.closePath();
+    g.stroke();
+  };
+  // A screen: nav, sidebar, cards
+  box(60, 70, 360, 260);
+  box(60, 70, 360, 34);
+  box(72, 118, 70, 200);
+  for (let i = 0; i < 3; i++) box(158 + i * 86, 120, 74, 60);
+  box(158, 196, 246, 120);
+  g.beginPath();
+  for (let i = 0; i < 6; i++) g.lineTo(wob(170 + i * 44), wob(290 - Math.sin(i) * 40 - i * 8));
+  g.stroke();
+  // A three step flow with arrows
+  const steps = [470, 560, 650];
+  steps.forEach((x, i) => {
+    box(x, 120, 70, 110);
+    if (i < steps.length - 1) {
+      g.beginPath();
+      g.moveTo(x + 76, 175);
+      g.lineTo(x + 86, 175);
+      g.moveTo(x + 80, 169);
+      g.lineTo(x + 86, 175);
+      g.lineTo(x + 80, 181);
+      g.stroke();
+    }
+  });
+  // Notes
+  g.lineWidth = 2;
+  for (let i = 0; i < 5; i++) {
+    g.beginPath();
+    g.moveTo(470, 280 + i * 30);
+    g.lineTo(470 + 120 + Math.random() * 110, 280 + i * 30);
+    g.stroke();
+  }
+  g.beginPath();
+  g.ellipse(250, 430, 150, 40, -0.05, 0, Math.PI * 2);
+  g.stroke();
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  t.anisotropy = 4;
+  return t;
+}

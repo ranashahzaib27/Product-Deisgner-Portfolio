@@ -1,0 +1,63 @@
+/**
+ * What plays on the monitor in the 3D desk scene, in order. Each screen is a
+ * real screen from the case study, cropped to 16:10. A tall page scrolls on
+ * the glass on its own. `light` is the colour the screen throws onto the desk:
+ * colour only ever comes from the work, so it follows the project.
+ */
+export type DeskScreen = {
+  slug: string;
+  src: string;
+  /** Height over width of the image. 0.625 is a 16:10 screen; more than that scrolls. */
+  ratio: number;
+  light: string;
+  /** One short line about what is on the glass */
+  caption: string;
+};
+
+export const deskScreens: DeskScreen[] = [
+  {
+    slug: "qordenate",
+    src: "/images/desk/qordenate.webp",
+    ratio: 0.625,
+    light: "#2fb3b1",
+    caption: "A live meeting with translated chat beside the speakers",
+  },
+  {
+    slug: "qsap",
+    src: "/images/desk/qsap.webp",
+    ratio: 0.625,
+    light: "#4f6bff",
+    caption: "The Moments Board, where QA leads spot risky calls",
+  },
+  {
+    slug: "dubbix",
+    src: "/images/desk/dubbix.webp",
+    ratio: 0.625,
+    light: "#7a5cff",
+    caption: "The dubbing editor, line by line per speaker",
+  },
+  {
+    slug: "hofcrm",
+    src: "/images/desk/hofcrm.webp",
+    ratio: 0.625,
+    light: "#8c6cff",
+    caption: "A consultant's workspace for the day",
+  },
+  {
+    slug: "thekyb",
+    src: "/images/desk/thekyb.webp",
+    ratio: 4,
+    light: "#7ed957",
+    caption: "The KYB homepage, scrolling top to bottom",
+  },
+];
+
+/** Share of the pinned scroll where the screens play, after the screen powers on and before the push-in. */
+export const DESK_CYCLE = [0.14, 0.8] as const;
+
+/** Which screen is on the glass at scroll progress p (0 to 1). */
+export function screenAt(p: number, n = deskScreens.length) {
+  const [a, b] = DESK_CYCLE;
+  const t = (p - a) / (b - a);
+  return Math.max(0, Math.min(n - 1, Math.floor(t * n)));
+}
