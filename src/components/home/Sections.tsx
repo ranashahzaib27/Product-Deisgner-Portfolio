@@ -1,4 +1,5 @@
 import { StepArt } from "./StepArt";
+import { Fill } from "@/components/ui/Fill";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { site, tagline } from "@/lib/site";
@@ -29,23 +30,23 @@ export function Tagline() {
 const services = [
   {
     art: "ux" as const,
-    title: "UX and UI design",
-    body: "Clear flows and simple interfaces for AI and SaaS products, from mobile apps to team dashboards.",
-  },
-  {
-    art: "web" as const,
-    title: "Web design",
-    body: "Results first websites that show proof early and turn visitors into enquiries.",
+    title: "Product design",
+    body: "Flows, screens and prototypes for AI and SaaS products, from mobile apps to team dashboards.",
   },
   {
     art: "visual" as const,
-    title: "Visual communication",
-    body: "Visuals that carry a message at a glance and tell the story behind a product.",
+    title: "AI interaction design",
+    body: "Making AI output easy to check: who is being translated, what a dub will cost, which moment a score came from.",
   },
   {
     art: "brand" as const,
-    title: "Branding and packaging",
-    body: "Identities and packaging that pair heritage with modern type and hold up on the shelf.",
+    title: "Design systems",
+    body: "Shared components, every state and both themes, documented so engineers can build without guessing.",
+  },
+  {
+    art: "web" as const,
+    title: "Product websites",
+    body: "Sites that explain a complex product plainly and put proof before promises.",
   },
 ];
 
@@ -54,8 +55,8 @@ export function WhatIBring() {
     <section aria-labelledby="bring-title" className="mx-auto max-w-6xl px-6 py-24">
       <SectionHeading
         id="bring-title"
-        title="What I bring"
-        intro="8+ years across product, UI and brand design, so the interface, the website and the identity speak with one voice."
+        title="What I own"
+        intro="The parts of a product I take responsibility for, from the first flow to the specs engineers build from."
       />
       <ul className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {services.map((s, i) => (
@@ -97,7 +98,8 @@ export function About() {
             </p>
             <p>
               At Qorden AI, I work with product managers and engineers on multilingual meetings, video dubbing and
-              speech analytics. I also built the shared Figma library we use across products.
+              speech analytics. <Fill text="I’m {{your seat, for example the only product designer}} in a team of {{N people}}." /> I
+              also built the shared Figma library we use across products.
             </p>
           </div>
           <dl className="mt-8 grid gap-3 sm:grid-cols-3">

@@ -3,7 +3,7 @@ export const site = {
   name: "Shahzaib",
   fullName: "Shahzaib Ijaz",
   role: "Product Designer for AI & SaaS",
-  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://shahzaibijaz.vercel.app",
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? "https://v0-shahzaibijaz.vercel.app",
   email: "shahzaibijaz191@gmail.com",
   /** The home page title and meta description, as they appear in search results */
   title: "Shahzaib Ijaz | Product Designer for AI & SaaS",
@@ -13,7 +13,7 @@ export const site = {
   cvUrl: withBase("/shahzaib-resume.pdf") as string | null,
   location: "Lahore, Pakistan",
   timeZone: "Asia/Karachi",
-  current: { role: "UI & UX Designer", company: "Qorden AI" },
+  current: { role: "UI/UX Designer", company: "Qorden AI" },
   socials: [
     { label: "LinkedIn", href: "https://www.linkedin.com/in/shahzaibejaz" },
     { label: "X", href: "https://x.com/ranashahzaib27" },
@@ -24,9 +24,9 @@ export const site = {
 
 export const hero = {
   /** One sentence, split where the lines break on wide screens */
-  heading: ["I design what happens", "after AI speaks."],
-  sub: "At Qorden AI, I design tools that help people follow live translations, fix a line of dubbed dialogue and hear the original recording when AI flags a call.",
-  facts: ["8+ years in design", "Lahore, Pakistan", "Open to remote roles"],
+  heading: ["I design AI products", "people can check and trust."],
+  sub: "At Qorden AI, I’ve designed live translation for meetings, a line by line dubbing editor, and call review for QA teams working in Arabic, English and Urdu.",
+  facts: ["8+ years in design, 4 in SaaS and AI products", "Lahore, Pakistan", "Open to remote roles"],
   primary: { label: "View case studies", href: "/work" },
   secondary: { label: "View resume", href: "/resume" },
 } as const;
@@ -59,7 +59,7 @@ export const faqs = [
   },
   {
     q: "Have you led a team?",
-    a: "Yes. I managed three designers at Anokhay Digital, where I assigned work and reviewed projects. I also mentored junior designers at Market Pro.",
+    a: "Yes. I managed three graphic designers at Anokhay Digital, where I assigned campaign work and reviewed it before it went out. At Market Pro I mentored junior UI designers.",
   },
   {
     q: "Can we arrange a portfolio walkthrough?",
@@ -72,10 +72,10 @@ export const quickView = {
   /** One line a recruiter can repeat. Every claim here is backed by the resume and case studies. */
   title: "60-second overview",
   pitch:
-    "I’m Shahzaib Ijaz, a product designer in Lahore with 8+ years across visual, UI and product design. At Qorden AI, I design multilingual meetings, dubbing tools and call review software. I’ve also built a shared design system and managed a creative team of three.",
+    "I’m Shahzaib Ijaz, a product designer in Lahore with 8+ years across visual, UI and product design. At Qorden AI, I design multilingual meetings, dubbing tools and call review software. I’ve also built a shared design system and managed a team of three graphic designers.",
   facts: [
     { k: "Experience", v: "8+ years" },
-    { k: "Now", v: "UI & UX Designer at Qorden AI" },
+    { k: "Now", v: "UI/UX Designer at Qorden AI" },
     { k: "Open to", v: "Remote and contract roles" },
     { k: "Based in", v: "Lahore, Pakistan" },
   ],
@@ -84,8 +84,8 @@ export const quickView = {
     "Information architecture",
     "UI and design systems",
     "Mobile and web apps",
-    "Websites",
-    "Branding and packaging",
+    "AI interaction design",
+    "Marketing websites",
   ],
 } as const;
 
@@ -94,14 +94,14 @@ export const experience = [
   {
     years: "2025 to now",
     from: 2025,
-    role: "UI & UX Designer",
+    role: "UI/UX Designer",
     company: "Qorden AI",
     body: "I design web and mobile experiences for people working across languages. I map user flows, prototype interactions and document how shared components behave, including when a connection drops or a search comes back empty.",
   },
   {
     years: "Jun to Aug 2026",
     from: 2026,
-    role: "Contract Product Designer",
+    role: "Contract Product Designer, alongside Qorden AI",
     company: "HOF Global",
     body: "I designed an immigration CRM that brings client conversations, document checks and deadlines into one workspace. I also designed a risk monitor for managers overseeing multiple cases.",
   },
@@ -117,7 +117,7 @@ export const experience = [
     from: 2020,
     role: "Lead Graphic Designer",
     company: "Anokhay Digital",
-    body: "I managed three designers, assigned projects and reviewed creative work. I introduced reusable templates for recurring campaigns.",
+    body: "I managed three graphic designers, assigned projects and reviewed creative work. I introduced reusable templates for recurring campaigns.",
   },
   {
     years: "2018 to 2020",

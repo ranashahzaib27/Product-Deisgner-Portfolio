@@ -14,15 +14,17 @@ import { useMediaQuery, useReduced } from "@/lib/hooks";
 import { WorkShowcase } from "./WorkShowcase";
 import { projectHref, workHref } from "@/lib/links";
 import { ease, tLayout } from "@/lib/motion";
-import { cardOf, featured, getMedia, projects, type Project, type Tag } from "@/lib/projects";
+import { cardOf, featured, getMedia, projects, type Project } from "@/lib/projects";
 
-const filters: ("All" | Tag)[] = ["All", "Product", "Web", "Branding"];
+/** Two groups say focus: the product case studies, then everything else as other work. */
+const filters = ["All", "Product", "Other"] as const;
 const filterLabels: Record<(typeof filters)[number], string> = {
   All: "All projects",
   Product: "Product design",
-  Web: "Web design",
-  Branding: "Branding",
+  Other: "Other work",
 };
+const inGroup = (p: Project, f: (typeof filters)[number]) =>
+  f === "All" || (f === "Product" ? p.tags.includes("Product") : !p.tags.includes("Product"));
 
 type WorkListProps = {
   /** Projects to show. The home page shows the featured few; the Work page shows them all. */
@@ -35,8 +37,8 @@ export function WorkList({ items = featured, page = false }: WorkListProps) {
   const reduced = useReduced();
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   // Only offer filters that have projects behind them
-  const options = filters.filter((f) => f === "All" || items.some((p) => p.tags.includes(f)));
-  const visible = items.filter((p) => filter === "All" || p.tags.includes(filter));
+  const options = filters.filter((f) => f === "All" || items.some((p) => inGroup(p, f)));
+  const visible = items.filter((p) => inGroup(p, filter));
   // The pinned showcase needs room and motion; phones and reduced motion get the card list
   const wide = useMediaQuery("(min-width: 1024px) and (min-height: 640px)");
   const showcase = wide && !reduced && visible.length > 1;
