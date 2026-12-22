@@ -1,6 +1,7 @@
 /**
  * The web resume. Every line comes from the resume PDF (public/shahzaib-resume.pdf;
- * scripts/resume-pdf.py builds it), reworded only to follow the site's writing rules.
+ * scripts/resume-pdf.py builds it, last rebuilt 22 Dec 2026 as the ATS version),
+ * reworded only to follow the site's writing rules.
  * Job titles are kept exactly as they appear in the PDF.
  */
 
@@ -8,7 +9,7 @@ export const resume = {
   title: "Product designer for AI and SaaS products",
   lead: "8+ years designing AI products, SaaS, CRMs and dashboards, from research to developer ready Figma files.",
   summary: [
-    "I’m a product designer with 8+ years across visual, UI and product design. At Qorden AI, I design multilingual meetings, video dubbing and call review tools. I also built a shared Figma design system and previously managed a team of three designers.",
+    "I’m a product designer with 8+ years across visual, UI and product design. At Qorden AI, I design multilingual meetings, video dubbing and call review tools. I also built a shared Figma design system and previously managed a team of three graphic designers.",
     "I own the whole product design process: user research, information architecture, wireframes, prototypes and annotated specifications that developers can build from. Most recently I designed an AI assisted immigration CRM for HOF Global.",
   ],
   highlights: [
@@ -39,23 +40,24 @@ export const roles: Role[] = [
     place: "Lahore",
     projects: ["dubbix", "qordenate", "qsap"],
     bullets: [
-      "Lead product design end to end for four AI products in multilingual voice, dubbing and accessibility: Qorden, qDub, Dubbix and Qordenate, for healthcare, hospitality and business communication clients.",
-      "Own the full process across web and mobile: user research, flows, wireframes, interactive prototypes, usability reviews and developer ready Figma specifications.",
-      "I built a shared Figma library of typography styles, colours and reusable components for the product team.",
-      "Designed the qDub landing page and interactive illustration cards to sharpen the message for enterprise buyers in the GCC and Southeast Asia.",
+      "Lead design for four AI products in multilingual meetings, video dubbing, speech analytics and voice translation: Qordenate, Dubbix, QSAP and qDub, across web, iOS and Android, for healthcare, hospitality and business communication clients.",
+      "Own the full process on each product: UX research, personas, user flows, wireframes, interactive prototypes, usability reviews and developer ready Figma specs.",
+      "Built the shared Figma component library of typography, colour styles and reusable components used across Qorden AI products.",
+      "Designed the QSAP speech analytics web app end to end: 88 screens across about 30 flows, every error state included, so QA analysts, team leads and managers work in one place in Arabic, English and Urdu.",
+      "Designed the Qorden.ai website (25 desktop pages, including four product pages and 11 solution pages) and the qDub landing page for enterprise buyers in the GCC and Southeast Asia.",
       "Work with product managers and engineers in an agile workflow across several products at once, and lead brand and marketing visuals so product and marketing share one visual language.",
     ],
   },
   {
-    role: "Product Designer (Contract)",
+    role: "Product Designer (Contract, alongside Qorden AI)",
     company: "HOF Global",
     years: "Jun to Aug 2026",
     projects: ["hofcrm"],
     bullets: [
-      "Designed an immigration CRM web app end to end: contacts, deals, pipeline, documents, communication, tasks, calendar and reporting, in light and dark themes.",
-      "Designed AI document verification: OCR data extraction, AI confidence scores, automated checks and an assistant that summarises documents and drafts requests.",
-      "Designed sales and operations dashboards for pipeline reports, funnel conversion, deal risk, daily team progress and agent attendance.",
-      "Brought calls, chat, email, notes and tasks into one activity timeline per client, and designed eligibility and visa case tracking for case managers.",
+      "Designed an AI assisted immigration CRM end to end: 79 screens across 13 areas (contacts, deals, pipeline, documents, communication, tasks, calendar and reporting) plus a full dark theme.",
+      "Designed AI document verification: OCR data extraction, AI confidence scores, automated checks that flag missing, unverified and expiring files, and an assistant that summarises documents and drafts requests.",
+      "Brought calls, chat, email, notes and tasks into one activity timeline per client, with eligibility assessment and visa case tracking for case managers.",
+      "Designed sales and operations dashboards and an SLA view that shows time used against each case deadline, so managers see cases at risk before they breach.",
     ],
   },
   {
@@ -66,9 +68,9 @@ export const roles: Role[] = [
     projects: ["marketpro", "iranzameen"],
     bullets: [
       "Led UI, UX and visual design across 10+ client products in SaaS, healthcare, retail, real estate, education and hospitality.",
-      "Designed SaaS dashboards, onboarding flows, responsive web interfaces and landing pages as lead designer, with structured handoff documentation.",
-      "Created brand identity systems and launch visuals, keeping product and brand consistent across channels.",
-      "Reviewed and mentored junior designers to keep quality consistent across accounts.",
+      "Designed SaaS onboarding flows, dashboards, responsive web apps and landing pages in Figma as lead designer, with structured handoff documentation.",
+      "Led the agency’s rebrand and website after reviewing 20+ competitor websites and talking to existing clients, so client results and case studies lead the homepage.",
+      "Created brand identity systems and launch visuals for clients, and mentored junior designers to keep quality consistent across accounts.",
     ],
   },
   {
@@ -77,9 +79,8 @@ export const roles: Role[] = [
     years: "2020 to 2022",
     place: "Lahore",
     bullets: [
-      "I introduced reusable templates for recurring campaigns and managed a team of three designers.",
-      "Set creative direction, allocated workload and reviewed output for retail, education and healthcare accounts.",
-      "Directed brand identity, digital campaign and motion graphics projects.",
+      "Managed a team of three graphic designers: set creative direction, allocated workload and reviewed output for retail, education and healthcare accounts.",
+      "Introduced reusable templates for recurring campaigns, and directed brand identity, digital campaign and motion graphics projects.",
     ],
   },
   {
