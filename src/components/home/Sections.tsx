@@ -1,7 +1,5 @@
-import { StepArt } from "./StepArt";
 import { Fill } from "@/components/ui/Fill";
 import { Reveal } from "@/components/ui/Reveal";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import { site, tagline } from "@/lib/site";
 import { TaglineText, type Sticker } from "./TaglineText";
 import { Portrait } from "./Portrait";
@@ -27,62 +25,8 @@ export function Tagline() {
 
 /* ---------------------------------------------------------------- */
 
-const services = [
-  {
-    art: "ux" as const,
-    title: "Product design",
-    body: "Flows, screens and prototypes for AI and SaaS products, on mobile and the web.",
-  },
-  {
-    art: "ai" as const,
-    title: "AI interaction design",
-    body: "Making AI output easy to check: who is being translated, what a dub will cost, and which moment a score came from.",
-  },
-  {
-    art: "system" as const,
-    title: "Design systems",
-    body: "Shared components with every state, in light and dark themes, documented so engineers don’t have to guess.",
-  },
-  {
-    art: "web" as const,
-    title: "Product websites",
-    body: "Websites that explain a complex product in plain words and show the proof before the promise.",
-  },
-  {
-    art: "visual" as const,
-    title: "Visual communication",
-    body: "Brand identities, presentations and campaign visuals from my years in graphic design. It’s why my screens lead the eye to what matters first.",
-  },
-];
-
-export function WhatIBring() {
-  return (
-    <section aria-labelledby="bring-title" className="mx-auto max-w-6xl px-6 py-24">
-      <SectionHeading
-        id="bring-title"
-        title="What I own"
-        intro="The parts of a product I’m responsible for, from the first flow to the files engineers build from."
-      />
-      {/* Five cards: three then two on wide screens, two by two on tablets with the last across */}
-      <ul className="mt-12 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-6">
-        {services.map((s, i) => (
-          <Reveal
-            as="li"
-            key={s.title}
-            delay={i * 0.08}
-            className={`rounded-3xl border border-surface-3 p-6 ${i < 3 ? "lg:col-span-2" : "lg:col-span-3"} ${
-              i === services.length - 1 ? "sm:col-span-2" : ""
-            }`}
-          >
-            <StepArt kind={s.art} />
-            <h3 className="heading-6 mt-6">{s.title}</h3>
-            <p className="body-6 mt-2 text-muted">{s.body}</p>
-          </Reveal>
-        ))}
-      </ul>
-    </section>
-  );
-}
+/** What I own now lives in its own client component, as numbered rows. */
+export { WhatIOwn as WhatIBring } from "./WhatIOwn";
 
 /* ---------------------------------------------------------------- */
 
