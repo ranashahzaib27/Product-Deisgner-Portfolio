@@ -187,6 +187,13 @@ export class DeskWorld {
   private burst = 0;
   private puff = 0;
 
+  /* Theme */
+  private deskMat!: THREE.MeshStandardMaterial;
+  private wallMat!: THREE.MeshStandardMaterial;
+  private hemi!: THREE.HemisphereLight;
+  private rim!: THREE.DirectionalLight;
+  private light = false;
+
   private ray = new THREE.Raycaster();
   private hovering: Hit | null = null;
   private needsFrame = true;
@@ -227,10 +234,12 @@ export class DeskWorld {
       new THREE.MeshStandardMaterial({ color, roughness, metalness });
 
     // Desk and the wall behind it
-    const desk = new THREE.Mesh(new RoundedBoxGeometry(3.4, 0.06, 1.5, 2, 0.01), matte("#151515", 0.38));
+    this.deskMat = matte("#151515", 0.38);
+    const desk = new THREE.Mesh(new RoundedBoxGeometry(3.4, 0.06, 1.5, 2, 0.01), this.deskMat);
     desk.position.set(0, -0.03, 0.12);
     s.add(desk);
-    const wall = new THREE.Mesh(new THREE.PlaneGeometry(10, 5), matte("#1a1a1a", 0.95));
+    this.wallMat = matte("#1a1a1a", 0.95);
+    const wall = new THREE.Mesh(new THREE.PlaneGeometry(10, 5), this.wallMat);
     wall.position.set(0, 1.6, -0.75);
     s.add(wall);
 
@@ -283,8 +292,10 @@ export class DeskWorld {
     this.back.lookAt(SCREEN.x, SCREEN.y + 0.15, -3);
     s.add(this.front, this.back);
 
-    s.add(new THREE.HemisphereLight(0x9aa0a6, 0x050505, 0.18));
+    this.hemi = new THREE.HemisphereLight(0x9aa0a6, 0x050505, 0.18);
+    s.add(this.hemi);
     const rim = new THREE.DirectionalLight(0xc8d0dc, 0.55);
+    this.rim = rim;
     rim.position.set(-2.4, 2.2, -1.6);
     s.add(rim);
 
@@ -634,6 +645,38 @@ export class DeskWorld {
     this.powerTarget = on ? 1 : 0;
     if (this.mode === "still") this.power = this.powerTarget;
     this.needsFrame = true;
+  }
+
+  /**
+   * The site's light theme: a pale room in daylight. The desk turns light
+   * oak, the wall and the background white, and steam and dust are drawn
+   * darker so they still show against a bright room.
+   */
+  setLight(light: boolean) {
+    if (light === this.light) return;
+    this.light = light;
+    const bg = new THREE.Color(light ? 0xffffff : 0x000000);
+    this.renderer.setClearColor(bg, 1);
+    (this.scene.background as THREE.Color).copy(bg);
+    (this.scene.fog as THREE.Fog).color.copy(bg);
+    this.deskMat.color.set(light ? "#cfc6b8" : "#151515");
+    this.deskMat.roughness = light ? 0.5 : 0.38;
+    this.wallMat.color.set(light ? "#ececea" : "#1a1a1a");
+    this.hemi.color.set(light ? 0xffffff : 0x9aa0a6);
+    this.hemi.groundColor.set(light ? 0xb8b4ae : 0x050505);
+    this.hemi.intensity = light ? 1.5 : 0.18;
+    this.rim.intensity = light ? 0.9 : 0.55;
+    this.scene.environmentIntensity = light ? 0.5 : 0.12;
+    this.renderer.toneMappingExposure = light ? 1.0 : 1.05;
+    const steam = this.steam.material as THREE.PointsMaterial;
+    steam.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+    steam.color.set(light ? 0x8a8a8a : 0xffffff);
+    steam.needsUpdate = true;
+    const dust = this.dust.material as THREE.PointsMaterial;
+    dust.blending = light ? THREE.NormalBlending : THREE.AdditiveBlending;
+    dust.needsUpdate = true;
+    this.needsFrame = true;
+    if (!this.running) this.frame(0);
   }
 
   setNote(company: string) {
@@ -1005,7 +1048,7 @@ export class DeskWorld {
       a[k * 3 + 2] = Math.cos(life * 5 + s * 13) * 0.014 * life * spread;
     }
     attr.needsUpdate = true;
-    (this.steam.material as THREE.PointsMaterial).opacity = 0.16 + boost * 0.22;
+    (this.steam.material as THREE.PointsMaterial).opacity = (this.light ? 0.24 : 0.16) + boost * 0.22;
   }
 
   /** Props drop in as the section scrolls in, lift under the mouse; the cord springs; the calendar page flips. */

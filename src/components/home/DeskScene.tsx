@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowChip } from "@/components/ui/ArrowChip";
+import { Rolling } from "@/components/ui/Rolling";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { scrollToId, useLenis } from "@/components/layout/SmoothScroll";
 import { withBase } from "@/lib/base";
@@ -16,6 +17,7 @@ import { projectHref } from "@/lib/links";
 import { ease } from "@/lib/motion";
 import { getProject } from "@/lib/projects";
 import { findSecret } from "@/lib/secrets";
+import { useTheme } from "@/lib/theme";
 import { useVisitor } from "@/lib/visitor";
 
 // three.js arrives in its own chunk, only when the desk is close to the view
@@ -70,30 +72,6 @@ function LampButton({ onPress }: { onPress: () => void }) {
   );
 }
 
-/** Digits that roll up to the next number, like an odometer. */
-function Rolling({ value }: { value: number }) {
-  const digits = String(value).padStart(2, "0").split("");
-  return (
-    <span aria-hidden className="inline-flex overflow-hidden leading-none tabular-nums" style={{ height: "1em" }}>
-      {digits.map((d, i) => (
-        <span key={i} className="relative inline-block w-[0.62em]">
-          <motion.span
-            className="absolute inset-x-0 top-0 flex flex-col"
-            animate={{ y: `${-Number(d)}em` }}
-            transition={{ type: "spring", stiffness: 260, damping: 26 }}
-          >
-            {"0123456789".split("").map((n) => (
-              <span key={n} className="block h-[1em]">
-                {n}
-              </span>
-            ))}
-          </motion.span>
-        </span>
-      ))}
-    </span>
-  );
-}
-
 /** One word of the title, rising out of its line as the section scrolls into view. */
 function RiseWord({ word, i, of, progress }: { word: string; i: number; of: number; progress: MotionValue<number> }) {
   const start = 0.35 + (i / of) * 0.35;
@@ -124,6 +102,8 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
   const wide = useMediaQuery("(min-width: 1024px) and (min-height: 640px)");
   const fine = usePointerFine();
   const lite = !(wide && fine);
+  // Follows the site's theme: a dark room at night, a bright one in the light theme
+  const light = useTheme() === "light";
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
     const i = screenAt(v);
@@ -182,7 +162,7 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
     <section
       ref={ref}
       aria-labelledby="desk-title"
-      className="theme-dark relative bg-bg"
+      className={`relative bg-bg ${light ? "" : "theme-dark"}`}
       style={{ height: lite ? "300svh" : "380vh" }}
     >
       {/* svh, not dvh: a phone's address bar showing and hiding must not resize the scene */}
@@ -191,6 +171,7 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
           <DeskCanvas
             mode="pinned"
             lite={lite}
+            light={light}
             lampTaps={taps}
             progress={scrollYProgress}
             index={index}
@@ -316,6 +297,7 @@ function FramedDesk({ still, failed, onFail }: { still: boolean; failed: boolean
   const [index, setIndex] = useState(0);
   const [picked, setPicked] = useState(false);
   const [taps, setTaps] = useState(0);
+  const light = useTheme() === "light";
   const { company } = useVisitor();
   const act = useDeskActions();
 
@@ -338,7 +320,7 @@ function FramedDesk({ still, failed, onFail }: { still: boolean; failed: boolean
       />
       <div
         ref={box}
-        className="theme-dark relative mt-12 aspect-[4/5] overflow-hidden rounded-3xl border border-surface-3 bg-bg sm:aspect-[16/10]"
+        className={`relative mt-12 aspect-[4/5] overflow-hidden rounded-3xl border border-surface-3 bg-bg sm:aspect-[16/10] ${light ? "" : "theme-dark"}`}
       >
         {failed ? (
           // No WebGL: the screen itself, framed
@@ -353,6 +335,7 @@ function FramedDesk({ still, failed, onFail }: { still: boolean; failed: boolean
             <DeskCanvas
               mode={still ? "still" : "compact"}
               lite
+              light={light}
               lampTaps={taps}
               index={index}
               company={company}

@@ -14,6 +14,8 @@ type Props = {
   /** Screen to show (compact and still modes) */
   index: number;
   company?: string;
+  /** The site's light theme */
+  light?: boolean;
   /** Phones and tablets: a lighter scene */
   lite?: boolean;
   /** Goes up by one for each press of the lamp button outside the canvas */
@@ -32,7 +34,7 @@ type Props = {
  * never weighs on the first paint. It only draws while it is on screen and the
  * tab is visible.
  */
-export default function DeskCanvas({ mode, progress, index, company = "", lite = false, lampTaps = 0, onOpen, onLamp, onNext, onReady, onFail, className }: Props) {
+export default function DeskCanvas({ mode, progress, index, company = "", lite = false, light = false, lampTaps = 0, onOpen, onLamp, onNext, onReady, onFail, className }: Props) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const world = useRef<DeskWorld | null>(null);
   // Callbacks change identity on every render; the world keeps the latest
@@ -107,6 +109,10 @@ export default function DeskCanvas({ mode, progress, index, company = "", lite =
     if (mode !== "pinned") w.setPower(true);
     if (mode === "still") w.renderNow();
   }, [index, mode]);
+
+  useEffect(() => {
+    world.current?.setLight(light);
+  }, [light, mode, progress, lite]);
 
   // Each press of the lamp button is one tap on the lamp
   const taps = useRef(lampTaps);
