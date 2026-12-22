@@ -42,7 +42,7 @@ export default function DeskCanvas({ mode, progress, index, company = "", onOpen
       w = new DeskWorld({
         canvas: el,
         mode,
-        screens: deskScreens.map((s) => ({ ...s, url: withBase(s.src) })),
+        screens: deskScreens.map((s) => ({ ...s, urls: (Array.isArray(s.src) ? s.src : [s.src]).map(withBase) })),
         onOpen: (slug) => cbs.current.onOpen(slug),
         onLamp: (on) => cbs.current.onLamp(on),
         onReady: () => cbs.current.onReady(),

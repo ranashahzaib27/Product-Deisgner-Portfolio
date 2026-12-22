@@ -9,7 +9,7 @@ import { ArrowChip } from "@/components/ui/ArrowChip";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { scrollToId, useLenis } from "@/components/layout/SmoothScroll";
 import { withBase } from "@/lib/base";
-import { DESK_CYCLE, deskScreens, screenAt } from "@/lib/desk";
+import { DESK_CYCLE, deskScreens, firstSrc, screenAt } from "@/lib/desk";
 import { useMediaQuery, useReduced } from "@/lib/hooks";
 import { projectHref } from "@/lib/links";
 import { ease } from "@/lib/motion";
@@ -230,7 +230,7 @@ function FramedDesk({ still, failed, onFail }: { still: boolean; failed: boolean
       <SectionHeading
         id="desk-title"
         title={title}
-        intro="Real screens from my case studies, on my desk. Tap the screen to open one, or try the lamp."
+        intro="Real screens from my case studies, on my desk. Tap the screen to open one, or tap the lamp to change its colour."
       />
       <div
         ref={box}
@@ -240,7 +240,7 @@ function FramedDesk({ still, failed, onFail }: { still: boolean; failed: boolean
           // No WebGL: the screen itself, framed
           // eslint-disable-next-line @next/next/no-img-element
           <img
-            src={withBase(screen.src)}
+            src={withBase(firstSrc(screen))}
             alt=""
             className="absolute inset-0 size-full object-cover object-top"
           />

@@ -2,7 +2,7 @@ import * as THREE from "three";
 import { RoundedBoxGeometry } from "three/addons/geometries/RoundedBoxGeometry.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { RectAreaLightUniformsLib } from "three/addons/lights/RectAreaLightUniformsLib.js";
-import type { DeskScreen } from "@/lib/desk";
+import { lampColors, type DeskScreen } from "@/lib/desk";
 
 /**
  * A small desk built from code, lit in real time: a monitor that plays real
@@ -20,7 +20,8 @@ export type DeskMode = "pinned" | "compact" | "still";
 
 type Options = {
   canvas: HTMLCanvasElement;
-  screens: (DeskScreen & { url: string })[];
+  /** Each screen with its image addresses resolved, one or more parts from the top down */
+  screens: (DeskScreen & { urls: string[] })[];
   mode: DeskMode;
   onOpen?: (slug: string) => void;
   onLamp?: (on: boolean) => void;
@@ -46,17 +47,27 @@ void main() {
 
 const screenFrag = /* glsl */ `
 uniform sampler2D tA;
+uniform sampler2D tA2;
 uniform sampler2D tB;
+uniform sampler2D tB2;
 uniform vec2 wA;      // x: share of the image's height in view, y: top of the view (1 is the top)
 uniform vec2 wB;
+uniform float sA;     // share of the page held by the first part; 1 for a single image
+uniform float sB;
 uniform float uMix;   // 0 shows A, 1 shows B; B is uncovered from the foot
 uniform float uPower; // 0 off, 1 on
 uniform float uClose; // 1 once the camera is right at the glass
 uniform float uTime;
 varying vec2 vUv;
 
-vec3 pick(sampler2D t, vec2 w, vec2 uv) {
-  return texture2D(t, vec2(uv.x, w.y - (1.0 - uv.y) * w.x)).rgb;
+// A tall page comes in two parts; d is the distance from the top of the whole page.
+// Both parts are sampled with clamped coordinates, so the seam has no mip blur line.
+vec3 pick(sampler2D t1, sampler2D t2, vec2 w, float split, vec2 uv) {
+  float d = 1.0 - (w.y - (1.0 - uv.y) * w.x);
+  vec3 a = texture2D(t1, vec2(uv.x, 1.0 - clamp(d / split, 0.0, 1.0))).rgb;
+  if (split >= 0.999) return a;
+  vec3 b = texture2D(t2, vec2(uv.x, 1.0 - clamp((d - split) / (1.0 - split), 0.0, 1.0))).rgb;
+  return mix(a, b, step(split, d));
 }
 
 void main() {
@@ -64,9 +75,9 @@ void main() {
   float e = uMix < 0.5 ? 4.0 * uMix * uMix * uMix : 1.0 - pow(-2.0 * uMix + 2.0, 3.0) / 2.0;
   float edge = e * 1.08;
   float m = 1.0 - smoothstep(edge - 0.08, edge, uv.y);
-  vec3 a = pick(tA, wA, uv);
+  vec3 a = pick(tA, tA2, wA, sA, uv);
   // The next screen rises into place as it is uncovered
-  vec3 b = pick(tB, wB, vec2(uv.x, uv.y + (1.0 - e) * 0.05));
+  vec3 b = pick(tB, tB2, wB, sB, vec2(uv.x, uv.y + (1.0 - e) * 0.05));
   vec3 col = mix(a, b, m);
   float moving = step(0.001, uMix) * step(uMix, 0.999);
   col += vec3(0.9) * exp(-abs(uv.y - (edge - 0.04)) * 90.0) * 0.22 * moving;
@@ -118,7 +129,7 @@ export class DeskWorld {
   /* Screen */
   private screenMat!: THREE.ShaderMaterial;
   private screenMesh!: THREE.Mesh;
-  private textures: (THREE.Texture | null)[] = [];
+  private textures: (THREE.Texture[] | null)[] = [];
   private current = 0;
   private target = 0;
   private incoming = 0;
@@ -143,6 +154,9 @@ export class DeskWorld {
   private bulb!: THREE.MeshStandardMaterial;
   private lampOn = true;
   private lampLevel = 1;
+  private lampIndex = 0;
+  private lampNow = new THREE.Color(lampColors[0]);
+  private lampTo = new THREE.Color(lampColors[0]);
   private note!: THREE.Mesh;
   private noteText = "";
 
@@ -216,7 +230,11 @@ export class DeskWorld {
       fog: false,
       uniforms: {
         tA: { value: null },
+        tA2: { value: null },
         tB: { value: null },
+        tB2: { value: null },
+        sA: { value: 1 },
+        sB: { value: 1 },
         wA: { value: new THREE.Vector2(1, 1) },
         wB: { value: new THREE.Vector2(1, 1) },
         uMix: { value: 0 },
@@ -440,29 +458,45 @@ export class DeskWorld {
 
   private loadScreens() {
     const loader = new THREE.TextureLoader();
-    const aniso = Math.min(8, this.renderer.capabilities.getMaxAnisotropy());
+    const aniso = Math.min(16, this.renderer.capabilities.getMaxAnisotropy());
     this.textures = this.opts.screens.map(() => null);
     this.opts.screens.forEach((sc, i) => {
-      loader.load(sc.url, (t) => {
-        if (this.disposed) return t.dispose();
-        t.colorSpace = THREE.SRGBColorSpace;
-        t.anisotropy = aniso;
-        t.generateMipmaps = true;
-        this.textures[i] = t;
-        if (i === this.current) {
-          this.screenMat.uniforms.tA.value = t;
-          this.setWindow("wA", i, this.scrollPhase);
-        }
-        this.needsFrame = true;
-        if (!this.running) this.frame(0);
-        if (!this.readyFired && this.textures[this.current]) {
-          this.readyFired = true;
-          this.opts.onReady?.();
-        }
+      const parts: THREE.Texture[] = [];
+      let left = sc.urls.length;
+      sc.urls.forEach((url, k) => {
+        loader.load(url, (t) => {
+          if (this.disposed) return t.dispose();
+          t.colorSpace = THREE.SRGBColorSpace;
+          t.anisotropy = aniso;
+          t.generateMipmaps = true;
+          t.minFilter = THREE.LinearMipmapLinearFilter;
+          t.magFilter = THREE.LinearFilter;
+          parts[k] = t;
+          if (--left > 0) return;
+          this.textures[i] = parts;
+          if (i === this.current) this.bind("A", i, this.scrollPhase);
+          this.needsFrame = true;
+          if (!this.running) this.frame(0);
+          if (!this.readyFired && this.textures[this.current]) {
+            this.readyFired = true;
+            this.opts.onReady?.();
+          }
+        });
       });
     });
     this.lightNow.set(this.opts.screens[0]?.light ?? "#ffffff");
     this.lightTo.copy(this.lightNow);
+  }
+
+  /** Put screen i's images on slot A or B, at a scroll position for a tall page. */
+  private bind(slot: "A" | "B", i: number, phase: number) {
+    const u = this.screenMat.uniforms;
+    const tx = this.textures[i];
+    if (!tx) return;
+    u[`t${slot}`].value = tx[0];
+    u[`t${slot}2`].value = tx[1] ?? tx[0];
+    u[`s${slot}`].value = tx.length > 1 ? 1 / tx.length : 1;
+    this.setWindow(slot === "A" ? "wA" : "wB", i, phase);
   }
 
   /** The window onto a tall image: how much of it shows, and where the top sits. */
@@ -480,8 +514,7 @@ export class DeskWorld {
     this.lightTo.set(this.opts.screens[this.target].light);
     if (this.mode === "still") {
       this.current = this.target;
-      this.screenMat.uniforms.tA.value = this.textures[this.current];
-      this.setWindow("wA", this.current, 0);
+      this.bind("A", this.current, 0);
       this.lightNow.copy(this.lightTo);
       this.needsFrame = true;
     }
@@ -499,7 +532,7 @@ export class DeskWorld {
   }
 
   setNote(company: string) {
-    const text = company ? `Hi ${company}!` : "psst, try the lamp";
+    const text = company ? `Hi ${company}! Tap the lamp` : "Tap the lamp";
     if (text === this.noteText) return;
     this.noteText = text;
     const mat = this.note.material as THREE.MeshStandardMaterial;
@@ -509,10 +542,22 @@ export class DeskWorld {
     this.needsFrame = true;
   }
 
+  /** Each tap moves the lamp to its next colour; after the last colour it goes off, and the next tap starts over. */
   toggleLamp() {
-    this.lampOn = !this.lampOn;
+    if (!this.lampOn) {
+      this.lampOn = true;
+      this.lampIndex = 0;
+    } else if (this.lampIndex < lampColors.length - 1) {
+      this.lampIndex++;
+    } else {
+      this.lampOn = false;
+    }
+    this.lampTo.set(lampColors[this.lampIndex]);
     this.opts.onLamp?.(this.lampOn);
-    if (this.mode === "still") this.lampLevel = this.lampOn ? 1 : 0;
+    if (this.mode === "still") {
+      this.lampLevel = this.lampOn ? 1 : 0;
+      this.lampNow.copy(this.lampTo);
+    }
     this.needsFrame = true;
     if (!this.running) this.frame(0);
   }
@@ -574,7 +619,7 @@ export class DeskWorld {
   private placeCamera(dt: number, t: number) {
     const cam = this.camera;
     if (this.mode === "pinned") {
-      this.shown = damp(this.shown, this.progress, 7, dt);
+      this.shown = damp(this.shown, this.progress, 5, dt);
       const u = this.pathU(this.shown);
       this.posCurve.getPoint(u, cam.position);
       this.tgtCurve.getPoint(u, this.look);
@@ -655,7 +700,7 @@ export class DeskWorld {
     const c = this.opts.canvas;
     const w = c.clientWidth || 1;
     const h = c.clientHeight || 1;
-    const cap = this.mode === "pinned" ? 1.75 : 1.5;
+    const cap = this.mode === "pinned" ? 2 : 1.5;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, cap));
     this.renderer.setSize(w, h, false);
     this.camera.aspect = w / h;
@@ -706,18 +751,16 @@ export class DeskWorld {
         this.mixing = true;
         this.incoming = this.target;
         this.mixT = 0;
-        u.tB.value = this.textures[this.target];
-        this.setWindow("wB", this.target, 0);
+        this.bind("B", this.target, 0);
       }
       if (this.mixing) {
-        this.mixT = Math.min(1, this.mixT + dt / 0.9);
+        this.mixT = Math.min(1, this.mixT + dt / 1.1);
         u.uMix.value = this.mixT;
         if (this.mixT >= 1) {
           // The new screen becomes A, at the top of its page
           this.current = this.incoming;
-          u.tA.value = u.tB.value;
           this.scrollPhase = 0;
-          this.setWindow("wA", this.current, 0);
+          this.bind("A", this.current, 0);
           u.uMix.value = 0;
           this.mixing = false;
         }
@@ -725,12 +768,15 @@ export class DeskWorld {
       // A tall page scrolls slowly down and back up while it is on the glass
       const sc = this.opts.screens[this.current];
       if (!this.mixing && sc && sc.ratio > 0.7) {
-        this.scrollPhase += dt * 0.11;
+        // About 14 seconds top to bottom: slow enough to read, eased at both ends
+        this.scrollPhase += dt * 0.07;
         this.setWindow("wA", this.current, 0.5 - 0.5 * Math.cos(this.scrollPhase * Math.PI));
       }
 
       this.lightNow.lerp(this.lightTo, 1 - Math.exp(-dt * 2.5));
-      this.lampLevel = damp(this.lampLevel, this.lampOn ? 1 : 0, 9, dt);
+      // Soft fades: the lamp dims and changes colour over about half a second
+      this.lampLevel = damp(this.lampLevel, this.lampOn ? 1 : 0, 4, dt);
+      this.lampNow.lerp(this.lampTo, 1 - Math.exp(-dt * 4));
     }
 
     // Lights follow the screen and the lamp
@@ -739,7 +785,9 @@ export class DeskWorld {
     this.front.intensity = 5.5 * glow + (1 - this.lampLevel) * 1.5 * glow;
     this.back.color.copy(this.lightNow);
     this.back.intensity = 14 * glow;
+    this.lamp.color.copy(this.lampNow);
     this.lamp.intensity = 6 * this.lampLevel;
+    this.bulb.emissive.copy(this.lampNow);
     this.bulb.emissiveIntensity = 3 * this.lampLevel;
     (this.dust.material as THREE.PointsMaterial).color.copy(this.lightNow);
 
@@ -826,7 +874,7 @@ export class DeskWorld {
         m.dispose();
       });
     });
-    this.textures.forEach((tx) => tx?.dispose());
+    this.textures.forEach((tx) => tx?.forEach((t) => t.dispose()));
     this.scene.environment?.dispose();
     this.renderer.dispose();
   }
