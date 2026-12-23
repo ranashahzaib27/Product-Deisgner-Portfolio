@@ -1,77 +1,103 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useReduced } from "@/lib/hooks";
 import { useIntroDone } from "@/lib/intro";
+import { ease } from "@/lib/motion";
 
-/** The kinds of product I’ve designed, one page at a time. */
+/** The kinds of product I’ve designed, one at a time. */
 const owns = ["meeting apps", "video dubbing tools", "call review software", "case management software", "design systems"];
 
+const phrase = "text-[clamp(1.25rem,6.6vw,1.5rem)] leading-tight font-semibold tracking-[-0.02em] lg:text-3xl lg:leading-tight";
+
 /**
- * A small desk calendar under the hero heading that flips through what I
- * own. A new page swings down over the rings every few seconds; hovering or
- * focusing it holds the page, and a click or tap turns to the next one.
- * Reduced motion: no automatic turning and no swing.
+ * The line under the hero heading: "I’ve designed" and a phrase that changes.
+ * The next phrase slides up through the line as the last one leaves. The thin
+ * marks below show which phrase is up, and the current one fills until the
+ * next. Hovering or focusing holds it; choosing a phrase stops the turning
+ * for good. Reduced motion: it stands still, and taps swap the words at once.
  */
 export function HeroFlip() {
   const reduced = useReduced();
   const ready = useIntroDone();
   const [i, setI] = useState(0);
   const [held, setHeld] = useState(false);
-
-  useEffect(() => {
-    if (reduced || held || !ready) return;
-    const id = window.setInterval(() => setI((x) => (x + 1) % owns.length), 2800);
-    return () => window.clearInterval(id);
-  }, [reduced, held, ready]);
+  const [chosen, setChosen] = useState(false);
+  const turning = ready && !reduced && !chosen;
 
   const next = () => setI((x) => (x + 1) % owns.length);
+  const choose = (k: number) => {
+    setChosen(true);
+    setI(k);
+  };
 
   return (
-    <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
-      <span className="caption-1 text-muted">I’ve designed</span>
-      <button
-        type="button"
-        onClick={next}
-        onPointerEnter={() => setHeld(true)}
-        onPointerLeave={() => setHeld(false)}
-        onFocus={() => setHeld(true)}
-        onBlur={() => setHeld(false)}
-        aria-label={`${owns[i]}. Show the next one`}
-        className="group relative inline-grid cursor-pointer [perspective:700px]"
-      >
-        {/* Rings along the top of the calendar */}
-        <span aria-hidden className="absolute -top-1.5 inset-x-4 z-20 flex justify-between">
-          {Array.from({ length: 8 }, (_, k) => (
-            <span key={k} className="h-3 w-1.5 rounded-full border border-black/20 bg-white" />
-          ))}
-        </span>
-        {/* Every page in the same cell, hidden, so the calendar keeps the width of the longest */}
-        {owns.map((o) => (
-          <span key={o} aria-hidden className="heading-6 invisible col-start-1 row-start-1 px-4 pt-3 pb-2 pr-14">
-            {o}
+    <div
+      className="mt-5"
+      // Touch has no hover to leave, so only a mouse holds it
+      onPointerEnter={(e) => e.pointerType === "mouse" && setHeld(true)}
+      onPointerLeave={() => setHeld(false)}
+      onFocus={(e) => e.target.matches(":focus-visible") && setHeld(true)}
+      onBlur={() => setHeld(false)}
+    >
+      <div className="flex flex-col items-start sm:flex-row sm:items-baseline sm:gap-x-2.5">
+        <span className="body-3 sm:title-2 text-muted">I’ve designed</span>
+        <button
+          type="button"
+          onClick={() => choose((i + 1) % owns.length)}
+          aria-label={`${owns[i]}. Show the next one`}
+          className={`${phrase} inline-flex min-h-11 cursor-pointer items-center rounded-lg text-left text-fg`}
+        >
+          <span aria-hidden className="grid overflow-hidden py-[0.12em] whitespace-nowrap">
+            {/* Every phrase in the same cell, hidden, so the line keeps the width of the longest */}
+            {owns.map((o) => (
+              <span key={o} className="invisible col-start-1 row-start-1">
+                {o}
+              </span>
+            ))}
+            <AnimatePresence initial={false}>
+              <motion.span
+                key={owns[i]}
+                className="col-start-1 row-start-1"
+                initial={reduced ? false : { y: "125%", opacity: 0 }}
+                animate={{ y: 0, opacity: 1 }}
+                exit={reduced ? { opacity: 0, transition: { duration: 0 } } : { y: "-125%", opacity: 0 }}
+                transition={{ duration: 0.5, ease }}
+              >
+                {owns[i]}
+              </motion.span>
+            </AnimatePresence>
           </span>
-        ))}
-        {/* The page underneath shows through while the new one swings down */}
-        <span aria-hidden className="col-start-1 row-start-1 translate-y-1 rounded-xl bg-white/70" />
-        <AnimatePresence initial={false}>
-          <motion.span
-            key={owns[i]}
-            aria-hidden
-            className="heading-6 col-start-1 row-start-1 flex items-end justify-between gap-3 rounded-xl bg-white px-4 pt-3 pb-2 text-left text-black shadow-[0_10px_24px_rgba(0,0,0,0.25)] [transform-origin:top] [backface-visibility:hidden]"
-            initial={reduced ? false : { rotateX: -100, opacity: 0.4 }}
-            animate={{ rotateX: 0, opacity: 1 }}
-            exit={reduced ? undefined : { opacity: 0, transition: { duration: 0.2, delay: 0.35 } }}
-            transition={{ type: "spring", stiffness: 170, damping: 18 }}
-          >
-            {owns[i]}
-            <span className="caption-4 text-black/50 tabular-nums">
-              {String(i + 1).padStart(2, "0")} / {String(owns.length).padStart(2, "0")}
-            </span>
-          </motion.span>
-        </AnimatePresence>
-      </button>
+        </button>
+      </div>
+
+      {/* The marks sit at the top of their tap areas, close under the line */}
+      <div role="group" aria-label="What I’ve designed" className="flex">
+        {owns.map((o, k) => {
+          const on = k === i;
+          return (
+            <button
+              key={o}
+              type="button"
+              onClick={() => choose(k)}
+              aria-label={`Show ${o}`}
+              aria-current={on || undefined}
+              className="group flex h-11 w-11 cursor-pointer items-start rounded-lg pt-1.5 pr-1.5"
+            >
+              <span className="h-0.5 w-full overflow-hidden rounded-full bg-fg/25 transition-colors duration-300 group-hover:bg-fg/50">
+                {on && (
+                  <span
+                    className="block h-full origin-left rounded-full bg-fg"
+                    style={turning ? { animation: "mark-fill 3.2s linear both", animationPlayState: held ? "paused" : "running" } : undefined}
+                    onAnimationEnd={next}
+                  />
+                )}
+              </span>
+            </button>
+          );
+        })}
+      </div>
     </div>
   );
 }

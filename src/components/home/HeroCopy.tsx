@@ -72,7 +72,7 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
         <HeroFlip />
       </motion.div>
 
-      <motion.p {...item(1)} data-wire="text" className="body-3 sm:title-2 mt-6 max-w-[680px] text-muted">
+      <motion.p {...item(1)} data-wire="text" className="body-3 sm:title-2 max-w-[680px] text-muted">
         {hero.sub}
       </motion.p>
 
