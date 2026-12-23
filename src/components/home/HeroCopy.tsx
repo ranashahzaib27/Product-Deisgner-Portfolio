@@ -3,6 +3,7 @@
 import { ArrowChip } from "@/components/ui/ArrowChip";
 import { motion } from "framer-motion";
 import { MagneticButton } from "@/components/ui/MagneticButton";
+import { HeroFlip } from "./HeroFlip";
 import { useReduced } from "@/lib/hooks";
 import { useIntroDone } from "@/lib/intro";
 import { ease } from "@/lib/motion";
@@ -67,7 +68,11 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
         </H>
       </div>
 
-      <motion.p {...item(1)} data-wire="text" className="body-3 sm:title-2 mt-6 max-w-[680px] text-muted">
+      <motion.div {...item(1)}>
+        <HeroFlip />
+      </motion.div>
+
+      <motion.p {...item(1)} data-wire="text" className="body-3 sm:title-2 max-w-[680px] text-muted">
         {hero.sub}
       </motion.p>
 

@@ -17,28 +17,27 @@ export function Playground() {
     <section aria-labelledby="craft-title" id="craft" className="mx-auto max-w-6xl px-6 py-24">
       <SectionHeading
         id="craft-title"
-        title="Details I care about"
-        intro="Small interactions decide whether a product feels considered. Try these, they are live."
+        title="Try the controls"
       />
       <ul className="mt-12 grid grid-cols-1 gap-3 md:grid-cols-3">
         <Card
           i={0}
-          title="State you can follow"
-          body="A sliding pill carries your eye to the choice. 300ms, then it settles."
+          title="Which view is active?"
+          body="Switch between day, week and month. The highlight follows your selection."
         >
           <Segmented />
         </Card>
         <Card
           i={1}
-          title="Feedback at every step"
-          body="The button answers on press, shows progress while it works, then says exactly what happened."
+          title="Did it save?"
+          body="Press Save changes and watch the button as it saves."
         >
           <SaveButton />
         </Card>
         <Card
           i={2}
-          title="Errors that help"
-          body="Validation waits until you leave the field, then says what is wrong and how to fix it, right where it happened."
+          title="When should an error appear?"
+          body="Enter an incomplete address, then leave the field. The message waits until you’ve finished typing."
         >
           <EmailField />
         </Card>
@@ -113,7 +112,7 @@ function SaveButton() {
     timers.current.push(setTimeout(() => setState("idle"), 2900));
   };
 
-  const label = { idle: "Save changes", saving: "Saving", saved: "Saved" }[state];
+  const label = { idle: "Save changes", saving: "Saving…", saved: "Saved" }[state];
 
   return (
     <motion.button
@@ -183,7 +182,7 @@ function EmailField() {
           onBlur={() => setTouched(true)}
           aria-invalid={error}
           aria-describedby={error ? `${id}-err` : undefined}
-          placeholder="name@company"
+          placeholder="name@example.com"
           className={`body-3 w-full rounded-xl border bg-surface-2 px-3 py-3 pr-12 text-fg placeholder:text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] focus:outline-none focus-visible:outline-none ${
             error ? "border-white" : "border-[var(--field-border)] focus:border-white"
           }`}
@@ -214,7 +213,7 @@ function EmailField() {
             transition={{ duration: 0.2, ease }}
           >
             <WarningCircle size={16} aria-hidden />
-            Enter a full email address, like name@company.com
+            Enter a complete email address, like name@example.com.
           </motion.p>
         )}
       </AnimatePresence>

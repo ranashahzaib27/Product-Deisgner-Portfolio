@@ -17,8 +17,8 @@ export function Footer() {
             className="group m-lift flex min-h-24 items-center justify-between gap-4 rounded-3xl bg-white px-6 py-5 text-black"
           >
             <span className="flex flex-col">
-              <span className="caption-2 text-black/70">Email</span>
-              <span className="heading-6">Write to me</span>
+              <span className="caption-2 text-black/70">Write to me</span>
+              <span className="title-3 sm:heading-6 break-all">{site.email}</span>
             </span>
             <ArrowChip tone="dark" direction="up-right" />
           </a>
@@ -44,18 +44,12 @@ export function Footer() {
           <p className="title-3">{site.fullName}</p>
           <p className="body-6 mt-1 text-muted">{site.role}</p>
           <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-1">
-          <a
-            href={`mailto:${site.email}`}
-            className="body-3 inline-flex min-h-11 items-center break-all text-fg underline decoration-surface-3 underline-offset-4 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:decoration-white"
-          >
-            {site.email}
-          </a>
           <CopyEmailButton />
           </div>
         </div>
         <div className="flex flex-col gap-4 md:items-end">
           <ul className="flex flex-wrap gap-x-6">
-            {/* LinkedIn sits in the line below, with the other contact links */}
+            {/* LinkedIn has its own card above */}
             {site.socials.filter((s) => s.label !== "LinkedIn").map((s) => (
               <li key={s.label}>
                 <a
@@ -72,17 +66,8 @@ export function Footer() {
             ))}
           </ul>
           <div className="caption-2 flex flex-wrap items-center gap-x-6 text-muted">
-            <span>© 2026 {site.fullName}</span>
+            <span>© 2026</span>
             <SecretCount />
-            <a href={`mailto:${site.email}`} className="inline-flex min-h-11 items-center hover:text-fg">
-              Contact
-            </a>
-            {linkedIn && (
-              <a href={linkedIn.href} target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center hover:text-fg">
-                LinkedIn
-                <span className="sr-only"> (opens in a new tab)</span>
-              </a>
-            )}
             <Link href="/privacy" className="inline-flex min-h-11 items-center hover:text-fg">
               Privacy
             </Link>

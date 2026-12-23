@@ -4,9 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowChip } from "@/components/ui/ArrowChip";
 import { projectHref } from "@/lib/links";
-import { featured, getProject } from "@/lib/projects";
+import { cardOf, featured, getProject } from "@/lib/projects";
 import { useVisitor } from "@/lib/visitor";
-import { hero } from "@/lib/site";
 
 /**
  * Two small cards that float beside the portrait on wide screens. They
@@ -17,7 +16,6 @@ export function HeroMiniCards() {
   const { start } = useVisitor();
   const p = (start && getProject(start)) || featured[0];
   if (!p) return null;
-  const open = hero.facts.find((f) => f.toLowerCase().startsWith("open to"));
   return (
     <div className="pointer-events-none absolute inset-0 hidden xl:block">
       <div className="absolute top-[8%] -left-6">
@@ -29,8 +27,8 @@ export function HeroMiniCards() {
             <Image src={p.cover.src} alt="" fill sizes="56px" className="object-cover" />
           </span>
           <span className="flex min-w-0 flex-col">
-            <span className="caption-2 text-muted">Start with</span>
-            <span className="title-4 truncate">{p.name}</span>
+            <span className="caption-2 text-muted">Start with {p.name}</span>
+            <span className="title-4">{p.slug === "qordenate" ? "Speak with your mic off" : cardOf(p).title}</span>
           </span>
           <ArrowChip />
         </Link>
@@ -45,8 +43,8 @@ export function HeroMiniCards() {
             <span className="absolute inset-0 rounded-full bg-white" />
           </span>
           <span className="flex min-w-0 flex-col">
-            <span className="caption-2 text-muted">{open ?? "Hiring?"}</span>
-            <span className="title-4">Get in touch</span>
+            <span className="caption-2 text-muted">Hiring?</span>
+            <span className="title-4">Email or LinkedIn</span>
           </span>
           <ArrowChip className="ml-auto" />
         </Link>

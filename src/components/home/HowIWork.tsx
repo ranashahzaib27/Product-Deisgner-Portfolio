@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { StepArt, type StepArtKind } from "@/components/home/StepArt";
 import { ArrowChip } from "@/components/ui/ArrowChip";
+import { ParallaxLayer } from "@/components/ui/Parallax";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { projectHref } from "@/lib/links";
 import { getProject } from "@/lib/projects";
@@ -11,55 +12,51 @@ type Step = {
   title: string;
   body: string;
   art: StepArtKind;
-  methods: string[];
-  /** Where the step shows in real work, with the project it links to. */
-  proof: string;
+  /** The kind of decision, shown under the project name */
+  discipline: string;
+  /** The case study the decision links to */
   slug: string;
-  ai?: boolean;
+  /** Shown in place of the project name when the decision belongs to the company */
+  org?: string;
 };
 
-/** Each step is backed by a case study; nothing here is aspirational. */
+/** Five decisions, each backed by a case study. */
 const steps: Step[] = [
   {
-    title: "Research",
-    body: "Study competitors, map the workflow and talk to the people who use it, to find what is broken.",
-    art: "research",
-    methods: ["Competitive research", "Interviews", "Workflow mapping"],
-    proof: "20+ competitor sites reviewed",
-    slug: "marketpro",
+    title: "One language choice",
+    body: "Someone who joins a meeting in Spanish shouldn’t have to choose Spanish again when they open the chat. I carried the same preference through to captions, messages and the recap.",
+    art: "ai",
+    discipline: "Interaction design",
+    slug: "qordenate",
   },
   {
-    title: "Define",
-    body: "Turn the findings into one clear insight and one main user, so every screen answers to someone.",
+    title: "Coaching from the scorecard",
+    body: "A team lead reviewing several agents needs to know exactly whose record is open. I put the training action beside each agent’s score.",
     art: "define",
-    methods: ["Personas", "Key insight", "Scope"],
-    proof: "Designed around Natalie, a QA manager",
+    discipline: "Workflow design",
     slug: "qsap",
   },
   {
-    title: "Structure",
-    body: "Map the whole product before drawing screens, so navigation still makes sense at the thirteenth module.",
+    title: "A deadline for each stage",
+    body: "Each stage of a visa application has its own deadline. I used a progress bar to show how much of that time has passed.",
     art: "structure",
-    methods: ["Information architecture", "Story maps", "Flows"],
-    proof: "13 areas behind one sidebar",
+    discipline: "Information design",
     slug: "hofcrm",
   },
   {
-    title: "Design for AI",
-    body: "Design the daily loop first, and make the AI visible and easy to check, so people trust what it does.",
-    art: "ai",
-    methods: ["Core flows", "AI states", "Accessibility"],
-    proof: "A language label on every video tile",
-    slug: "qordenate",
-    ai: true,
+    title: "The work came first",
+    body: "After reviewing more than 20 agency websites, I asked existing clients what had mattered to them. They wanted examples from businesses like theirs. That changed the order of the homepage.",
+    art: "research",
+    discipline: "Client research",
+    slug: "marketpro",
   },
   {
-    title: "System and handoff",
-    body: "Shared components, every state and both themes, handed over in annotated specs that are ready to build.",
+    title: "Two reasons for an empty list",
+    body: "A search can find nothing. A connection can also drop before any results arrive. I documented both states so people would know whether to change the search or try again.",
     art: "system",
-    methods: ["Design system", "Specs", "Themes"],
-    proof: "Shared Figma component library",
+    discipline: "Design systems",
     slug: "qsap",
+    org: "Qorden AI",
   },
 ];
 
@@ -71,8 +68,7 @@ export function HowIWork() {
     >
       <SectionHeading
         id="how-title"
-        title="How I work"
-        intro="Five steps, each one shown in a real project."
+        title="A few decisions behind the screens"
       />
 
       <div className="relative mt-14">
@@ -94,49 +90,27 @@ export function HowIWork() {
 
 function StepCard({ step: s, index: i }: { step: Step; index: number }) {
   return (
-    <li
-      className={`relative flex flex-col rounded-3xl border p-5 ${
-        s.ai ? "border-white/40 bg-surface-2" : "border-surface-3 bg-surface-1"
-      }`}
-    >
+    <li className="relative flex flex-col rounded-3xl border border-surface-3 bg-surface-1 p-5">
       <div className="flex items-center justify-between">
-        <StepArt kind={s.art} />
-        {s.ai ? (
-          <span className="caption-4 rounded-full bg-white px-2 py-0.5 text-black">
-            AI
-          </span>
-        ) : (
-          <span aria-hidden className="caption-2 tabular-nums text-muted">
-            {String(i + 1).padStart(2, "0")}
-          </span>
-        )}
+        {/* The drawing drifts, each at its own pace; the words stay still */}
+        <ParallaxLayer speed={[14, 24, 18, 26, 16][i % 5]}>
+          <StepArt kind={s.art} />
+        </ParallaxLayer>
+        <span aria-hidden className="caption-2 tabular-nums text-muted">
+          {String(i + 1).padStart(2, "0")}
+        </span>
       </div>
 
-      <h3 className="heading-6 mt-6">
-        <span className="sr-only">Step {i + 1}: </span>
-        {s.title}
-      </h3>
+      <h3 className="heading-6 mt-6">{s.title}</h3>
       <p className="body-6 mt-2 text-muted">{s.body}</p>
-
-      <ul aria-label="Methods" className="mt-4 flex flex-wrap gap-1.5">
-        {s.methods.map((m) => (
-          <li key={m} className="caption-4 rounded-full bg-surface-3 px-2 py-1">
-            {m}
-          </li>
-        ))}
-      </ul>
 
       <Link
         href={projectHref(s.slug)}
         className="group mt-auto flex min-h-11 items-end justify-between gap-2 pt-6"
       >
         <span>
-          <span className="caption-4 block text-muted">
-            In {getProject(s.slug)?.name}
-          </span>
-          <span className="caption-1 block group-hover:underline">
-            {s.proof}
-          </span>
+          <span className="caption-4 block text-muted">{s.org ?? getProject(s.slug)?.name}</span>
+          <span className="caption-1 block group-hover:underline">{s.discipline}</span>
         </span>
         <ArrowChip />
       </Link>

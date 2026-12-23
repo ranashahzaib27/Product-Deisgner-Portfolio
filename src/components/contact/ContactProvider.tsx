@@ -111,7 +111,7 @@ export function ContactProvider({ children }: { children: ReactNode }) {
                       Get in touch
                     </h2>
                     <p className="body-6 mt-1 text-muted">
-                      Tell me about the role or project and your preferred timeline.
+                      A few lines about the role or project are enough.
                     </p>
                   </div>
                 </div>

@@ -11,29 +11,30 @@ import { ProjectBadge } from "@/components/ui/ProjectBadge";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProjectMedia } from "@/components/work/ProjectMedia";
 import { useMediaQuery, useReduced } from "@/lib/hooks";
+import { STACK_TOP, useCardStack } from "./useCardStack";
 import { WorkShowcase } from "./WorkShowcase";
 import { projectHref, workHref } from "@/lib/links";
 import { ease, tLayout } from "@/lib/motion";
-import { cardOf, featured, getMedia, projects, type Project } from "@/lib/projects";
+import { cardOf, getMedia, homeWork, projects, type Project } from "@/lib/projects";
 
-/** Two groups say focus: the product case studies, then everything else as other work. */
+/** Two groups say focus: the product case studies, then the websites and brand work. */
 const filters = ["All", "Product", "Other"] as const;
 const filterLabels: Record<(typeof filters)[number], string> = {
   All: "All projects",
   Product: "Product design",
-  Other: "Other work",
+  Other: "Websites & branding",
 };
 const inGroup = (p: Project, f: (typeof filters)[number]) =>
   f === "All" || (f === "Product" ? p.tags.includes("Product") : !p.tags.includes("Product"));
 
 type WorkListProps = {
-  /** Projects to show. The home page shows the featured few; the Work page shows them all. */
+  /** Projects to show. The home page shows a selection; the Work page shows them all. */
   items?: Project[];
   /** The Work page has its own page title, so the list heading is left out there. */
   page?: boolean;
 };
 
-export function WorkList({ items = featured, page = false }: WorkListProps) {
+export function WorkList({ items = homeWork, page = false }: WorkListProps) {
   const reduced = useReduced();
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   // Only offer filters that have projects behind them
@@ -42,6 +43,7 @@ export function WorkList({ items = featured, page = false }: WorkListProps) {
   // The pinned showcase needs room and motion; phones and reduced motion get the card list
   const wide = useMediaQuery("(min-width: 1024px) and (min-height: 640px)");
   const showcase = wide && !reduced && visible.length > 1;
+  const { list, stack, uncover } = useCardStack(!showcase && !reduced && visible.length > 1, visible.map((p) => p.slug).join());
 
   return (
     <section
@@ -95,18 +97,23 @@ export function WorkList({ items = featured, page = false }: WorkListProps) {
       {showcase ? (
         <WorkShowcase key={filter} projects={visible} />
       ) : (
-      <motion.ul layout={!reduced} transition={tLayout} className="mt-12 flex flex-col gap-6">
+      <motion.ul ref={list} layout={!reduced && !stack} transition={tLayout} className="mt-12 flex flex-col gap-6">
         <AnimatePresence mode="popLayout" initial={false}>
           {visible.map((p, i) => (
             <motion.li
               key={p.slug}
-              layout={!reduced}
+              layout={!reduced && !stack}
+              className={stack ? "sticky" : undefined}
+              style={stack ? { top: STACK_TOP } : undefined}
+              onFocus={(e) => stack && e.target.matches(":focus-visible") && uncover(i)}
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0, scale: reduced ? 1 : 0.98, transition: { duration: 0.25, ease } }}
               transition={{ duration: 0.7, ease }}
             >
-              <WorkCard project={p} priority={i === 0} />
+              <div data-card className="origin-top">
+                <WorkCard project={p} priority={i === 0} />
+              </div>
             </motion.li>
           ))}
         </AnimatePresence>
@@ -121,9 +128,9 @@ export function WorkList({ items = featured, page = false }: WorkListProps) {
 function WorkCard({ project: p, priority }: { project: Project; priority: boolean }) {
   const card = cardOf(p);
   return (
-    <article className="group m-lift relative grid gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-3 hover:bg-surface-2 has-[a:focus-visible]:bg-surface-2 md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-8">
+    <article className="group m-lift relative grid gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-3 hover:bg-surface-2 has-[a:focus-visible]:bg-surface-2 min-h-[var(--card-h,0px)] md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] md:gap-8">
       {/* Media: above the card's link, so its pause button works; a click on the pictures still opens the case study */}
-      <div className="relative z-10">
+      <div className="relative z-10 self-start">
       <div data-cursor="View" className="relative aspect-[16/10] overflow-hidden rounded-xl">
         <ProjectMedia
           slides={getMedia(p)}
@@ -171,7 +178,7 @@ const numberWords = ["no", "one", "two", "three", "four", "five", "six", "seven"
 
 /** The close of the home list: one calm panel naming the projects that live on the Work page. */
 function MoreWork() {
-  const rest = projects.filter((p) => !featured.includes(p));
+  const rest = projects.filter((p) => !homeWork.includes(p));
   if (rest.length === 0) return null;
   const count = numberWords[projects.length] ?? String(projects.length);
   return (

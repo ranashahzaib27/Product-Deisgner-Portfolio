@@ -5,6 +5,7 @@ import { CommandMenuProvider } from "@/components/hiring/CommandMenu";
 import { QuickViewProvider } from "@/components/hiring/QuickView";
 import { SecretToast } from "@/components/ui/SecretToast";
 import { AskMe } from "@/components/assistant/AskMe";
+import { BackToTop } from "@/components/layout/BackToTop";
 import { ToastProvider } from "@/components/ui/Toast";
 import { Cursor } from "@/components/layout/Cursor";
 import { Intro } from "@/components/layout/Intro";
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
                   <EdgeBlur />
                   <Cursor />
                   <AskMe />
+                  <BackToTop />
                   <SecretToast />
                 </CommandMenuProvider>
               </QuickViewProvider>

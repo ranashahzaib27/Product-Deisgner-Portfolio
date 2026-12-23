@@ -1,10 +1,10 @@
-import Image from "next/image";
+import Image, { type StaticImageData } from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Quotes } from "@phosphor-icons/react/ssr";
 import { Fill } from "@/components/ui/Fill";
 import { Reveal } from "@/components/ui/Reveal";
-import { getNextProject, getProject, type Block, type Project, type Section } from "@/lib/projects";
+import { cardOf, getNextProject, getProject, type Block, type Project, type Section } from "@/lib/projects";
 import { projectHref } from "@/lib/links";
 import { FitImage } from "@/components/ui/FitImage";
 import { DubbixTiers } from "./DubbixTiers";
@@ -32,7 +32,7 @@ export function CaseStudy({ project: p }: { project: Project }) {
 
   const coverFrame = (
     <ParallaxFrame depth={10} className="relative aspect-[16/10] rounded-xl sm:rounded-lg">
-      <FitImage src={(p.heroShot ?? p.cover).src} alt={(p.heroShot ?? p.cover).alt} focus={(p.heroShot ?? p.cover).focus} priority sizes="(min-width: 1152px) 1120px, 100vw" />
+      <FitImage src={p.cover.src} alt={p.cover.alt} focus={p.cover.focus} priority sizes="(min-width: 1152px) 1120px, 100vw" />
     </ParallaxFrame>
   );
 
@@ -52,7 +52,7 @@ export function CaseStudy({ project: p }: { project: Project }) {
           className="body-5 inline-flex min-h-11 items-center gap-2 rounded-full text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg"
         >
           <ArrowLeft size={16} aria-hidden />
-          All work
+          All projects
         </Link>
       )}
 
@@ -184,7 +184,7 @@ export function CaseStudy({ project: p }: { project: Project }) {
               <span aria-hidden className="size-4 shrink-0 rounded-full" style={{ backgroundColor: next.color }} />
               {next.name}
             </p>
-            <p className="body-6 mt-2 text-muted">{next.summary}</p>
+            <p className="body-6 mt-2 text-muted">{cardOf(next).title}</p>
           </div>
           <span
             aria-hidden
@@ -305,29 +305,34 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
               </div>
               <Hotspots notes={b.shot.notes} color={p.color === "#F2F2F2" ? "#FFFFFF" : p.color} />
             </div>
+            {b.shot.caption && <p className="caption-2 mt-3 text-muted">{b.shot.caption}</p>}
             <figcaption className="caption-2 mt-3 flex items-center gap-2 text-muted">
               <span aria-hidden className="caption-3 inline-flex size-5 items-center justify-center rounded-full bg-white text-black">
                 1
               </span>
-              Select a numbered dot to see the design decision behind it.
+              Select a marker to see the decision behind it.
             </figcaption>
           </figure>
         );
       if (b.shot.natural)
         return (
-          <figure className="overflow-hidden rounded-3xl bg-surface-1">
-            <Image
-              src={b.shot.src}
-              alt={b.shot.alt}
-              placeholder="blur"
-              sizes="(min-width: 1152px) 880px, 100vw"
-              className="h-auto w-full"
-            />
+          <figure>
+            <div className="overflow-hidden rounded-3xl bg-surface-1">
+              <Image
+                src={b.shot.src}
+                alt={b.shot.alt}
+                placeholder="blur"
+                sizes="(min-width: 1152px) 880px, 100vw"
+                className="h-auto w-full"
+              />
+            </div>
+            {b.shot.caption && <figcaption className="caption-2 mt-3 text-muted">{b.shot.caption}</figcaption>}
           </figure>
         );
       return (
-        <figure className="relative aspect-[16/10] overflow-hidden rounded-3xl bg-surface-1">
-          <FitImage src={b.shot.src} alt={b.shot.alt} sizes="(min-width: 1152px) 880px, 100vw" />
+        <figure>
+          <DriftShot src={b.shot.src} alt={b.shot.alt} depth={6} sizes="(min-width: 1152px) 880px, 100vw" className="aspect-[16/10] rounded-3xl" />
+          {b.shot.caption && <figcaption className="caption-2 mt-3 text-muted">{b.shot.caption}</figcaption>}
         </figure>
       );
 
@@ -338,8 +343,8 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
       return (
         <div className="grid gap-3 sm:grid-cols-2">
           {b.shots.map((s) => (
-            <figure key={s.alt} className="relative aspect-[4/3] overflow-hidden rounded-3xl bg-surface-1">
-              <FitImage src={s.src} alt={s.alt} sizes="(min-width: 1152px) 440px, (min-width: 640px) 50vw, 100vw" />
+            <figure key={s.alt}>
+              <DriftShot src={s.src} alt={s.alt} depth={6} sizes="(min-width: 1152px) 440px, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3] rounded-3xl" />
             </figure>
           ))}
         </div>
@@ -425,7 +430,7 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
                       <ArrowRight size={18} aria-hidden className="shrink-0 transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-x-1" />
                     </span>
                     <span className="caption-2 mt-1 text-muted">{r.discipline}</span>
-                    <span className="body-6 mt-3 text-muted">{r.summary}</span>
+                    <span className="body-6 mt-3 text-muted">{cardOf(r).title}</span>
                   </span>
                 </Link>
               </li>
@@ -434,4 +439,19 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
         </ul>
       );
   }
+}
+
+/**
+ * A screen that drifts inside its frame. Diagrams never come through here,
+ * and a phone shown whole stays still, since the drift would crop it.
+ */
+function DriftShot({ src, alt, sizes, depth, className }: { src: StaticImageData; alt: string; sizes: string; depth: number; className: string }) {
+  const image = <FitImage src={src} alt={alt} sizes={sizes} />;
+  const box = `relative overflow-hidden bg-surface-1 ${className}`;
+  if (src.height > src.width) return <div className={box}>{image}</div>;
+  return (
+    <ParallaxFrame depth={depth} className={box}>
+      {image}
+    </ParallaxFrame>
+  );
 }

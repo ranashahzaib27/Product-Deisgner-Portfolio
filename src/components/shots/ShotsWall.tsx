@@ -13,7 +13,7 @@ import { ease, tLayout } from "@/lib/motion";
 import { getAllShots, projects, type ProjectShot } from "@/lib/projects";
 
 const shots = getAllShots();
-const filters = [{ slug: "all", name: "All" }, ...projects.map((p) => ({ slug: p.slug, name: p.name }))];
+const filters = [{ slug: "all", name: "Show all" }, ...projects.map((p) => ({ slug: p.slug, name: p.name }))];
 
 
 export function ShotsWall() {
@@ -40,7 +40,7 @@ export function ShotsWall() {
             className="button-sm m-press mt-6 inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-muted hover:text-fg"
           >
             {still ? <Play size={14} weight="fill" aria-hidden /> : <Pause size={14} weight="fill" aria-hidden />}
-            {still ? "Play the wall" : "Pause the wall"}
+            {still ? "Play gallery" : "Pause gallery"}
           </button>
         )}
         <div
@@ -98,7 +98,7 @@ function sizing(w: number) {
   return { card: Math.round((w - gapX * (perRow - 1)) / perRow), gapX, gapY };
 }
 
-type Tile = ProjectShot & { k: number; i: number; x: number; y: number; copy: boolean };
+type Tile = ProjectShot & { k: number; i: number; c: number; x: number; y: number; copy: boolean };
 
 /**
  * Lays the shots out in rows that repeat in every direction, like the reference wall. The grid is at least
@@ -118,7 +118,7 @@ function tile(items: ProjectShot[], w: number, h: number) {
       const k = r * cols + c;
       // Rows line up in columns. Each row starts a few shots on, so the same shot never sits right below itself
       const i = (k + r * 3) % items.length;
-      tiles.push({ ...items[i], k, i, x: c * sx, y: r * sy, copy: k >= items.length });
+      tiles.push({ ...items[i], k, i, c, x: c * sx, y: r * sy, copy: k >= items.length });
     }
   }
   return { card, ch, sx, sy, width: cols * sx, height: rows * sy, tiles };
@@ -128,6 +128,12 @@ const mod = (a: number, n: number) => ((a % n) + n) % n;
 const RATIO = 1.6;
 const DRIFT = 0.000034; // share of the stage width per ms: about 64 px a second at 1896 px, as in the reference, while nobody is touching the wall
 const FOLLOW = 0.06; // share of the remaining distance covered per frame at 60 fps: eased wheel and flicks
+const SWAY = 40; // px a column can run ahead of or behind the wall as it moves up and down; half that on phones
+/** Neighbouring columns move at slightly different speeds, and never drift more than SWAY apart from the wall. */
+const sway = (c: number, y: number, w: number) => {
+  const a = w < 640 ? SWAY / 2 : SWAY;
+  return a * [0, 1, -0.6, 0.6][c % 4] * Math.sin(y / (a * 10));
+};
 const GLIDE = 320; // ms of momentum carried after a flick
 
 /**
@@ -189,7 +195,7 @@ function Wall({ items, onOpen, still }: { items: ProjectShot[]; onOpen: (i: numb
       const el = cells.current[t.k];
       if (!el) continue;
       const left = mod(t.x + s.x + board.sx, board.width) - board.sx;
-      const top = mod(t.y + s.y + board.sy, board.height) - board.sy;
+      const top = mod(t.y + s.y + sway(t.c, s.y, size.w) + board.sy, board.height) - board.sy;
       const nx = Math.max(-1.4, Math.min(1.4, (left + board.card / 2 - hw) / hw));
       const ny = Math.max(-1.4, Math.min(1.4, (top + board.ch / 2 - hh) / hh));
       const scale = 1 + 0.08 * (nx * nx + ny * ny * 0.5);
@@ -265,7 +271,7 @@ function Wall({ items, onOpen, still }: { items: ProjectShot[]; onOpen: (i: numb
     if (stage.current) stage.current.scrollLeft = stage.current.scrollTop = 0;
     const s = m.current;
     const left = mod(t.x + s.tx + board.sx, board.width) - board.sx;
-    const top = mod(t.y + s.ty + board.sy, board.height) - board.sy;
+    const top = mod(t.y + s.ty + sway(t.c, s.ty, size.w) + board.sy, board.height) - board.sy;
     s.tx += size.w / 2 - (left + board.card / 2);
     s.ty += size.h / 2 - (top + board.ch / 2);
   };
@@ -460,10 +466,10 @@ function Lightbox({
             />
           </motion.div>
         </AnimatePresence>
-        <button type="button" onClick={(e) => (e.stopPropagation(), go(-1))} aria-label="Previous shot" className={`${nav} absolute left-4 hidden sm:inline-flex`}>
+        <button type="button" onClick={(e) => (e.stopPropagation(), go(-1))} aria-label="Previous design" className={`${nav} absolute left-4 hidden sm:inline-flex`}>
           <ArrowLeft size={20} aria-hidden />
         </button>
-        <button type="button" onClick={(e) => (e.stopPropagation(), go(1))} aria-label="Next shot" className={`${nav} absolute right-4 hidden sm:inline-flex`}>
+        <button type="button" onClick={(e) => (e.stopPropagation(), go(1))} aria-label="Next design" className={`${nav} absolute right-4 hidden sm:inline-flex`}>
           <ArrowRight size={20} aria-hidden />
         </button>
       </div>
@@ -478,10 +484,10 @@ function Lightbox({
           <p className="body-5 mt-1 text-muted">{item.shot.alt}</p>
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => go(-1)} aria-label="Previous shot" className={`${nav} sm:hidden`}>
+          <button type="button" onClick={() => go(-1)} aria-label="Previous design" className={`${nav} sm:hidden`}>
             <ArrowLeft size={20} aria-hidden />
           </button>
-          <button type="button" onClick={() => go(1)} aria-label="Next shot" className={`${nav} sm:hidden`}>
+          <button type="button" onClick={() => go(1)} aria-label="Next design" className={`${nav} sm:hidden`}>
             <ArrowRight size={20} aria-hidden />
           </button>
           <Link

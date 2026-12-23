@@ -8,6 +8,7 @@ export const secrets = {
   theme: "You found the light theme",
   command: "You opened the command menu",
   ask: "You opened Ask me",
+  lamp: "You switched off the desk lamp",
 } as const;
 
 export type SecretId = keyof typeof secrets;

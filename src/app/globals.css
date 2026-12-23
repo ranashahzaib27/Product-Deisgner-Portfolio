@@ -538,3 +538,10 @@ html.theme-switching::view-transition-new(root) {
     overflow-wrap: break-word;
   }
 }
+
+/* The hero's current mark, filling until the next phrase */
+@keyframes mark-fill {
+  from {
+    transform: scaleX(0);
+  }
+}
