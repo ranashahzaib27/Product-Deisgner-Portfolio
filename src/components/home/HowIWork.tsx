@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { StepArt, type StepArtKind } from "@/components/home/StepArt";
 import { ArrowChip } from "@/components/ui/ArrowChip";
+import { ParallaxLayer } from "@/components/ui/Parallax";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { projectHref } from "@/lib/links";
 import { getProject } from "@/lib/projects";
@@ -91,7 +92,10 @@ function StepCard({ step: s, index: i }: { step: Step; index: number }) {
   return (
     <li className="relative flex flex-col rounded-3xl border border-surface-3 bg-surface-1 p-5">
       <div className="flex items-center justify-between">
-        <StepArt kind={s.art} />
+        {/* The drawing drifts, each at its own pace; the words stay still */}
+        <ParallaxLayer speed={[14, 24, 18, 26, 16][i % 5]}>
+          <StepArt kind={s.art} />
+        </ParallaxLayer>
         <span aria-hidden className="caption-2 tabular-nums text-muted">
           {String(i + 1).padStart(2, "0")}
         </span>

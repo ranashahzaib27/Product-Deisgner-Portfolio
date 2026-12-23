@@ -43,6 +43,26 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
     };
   }, [reduced]);
 
+  // When the page changes height (a section swaps in, an answer opens), measure the scroll effects again
+  useEffect(() => {
+    if (reduced) return;
+    let height = document.body.offsetHeight;
+    let timer = 0;
+    const ro = new ResizeObserver(() => {
+      const h = document.body.offsetHeight;
+      if (Math.abs(h - height) < 2) return;
+      height = h;
+      window.clearTimeout(timer);
+      // true: wait until scrolling has stopped
+      timer = window.setTimeout(() => ScrollTrigger.refresh(true), 200);
+    });
+    ro.observe(document.body);
+    return () => {
+      ro.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, [reduced]);
+
   // New route: start at the top unless we are heading to an anchor
   useEffect(() => {
     if (!lenis) return;
