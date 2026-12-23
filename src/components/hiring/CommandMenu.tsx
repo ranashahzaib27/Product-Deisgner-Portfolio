@@ -301,7 +301,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
             aria-controls={listId}
             aria-activedescendant={results.length ? `${listId}-${current}` : undefined}
             aria-autocomplete="list"
-            placeholder="Search projects or actions"
+            placeholder="Search projects, experience and skills"
             className="body-3 h-14 w-full bg-transparent text-fg placeholder:text-muted focus:outline-none focus-visible:outline-none"
           />
           <kbd className="caption-4 hidden shrink-0 rounded-md border border-surface-3 px-2 py-1 text-muted sm:block">
@@ -357,8 +357,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
             </ul>
           ) : (
             <div className="px-4 py-10 text-center">
-              <p className="body-5">No results for &ldquo;{query}&rdquo;</p>
-              <p className="caption-2 mt-1 text-muted">Try a project name, or type &ldquo;email&rdquo; to copy the address.</p>
+              <p className="body-5">No matches. Try a project name or a skill like prototyping.</p>
             </div>
           )}
         </div>

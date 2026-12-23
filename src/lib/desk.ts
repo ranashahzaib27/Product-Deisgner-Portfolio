@@ -21,28 +21,28 @@ export const deskScreens: DeskScreen[] = [
     src: "/images/desk/qordenate.webp",
     ratio: 0.625,
     light: "#2fb3b1",
-    caption: "A live meeting with translated chat beside the speakers",
+    caption: "Translated chat beside a live meeting.",
   },
   {
     slug: "qsap",
     src: "/images/desk/qsap.webp",
     ratio: 0.625,
     light: "#4f6bff",
-    caption: "The Moments Board, where QA leads spot risky calls",
+    caption: "The Moments Board groups calls by the issue flagged for review.",
   },
   {
     slug: "dubbix",
     src: "/images/desk/dubbix.webp",
     ratio: 0.625,
     light: "#7a5cff",
-    caption: "The dubbing editor, line by line per speaker",
+    caption: "Each speaker’s lines sit beside the video preview.",
   },
   {
     slug: "hofcrm",
     src: "/images/desk/hofcrm.webp",
     ratio: 0.625,
     light: "#8c6cff",
-    caption: "A consultant's workspace for the day",
+    caption: "The consultant’s appointments and follow-ups for the day.",
   },
   {
     slug: "thekyb",
@@ -50,7 +50,7 @@ export const deskScreens: DeskScreen[] = [
     src: ["/images/desk/thekyb-1.webp", "/images/desk/thekyb-2.webp"],
     ratio: 8192 / 1440,
     light: "#7ed957",
-    caption: "The KYB homepage, scrolling top to bottom",
+    caption: "A first look at the information a business check can return.",
   },
 ];
 

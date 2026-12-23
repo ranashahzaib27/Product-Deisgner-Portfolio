@@ -1,10 +1,9 @@
-import { About, Tagline, WhatIBring } from "@/components/home/Sections";
+import { About, FeaturedDecision } from "@/components/home/Sections";
 import { HowIWork } from "@/components/home/HowIWork";
 import { Faq } from "@/components/home/Faq";
 import { FinalCta } from "@/components/home/FinalCta";
 import { Experience } from "@/components/home/Experience";
 import { Hero } from "@/components/home/Hero";
-import { RolesIPlay } from "@/components/home/RolesIPlay";
 import { Toolkit } from "@/components/home/Toolkit";
 import { Playground } from "@/components/home/Playground";
 import { WorkList } from "@/components/home/WorkList";
@@ -45,10 +44,8 @@ export default function Home() {
       <LogoRow />
       <DeskScene />
       <WorkList />
-      <Tagline />
+      <FeaturedDecision />
       <About />
-      <WhatIBring />
-      <RolesIPlay />
       <HowIWork />
       <Toolkit />
       <Playground />

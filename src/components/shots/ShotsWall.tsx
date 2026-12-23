@@ -13,7 +13,7 @@ import { ease, tLayout } from "@/lib/motion";
 import { getAllShots, projects, type ProjectShot } from "@/lib/projects";
 
 const shots = getAllShots();
-const filters = [{ slug: "all", name: "All" }, ...projects.map((p) => ({ slug: p.slug, name: p.name }))];
+const filters = [{ slug: "all", name: "Show all" }, ...projects.map((p) => ({ slug: p.slug, name: p.name }))];
 
 
 export function ShotsWall() {
@@ -40,7 +40,7 @@ export function ShotsWall() {
             className="button-sm m-press mt-6 inline-flex min-h-11 items-center gap-2 rounded-full px-4 text-muted hover:text-fg"
           >
             {still ? <Play size={14} weight="fill" aria-hidden /> : <Pause size={14} weight="fill" aria-hidden />}
-            {still ? "Play the wall" : "Pause the wall"}
+            {still ? "Play gallery" : "Pause gallery"}
           </button>
         )}
         <div
@@ -460,10 +460,10 @@ function Lightbox({
             />
           </motion.div>
         </AnimatePresence>
-        <button type="button" onClick={(e) => (e.stopPropagation(), go(-1))} aria-label="Previous shot" className={`${nav} absolute left-4 hidden sm:inline-flex`}>
+        <button type="button" onClick={(e) => (e.stopPropagation(), go(-1))} aria-label="Previous design" className={`${nav} absolute left-4 hidden sm:inline-flex`}>
           <ArrowLeft size={20} aria-hidden />
         </button>
-        <button type="button" onClick={(e) => (e.stopPropagation(), go(1))} aria-label="Next shot" className={`${nav} absolute right-4 hidden sm:inline-flex`}>
+        <button type="button" onClick={(e) => (e.stopPropagation(), go(1))} aria-label="Next design" className={`${nav} absolute right-4 hidden sm:inline-flex`}>
           <ArrowRight size={20} aria-hidden />
         </button>
       </div>
@@ -478,10 +478,10 @@ function Lightbox({
           <p className="body-5 mt-1 text-muted">{item.shot.alt}</p>
         </div>
         <div className="flex items-center gap-2">
-          <button type="button" onClick={() => go(-1)} aria-label="Previous shot" className={`${nav} sm:hidden`}>
+          <button type="button" onClick={() => go(-1)} aria-label="Previous design" className={`${nav} sm:hidden`}>
             <ArrowLeft size={20} aria-hidden />
           </button>
-          <button type="button" onClick={() => go(1)} aria-label="Next shot" className={`${nav} sm:hidden`}>
+          <button type="button" onClick={() => go(1)} aria-label="Next design" className={`${nav} sm:hidden`}>
             <ArrowRight size={20} aria-hidden />
           </button>
           <Link

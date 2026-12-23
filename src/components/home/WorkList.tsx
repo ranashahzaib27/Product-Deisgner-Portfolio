@@ -16,12 +16,12 @@ import { projectHref, workHref } from "@/lib/links";
 import { ease, tLayout } from "@/lib/motion";
 import { cardOf, featured, getMedia, projects, type Project } from "@/lib/projects";
 
-/** Two groups say focus: the product case studies, then everything else as other work. */
+/** Two groups say focus: the product case studies, then the websites and brand work. */
 const filters = ["All", "Product", "Other"] as const;
 const filterLabels: Record<(typeof filters)[number], string> = {
   All: "All projects",
   Product: "Product design",
-  Other: "Other work",
+  Other: "Websites & branding",
 };
 const inGroup = (p: Project, f: (typeof filters)[number]) =>
   f === "All" || (f === "Product" ? p.tags.includes("Product") : !p.tags.includes("Product"));

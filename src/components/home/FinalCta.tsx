@@ -34,7 +34,7 @@ export function FinalCta() {
                 rel="noreferrer"
                 className="body-5 group inline-flex min-h-11 items-center gap-2 text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg"
               >
-                LinkedIn
+                Message me on LinkedIn
                 <ArrowChip direction="up-right" />
                 <span className="sr-only">(opens in a new tab)</span>
               </a>

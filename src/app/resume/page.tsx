@@ -3,13 +3,13 @@ import Image from "next/image";
 import Link from "next/link";
 import portrait from "@/assets/images/portrait-3d-color.webp";
 import { Page } from "@/components/layout/Page";
-import { ResumeActions } from "@/components/resume/ResumeActions";
+import { ResumeActions, ResumeContact } from "@/components/resume/ResumeActions";
 import { ArrowChip } from "@/components/ui/ArrowChip";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { projectHref } from "@/lib/links";
 import { getProject, projects } from "@/lib/projects";
-import { resume, roles, skillGroups } from "@/lib/resume";
+import { resume, roles, selectedWork, skillGroups } from "@/lib/resume";
 import { education, site } from "@/lib/site";
 
 export const metadata: Metadata = {
@@ -32,6 +32,9 @@ export default function ResumePage() {
               <div>
                 <p className="title-2">Shahzaib Ijaz</p>
                 <p className="caption-2 text-muted">{site.location}</p>
+                <a href={`mailto:${site.email}`} className="caption-2 text-fg underline underline-offset-4">
+                  {site.email}
+                </a>
               </div>
             </div>
             <dl className="grid gap-3">
@@ -78,7 +81,7 @@ export default function ResumePage() {
 
       {/* Experience */}
       <section aria-labelledby="roles-title" className="mx-auto max-w-6xl px-6 py-16">
-        <SectionHeading id="roles-title" title="Experience" intro="8+ years, from graphic and brand design to AI products." />
+        <SectionHeading id="roles-title" title="Experience" />
         <ol className="mt-12 divide-y divide-surface-3 border-y border-surface-3">
           {roles.map((r) => (
             <Reveal as="li" key={r.company + r.years} className="grid gap-4 py-8 md:grid-cols-[minmax(0,4fr)_minmax(0,8fr)] md:gap-10">
@@ -127,7 +130,7 @@ export default function ResumePage() {
 
       {/* Skills */}
       <section aria-labelledby="skills-title" className="mx-auto max-w-6xl px-6 py-16">
-        <SectionHeading id="skills-title" title="Skills" intro="What I do, grouped the way teams usually hire for it." />
+        <SectionHeading id="skills-title" title="Skills and tools" />
         <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {skillGroups.map((g, i) => (
             <Reveal as="li" key={g.title} delay={Math.min(i * 0.05, 0.3)} className="rounded-3xl border border-surface-3 bg-surface-1 p-6">
@@ -160,7 +163,7 @@ export default function ResumePage() {
 
       {/* Selected projects */}
       <section aria-labelledby="projects-title" className="mx-auto max-w-6xl px-6 pt-16 pb-24">
-        <SectionHeading id="projects-title" title="Selected projects" intro="AI products, SaaS, CRMs and brands, each with the full story." />
+        <SectionHeading id="projects-title" title="Selected work" />
         <ul className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {projects.map((p, i) => (
             <Reveal as="li" key={p.slug} delay={Math.min(i * 0.05, 0.3)}>
@@ -184,7 +187,7 @@ export default function ResumePage() {
                     <span className="title-4">{p.name}</span>
                     <span className="caption-2 text-muted">{p.sector}</span>
                   </span>
-                  <span className="body-5 mt-2 text-muted">{p.headline}</span>
+                  <span className="body-5 mt-2 text-muted">{selectedWork[p.slug] ?? p.headline}</span>
                   <span className="button-sm mt-auto inline-flex items-center gap-2 pt-4">
                     Read case study
                     <ArrowChip />
@@ -195,11 +198,7 @@ export default function ResumePage() {
           ))}
         </ul>
         <div className="mt-16 flex flex-col items-start gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-6 sm:flex-row sm:items-center sm:justify-between sm:p-10">
-          <div>
-            <h2 className="heading-5 sm:heading-4">Hiring, or building something?</h2>
-            <p className="body-3 mt-2 text-muted">Send a short note, or take the PDF to share with your team.</p>
-          </div>
-          <ResumeActions />
+          <ResumeContact />
         </div>
       </section>
     </Page>

@@ -5,8 +5,8 @@ import { useEffect, useState } from "react";
 import { useReduced } from "@/lib/hooks";
 import { useIntroDone } from "@/lib/intro";
 
-/** The five things in "What I own", in the same order. */
-const owns = ["Product design", "AI interaction design", "Design systems", "Product websites", "Visual communication"];
+/** The kinds of product I’ve designed, one page at a time. */
+const owns = ["meeting apps", "video dubbing tools", "call review software", "case management software", "design systems"];
 
 /**
  * A small desk calendar under the hero heading that flips through what I
@@ -30,7 +30,7 @@ export function HeroFlip() {
 
   return (
     <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-2">
-      <span className="caption-1 text-muted">I own</span>
+      <span className="caption-1 text-muted">I’ve designed</span>
       <button
         type="button"
         onClick={next}

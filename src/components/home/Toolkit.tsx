@@ -32,38 +32,38 @@ const layers: Layer[] = [
   {
     name: "Design",
     tools: [
-      { name: "Figma", use: "Product UI, prototypes and the Qorden AI design system", icon: FigmaLogo },
+      { name: "Figma", use: "Product interfaces and prototypes at Qorden AI", icon: FigmaLogo },
       { name: "Framer", use: "Websites and interactive prototypes", icon: FramerLogo },
-      { name: "Prototyping", use: "Clickable flows to try an idea before it is built", icon: CursorClick },
-      { name: "AI interfaces", use: "Agent confidence scores, live captions and AI recaps", icon: Sparkle },
+      { name: "Prototyping", use: "Trying a workflow before engineering starts", icon: CursorClick },
+      { name: "AI interfaces", use: "Captions, call flags and document checks", icon: Sparkle },
     ],
   },
   {
     name: "Research",
     tools: [
-      { name: "Competitive research", use: "20+ competitor sites reviewed for Market Pro", icon: MagnifyingGlass },
-      { name: "Client interviews", use: "Learned why Market Pro's clients chose the agency", icon: Users },
-      { name: "Personas", use: "Natalie, the QA manager QSAP was designed around", icon: UserFocus },
-      { name: "Workflow mapping", use: "Dubbix mapped from first idea to global distribution", icon: FlowArrow },
-      { name: "Story maps", use: "A user story map of every QSAP module", icon: TreeStructure },
+      { name: "Competitor research", use: "Compared more than 20 agency websites for Market Pro", icon: MagnifyingGlass },
+      { name: "Client conversations", use: "Asked how clients chose a marketing agency", icon: Users },
+      { name: "User roles", use: "Defined what analysts, team leads and managers need from QSAP", icon: UserFocus },
+      { name: "Workflow mapping", use: "Traced a Dubbix video from script to final edit", icon: FlowArrow },
+      { name: "Story mapping", use: "Connected call review, scoring and coaching in QSAP", icon: TreeStructure },
     ],
   },
   {
     name: "Brand",
     tools: [
       { name: "Illustrator", use: "Logos, icons and packaging artwork", mark: "Ai" },
-      { name: "Photoshop", use: "Imagery, retouching and mockups", mark: "Ps" },
+      { name: "Photoshop", use: "Photography, retouching and mockups", mark: "Ps" },
       { name: "InDesign", use: "Print and stationery layouts", mark: "Id" },
-      { name: "Brand identity", use: "Iran Zameen across menu, packaging, stationery and print", icon: Swatches },
+      { name: "Brand identity", use: "Menus and packaging for Iran Zameen", icon: Swatches },
     ],
   },
   {
     name: "Handoff",
     tools: [
-      { name: "Design systems", use: "The shared Figma component library at Qorden AI", icon: Stack },
-      { name: "Annotated specs", use: "Developer ready Figma files, screen by screen", icon: Ruler },
-      { name: "Every state", use: "Empty, not found, lost connection and 404 states for QSAP", icon: Warning },
-      { name: "Light and dark", use: "A full dark theme alongside the HOF CRM light screens", icon: Moon },
+      { name: "Shared components", use: "Built the Figma library for Qorden AI", icon: Stack },
+      { name: "Design specifications", use: "Documented how controls behave", icon: Ruler },
+      { name: "Error states", use: "Covered failed searches and connection problems", icon: Warning },
+      { name: "Themes", use: "Designed light and dark versions of HOF Global CRM", icon: Moon },
     ],
   },
 ];
@@ -92,7 +92,7 @@ export function Toolkit() {
       <SectionHeading
         id="toolkit-title"
         title="Skills and tools"
-        intro="What I reach for, and what I use it for. Pick a layer."
+        intro="Choose a layer to see where I’ve used each skill."
       />
 
       <div className="mt-12 overflow-hidden rounded-3xl border border-surface-3 bg-surface-1">

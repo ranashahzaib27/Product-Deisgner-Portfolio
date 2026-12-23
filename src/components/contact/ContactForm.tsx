@@ -17,13 +17,13 @@ type Status = "idle" | "sending" | "sent" | "failed";
 const steps = [
   {
     id: "need",
-    question: "What do you need?",
-    options: ["A full-time role", "A contract or freelance project", "Design feedback or a review", "Just saying hello"],
+    question: "What’s this about?",
+    options: ["A full-time role", "A contract or freelance project", "A design review", "Something else"],
   },
   {
     id: "when",
-    question: "When would you like to start?",
-    options: ["As soon as possible", "Within a month", "In the next few months", "Just exploring"],
+    question: "When would you like to get started?",
+    options: ["As soon as possible", "Within a month", "In the next few months", "No date yet"],
   },
 ] as const;
 const STEPS = steps.length + 1;
@@ -33,9 +33,8 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 function validate(v: Values): Errors {
   const e: Errors = {};
   if (!v.name.trim()) e.name = "Enter your name.";
-  if (!v.email.trim()) e.email = "Enter your email so Shahzaib can reply.";
-  else if (!EMAIL_RE.test(v.email.trim())) e.email = "Enter an email address like name@company.com.";
-  if (v.message.trim().length < 10) e.message = "Write at least 10 characters about the role or project.";
+  if (!v.email.trim() || !EMAIL_RE.test(v.email.trim())) e.email = "Enter a complete email address, like name@example.com.";
+  if (v.message.trim().length < 10) e.message = "Tell me a little about the role or project.";
   return e;
 }
 
@@ -124,7 +123,7 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
     <div aria-live="polite">
       <AnimatePresence mode="wait" initial={false}>
         {status === "sending" && (
-          <motion.div key="sending" {...fade} role="status" aria-label="Sending your message">
+          <motion.div key="sending" {...fade} role="status" aria-label="Sending…">
             <div className="space-y-6" aria-hidden>
               {[0, 1].map((i) => (
                 <div key={i}>
@@ -138,7 +137,7 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
               </div>
               <div className="skeleton h-11 w-40 rounded-full" />
             </div>
-            <p className="sr-only">Sending your message</p>
+            <p className="sr-only">Sending…</p>
           </motion.div>
         )}
 
@@ -146,11 +145,8 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
           <motion.div key="sent" {...fade} className="py-4">
             <CheckCircle size={40} weight="fill" aria-hidden />
             <h3 ref={successHeading} tabIndex={-1} className="heading-5 mt-4 focus-visible:outline-none">
-              Message sent to Shahzaib
+              Thanks for getting in touch. I&rsquo;ve received your message.
             </h3>
-            <p className="body-3 mt-2 text-muted">
-              Replies will go to <span className="text-fg">{values.email.trim()}</span>.
-            </p>
             <div className="mt-8">
               <MagneticButton onClick={onClose}>Close</MagneticButton>
             </div>
@@ -168,7 +164,7 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
                     setBack(true);
                     setStep((s) => s - 1);
                   }}
-                  aria-label="Back to the previous step"
+                  aria-label="Back"
                   className="inline-flex size-11 items-center justify-center rounded-full border border-surface-3 text-muted transition-colors hover:text-fg"
                 >
                   <ArrowLeft size={18} aria-hidden />
@@ -230,7 +226,7 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
                     }}
                     className="caption-1 mt-4 inline-flex min-h-11 items-center text-muted underline-offset-4 hover:text-fg hover:underline"
                   >
-                    Skip this question
+                    Skip
                   </button>
                 </motion.fieldset>
               ) : (
@@ -245,7 +241,7 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
             className="space-y-6"
           >
             <h3 ref={stepHeading} tabIndex={-1} className="heading-6 focus-visible:outline-none">
-              Last step: how to reach you
+              Where can I reply?
             </h3>
             {/* Honeypot, hidden from people and assistive tech */}
             <div aria-hidden className="absolute -left-[9999px] h-px w-px overflow-hidden">
@@ -255,7 +251,7 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
               </label>
             </div>
 
-            <FieldWrap id="name" label="Name" error={show("name")}>
+            <FieldWrap id="name" label="Your name" error={show("name")}>
               <input
                 id="contact-name"
                 name="name"
@@ -270,7 +266,7 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
               />
             </FieldWrap>
 
-            <FieldWrap id="email" label="Email" error={show("email")}>
+            <FieldWrap id="email" label="Email address" error={show("email")}>
               <input
                 id="contact-email"
                 name="email"
@@ -283,11 +279,11 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
                 aria-invalid={Boolean(show("email"))}
                 aria-describedby={show("email") ? "contact-email-error" : undefined}
                 className={`${inputCls} ${show("email") ? "border-white" : "border-[var(--field-border)]"}`}
-                placeholder="name@company.com"
+                placeholder="name@example.com"
               />
             </FieldWrap>
 
-            <FieldWrap id="message" label="Role or project details" error={show("message")}>
+            <FieldWrap id="message" label="What would you like to discuss?" error={show("message")}>
               <textarea
                 id="contact-message"
                 name="message"
@@ -298,7 +294,7 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
                 aria-invalid={Boolean(show("message"))}
                 aria-describedby={show("message") ? "contact-message-error" : undefined}
                 className={`${inputCls} resize-y ${show("message") ? "border-white" : "border-[var(--field-border)]"}`}
-                placeholder="The role or project, your team and when you would like to start"
+                placeholder="Tell me a little about your team and the work you have in mind."
               />
             </FieldWrap>
 
@@ -313,25 +309,13 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
                 <div className="body-6">
                   {serverError && !serverError.ok && serverError.error === "invalid" ? (
                     <p>Some details look incomplete. Check the fields above and send again.</p>
-                  ) : serverError && !serverError.ok && serverError.error === "not_configured" ? (
-                    <>
-                      <p className="text-fg">The form is not connected yet, so your message was not sent.</p>
-                      <p className="mt-1 text-muted">
-                        <a href={mailto} className="text-fg underline underline-offset-4">
-                          Email {site.email}
-                        </a>{" "}
-                        instead. Your message will open ready to send.
-                      </p>
-                    </>
                   ) : (
                     <>
-                      <p className="text-fg">Your message could not be sent.</p>
-                      <p className="mt-1 text-muted">
-                        Try again in a moment, or{" "}
+                      <p className="text-fg">Your message didn&rsquo;t go through. Please try again or email me directly.</p>
+                      <p className="mt-1">
                         <a href={mailto} className="text-fg underline underline-offset-4">
-                          email {site.email}
-                        </a>{" "}
-                        and your message will open ready to send.
+                          Email me instead
+                        </a>
                       </p>
                     </>
                   )}
@@ -341,14 +325,14 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
               <MagneticButton type="submit">
-                {status === "failed" ? "Try again" : "Send message"}
+                Send message
               </MagneticButton>
               <a
                 href={`mailto:${site.email}`}
                 className="body-5 inline-flex min-h-11 items-center gap-2 rounded-full text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-fg"
               >
                 <EnvelopeSimple size={18} aria-hidden />
-                Prefer email?
+                Email me instead
               </a>
             </div>
           </motion.form>

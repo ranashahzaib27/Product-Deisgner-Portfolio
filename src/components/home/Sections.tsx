@@ -1,36 +1,37 @@
-import { Fill } from "@/components/ui/Fill";
+import Link from "next/link";
+import { ArrowChip } from "@/components/ui/ArrowChip";
 import { Reveal } from "@/components/ui/Reveal";
-import { site, tagline } from "@/lib/site";
-import { TaglineText, type Sticker } from "./TaglineText";
+import { featuredDecision, site } from "@/lib/site";
 import { Portrait } from "./Portrait";
 
 /* ---------------------------------------------------------------- */
 
-/** Labels that drop onto the principle once it has been read. Attitudes, not claims. */
-const taglineStickers: Sticker[] = [
-  { text: "Users first", x: 90, y: 4, rotate: -6 },
-  { text: "Detail obsessed", x: 83, y: 30, rotate: 5 },
-  { text: "Fewer clicks", x: 79, y: 56, rotate: -4 },
-];
-
-export function Tagline() {
-  const lines = ["Clear beats clever.", "If people can see", "what to do next,", "the design is working."];
-  if (lines.join(" ") !== tagline) throw new Error("Tagline lines are out of sync with lib/site.ts");
+/** One real decision in place of a slogan: the extra tap before a paid dub. */
+export function FeaturedDecision() {
   return (
-    <section aria-label="Design principle" className="mx-auto max-w-6xl px-6 py-24">
-      <TaglineText lines={lines} stickers={taglineStickers} />
+    <section aria-labelledby="decision-title" className="mx-auto max-w-6xl px-6 py-24">
+      <Reveal>
+        <h2 id="decision-title" className="heading-4 sm:heading-3 lg:heading-2 max-w-[880px]">
+          {featuredDecision.title}
+        </h2>
+        <div className="mt-6 max-w-[680px] space-y-4">
+          {featuredDecision.body.map((t, i) => (
+            <p key={i} className={i === 0 ? "body-3 sm:title-2 text-fg" : "body-3 text-muted"}>
+              {t}
+            </p>
+          ))}
+        </div>
+        <Link
+          href={featuredDecision.link.href}
+          className="group button-md mt-8 inline-flex min-h-11 items-center gap-2 rounded-full border border-surface-3 px-5 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3"
+        >
+          {featuredDecision.link.label}
+          <ArrowChip />
+        </Link>
+      </Reveal>
     </section>
   );
 }
-
-/* ---------------------------------------------------------------- */
-
-/** What I own now lives in its own client component, as numbered rows. */
-export { WhatIOwn as WhatIBring } from "./WhatIOwn";
-
-/* ---------------------------------------------------------------- */
-
-/* ---------------------------------------------------------------- */
 
 /* ---------------------------------------------------------------- */
 
@@ -45,25 +46,27 @@ export function About() {
           </h2>
           <div className="body-3 mt-6 max-w-[680px] space-y-4 text-muted">
             <p>
-              I&rsquo;m Shahzaib, a product designer based in Lahore. I started out designing websites, spent several
-              years in graphic design and led a small creative team before moving into SaaS and AI products.
+              I&rsquo;m Shahzaib, a product designer based in Lahore. I started out designing websites and later led a
+              team of three graphic designers at Anokhay Digital.
             </p>
             <p>
-              Brand design taught me to ask what someone should notice first. I still ask that question when I design
-              software. In a meeting, it might be who&rsquo;s speaking. In an immigration case, it might be the one
-              document about to expire.
+              One habit has stuck with me from graphic design. Before I start a layout, I ask myself, &ldquo;What should
+              someone notice first?&rdquo;
             </p>
             <p>
-              At Qorden AI, I work with product managers and engineers on multilingual meetings, video dubbing and
-              speech analytics. <Fill text="I’m {{your seat, for example the only product designer}} in a team of {{N people}}." /> I
-              also built the shared Figma library we use across products.
+              In a translated meeting, it might be who&rsquo;s speaking. For an immigration consultant starting the day,
+              it might be the one document that expires tomorrow.
+            </p>
+            <p>
+              Today I work with product managers and engineers at Qorden AI. I also built the Figma library we use
+              across our products.
             </p>
           </div>
           <dl className="mt-8 grid gap-3 sm:grid-cols-3">
             {[
-              { k: "Experience", v: "8+ years" },
-              { k: "Now", v: "Qorden AI" },
-              { k: "Open to", v: "Remote roles" },
+              { k: "Experience", v: "8+ years in design" },
+              { k: "Current role", v: "UI/UX Designer at Qorden AI" },
+              { k: "Availability", v: "Remote roles and contract work" },
             ].map((f) => (
               <div key={f.k} className="rounded-2xl border border-surface-3 p-4">
                 <dt className="caption-2 text-muted">{f.k}</dt>
@@ -86,6 +89,13 @@ export function About() {
               </li>
             ))}
           </ul>
+          <Link
+            href="/#experience"
+            className="group body-5 mt-4 inline-flex min-h-11 items-center gap-2 rounded-full text-fg hover:underline"
+          >
+            View my experience
+            <ArrowChip />
+          </Link>
         </Reveal>
       </div>
     </section>

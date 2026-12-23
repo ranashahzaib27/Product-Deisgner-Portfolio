@@ -21,7 +21,7 @@ import { useTheme } from "@/lib/theme";
 // three.js arrives in its own chunk, only when the desk is close to the view
 const DeskCanvas = dynamic(() => import("@/components/desk/DeskCanvas"), { ssr: false });
 
-const title = "Step inside the work";
+const title = "Pull up a chair.";
 
 /**
  * A desk in 3D that you can use, with real screens from the case studies on its monitor.
@@ -215,7 +215,7 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
             ))}
           </h2>
           <p className="body-6 sm:body-3 mt-3 max-w-[440px] text-muted sm:mt-4">
-            Real screens from my case studies, on a desk you can use. Pull the lamp cord, turn the dial, or type a project’s name.
+            Turn the dial to switch projects, or type a project name. The lamp works, too.
           </p>
         </motion.div>
         <motion.p
@@ -223,7 +223,7 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
           style={{ opacity: hintOpacity }}
           className="caption-1 pointer-events-none absolute inset-x-0 bottom-10 text-center text-muted"
         >
-          Scroll to sit down
+          Scroll closer
         </motion.p>
 
         {/* What is on the glass now: full width along the foot on phones, a card at the left on desktop */}
@@ -254,7 +254,7 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
               ))}
             </ol>
             <Link href={projectHref(screen.slug)} className="group title-4 mt-1 inline-flex min-h-11 items-center gap-2">
-              Open the case study
+              Read the case study
               <ArrowChip />
             </Link>
           </div>
@@ -268,7 +268,7 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
           }}
           className="caption-1 absolute top-20 right-4 inline-flex min-h-11 items-center px-2 text-muted underline-offset-4 transition-colors hover:text-fg hover:underline sm:top-auto sm:right-6 sm:bottom-8"
         >
-          Skip to the work
+          Skip to case studies
         </a>
       </div>
     </section>
@@ -302,7 +302,7 @@ function FramedDesk({ still, failed, onFail }: { still: boolean; failed: boolean
       <SectionHeading
         id="desk-title"
         title={title}
-        intro="Real screens from my case studies, on my desk. Tap the screen to open one, the calendar for the next, or the lamp to change its colour."
+        intro="Choose a project below to see it on the monitor."
       />
       <div
         ref={box}
@@ -360,7 +360,7 @@ function FramedDesk({ still, failed, onFail }: { still: boolean; failed: boolean
         })}
         {!failed && <LampButton onPress={() => setTaps((t) => t + 1)} />}
         <Link href={projectHref(screen.slug)} className="group title-4 ml-auto inline-flex min-h-11 items-center gap-2">
-          Open {project?.name}
+          Read the case study
           <ArrowChip />
         </Link>
       </div>

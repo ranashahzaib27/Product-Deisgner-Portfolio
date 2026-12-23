@@ -134,7 +134,7 @@ export function AskMe() {
               <span className="inline-flex size-8 items-center justify-center rounded-full bg-white text-black">
                 <ChatCircleDots size={18} weight="fill" aria-hidden />
               </span>
-              <span className={compact ? "sr-only" : "hidden sm:inline"}>Ask me anything</span>
+              <span className={compact ? "sr-only" : "hidden sm:inline"}>Ask about my work</span>
             </button>
           </motion.div>
         )}

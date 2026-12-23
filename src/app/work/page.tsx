@@ -19,7 +19,8 @@ export default function WorkPage() {
           Work
         </h1>
         <p className="body-3 max-w-[420px] text-muted">
-          Explore eight projects across AI, enterprise software, websites and visual identity.
+          For a look at enterprise software, start with QSAP or HOF Global. If you&rsquo;re curious how the same product
+          changes from phone to desktop, try Dubbix.
         </p>
       </div>
       <WorkList items={projects} page />
@@ -31,15 +32,14 @@ export default function WorkPage() {
         >
           <div className="max-w-[680px]">
             <h2 id="details-title" className="heading-6 sm:heading-5">
-              Design details
+              Design gallery
             </h2>
             <p className="body-6 mt-2 text-muted">
-              A closer look at the small interactions behind my work, from a progress indicator to the message you see
-              when a form needs a correction.
+              Want to see the screens first? Browse by project and open any design for a closer look.
             </p>
           </div>
           <span className="button-md inline-flex min-h-11 shrink-0 items-center gap-2 self-start rounded-full bg-white px-5 text-black sm:self-auto">
-            Explore design details
+            Browse the gallery
             <ArrowChip tone="dark" />
           </span>
         </Link>

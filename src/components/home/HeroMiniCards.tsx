@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowChip } from "@/components/ui/ArrowChip";
 import { projectHref } from "@/lib/links";
-import { featured, getProject } from "@/lib/projects";
+import { cardOf, featured, getProject } from "@/lib/projects";
 import { useVisitor } from "@/lib/visitor";
 import { hero } from "@/lib/site";
 
@@ -29,8 +29,8 @@ export function HeroMiniCards() {
             <Image src={p.cover.src} alt="" fill sizes="56px" className="object-cover" />
           </span>
           <span className="flex min-w-0 flex-col">
-            <span className="caption-2 text-muted">Start with</span>
-            <span className="title-4 truncate">{p.name}</span>
+            <span className="caption-2 text-muted">Start with {p.name}</span>
+            <span className="title-4 truncate">{p.slug === "qordenate" ? "Speak with your mic off" : cardOf(p).title}</span>
           </span>
           <ArrowChip />
         </Link>
@@ -46,7 +46,7 @@ export function HeroMiniCards() {
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="caption-2 text-muted">{open ?? "Hiring?"}</span>
-            <span className="title-4">Get in touch</span>
+            <span className="title-4">Email or LinkedIn</span>
           </span>
           <ArrowChip className="ml-auto" />
         </Link>

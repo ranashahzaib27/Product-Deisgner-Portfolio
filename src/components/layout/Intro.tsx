@@ -203,7 +203,7 @@ export function Intro() {
               <div className="size-12" />
               <div>
                 <p className="title-3 text-fg">{site.name}</p>
-                <p className="caption-2 text-muted">Wireframing the portfolio</p>
+                <p className="caption-2 text-muted">Sketching the page</p>
               </div>
             </div>
 

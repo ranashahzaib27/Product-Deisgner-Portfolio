@@ -23,7 +23,7 @@ import smile from "@/assets/images/faces/smile.webp";
 import { useDialog } from "@/lib/dialog";
 import { useReduced, useScrolledPast } from "@/lib/hooks";
 import { useIntroDone } from "@/lib/intro";
-import { projectHref, resumeHref, workHref } from "@/lib/links";
+import { projectHref, resumeHref } from "@/lib/links";
 import { dur, ease } from "@/lib/motion";
 import { cardOf, featured } from "@/lib/projects";
 import { experience, quickView, site } from "@/lib/site";
@@ -186,6 +186,7 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
                   {quickView.title}
                 </h3>
                 <p className="body-4 mt-2">{quickView.pitch}</p>
+                <p className="body-6 mt-3 text-muted">{quickView.featured}</p>
               </motion.section>
 
               {/* Facts */}
@@ -204,7 +205,7 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
               {/* Featured work */}
               <motion.section variants={item} className="mt-8" aria-labelledby={`${titleId}-proof`}>
                 <h3 id={`${titleId}-proof`} className="title-3">
-                  Featured case studies
+                  Featured projects
                 </h3>
                 <ul className="mt-3 space-y-2">
                   {featured.map((project) => {
@@ -236,7 +237,7 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
               {/* Skills */}
               <motion.section variants={item} className="mt-8" aria-labelledby={`${titleId}-skills`}>
                 <h3 id={`${titleId}-skills`} className="title-3">
-                  What I can own
+                  My responsibilities
                 </h3>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {quickView.skills.map((s) => (
@@ -250,7 +251,7 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
               {/* Teams */}
               <motion.section variants={item} className="mt-8" aria-labelledby={`${titleId}-teams`}>
                 <h3 id={`${titleId}-teams`} className="title-3">
-                  Teams I have designed for
+                  Where I’ve worked
                 </h3>
                 <p className="body-6 mt-2 text-muted">{experience.map((e) => e.company).join(", ")}</p>
               </motion.section>
@@ -258,11 +259,11 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
               {/* Actions */}
               <motion.div variants={item} className="mt-auto grid gap-2 pt-8 sm:grid-cols-2">
                 <Link
-                  href={workHref}
+                  href={projectHref("qsap")}
                   onClick={onClose}
                   className="button-md inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-3 py-2 text-black transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e6e6e6] active:scale-[0.98]"
                 >
-                  View my work
+                  View QSAP
                 </Link>
                 <Link
                   href={resumeHref}
@@ -278,7 +279,7 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
                     className="button-md inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-surface-3 px-3 py-2 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 active:scale-[0.98] sm:col-span-2"
                   >
                     <FileArrowDown size={18} aria-hidden />
-                    Download PDF
+                    Download resume (PDF)
                   </a>
                 )}
               </motion.div>

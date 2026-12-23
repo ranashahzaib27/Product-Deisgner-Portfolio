@@ -39,10 +39,52 @@ const base: Answer[] = [
     next: ["work", "results", "process"],
   },
   {
+    id: "design",
+    q: "What does Shahzaib design?",
+    keys: ["what does he design", "what does shahzaib design", "designs", "design for", "what kind of work"],
+    a: "He designs tools for live translation, video dubbing and call review at Qorden AI. His recent contract work includes a system for managing visa applications at HOF Global.",
+    links: [{ label: "Explore VoiceBridge", href: projectHref("qordenate") }],
+    next: ["case", "results", "available"],
+  },
+  {
+    id: "case",
+    q: "Which case study should I read?",
+    keys: ["which case study", "which project", "start with", "read first", "best project", "recommend"],
+    a: "For an enterprise dashboard, try QSAP. For an editor that handles several speakers, open Dubbix. If you’re designing a meeting experience, start with VoiceBridge in Qordenate.",
+    links: [
+      { label: "See the call review flow", href: projectHref("qsap") },
+      { label: "Explore VoiceBridge", href: projectHref("qordenate") },
+    ],
+    next: ["results", "system", "team"],
+  },
+  {
+    id: "system",
+    q: "Has he built a design system?",
+    keys: ["design system", "component library", "figma library", "components", "built a system"],
+    a: "He built Qorden AI’s shared Figma library. He also documented how components behave when data is missing or a connection fails.",
+    next: ["team", "case"],
+  },
+  {
+    id: "team",
+    q: "Has he led a team?",
+    keys: ["led a team", "lead", "leadership", "manage", "managed", "management", "mentor", "mentored", "team lead"],
+    a: "He managed three graphic designers at Anokhay Digital and mentored junior UI designers at Market Pro.",
+    links: [{ label: "View resume", href: resumeHref }],
+    next: ["available", "case"],
+  },
+  {
+    id: "metrics",
+    q: "Are there measured results?",
+    keys: ["numbers", "metrics", "roi", "adoption", "revenue", "time saved", "kpi", "conversion", "measured", "data"],
+    a: "The portfolio shows what changed in the designs. It doesn’t include figures for time saved, adoption or revenue.",
+    links: [{ label: "Email Shahzaib", href: `mailto:${site.email}`, external: true }],
+    next: ["results", "case"],
+  },
+  {
     id: "now",
     q: "What does he do now?",
     keys: ["now", "current", "currently", "job", "role", "qorden ai", "company", "position", "today"],
-    a: `He is a ${current.role} at ${current.company}. ${current.body}`,
+    a: `He is a ${current.role} at ${current.company}, where he designs tools for live translation, video dubbing and call review.`,
     next: ["work", "process", "experience"],
   },
   {
@@ -50,7 +92,7 @@ const base: Answer[] = [
     q: "How much experience does he have?",
     keys: ["experience", "years", "history", "career", "worked", "previous", "past", "teams", "companies", "employers", "cv"],
     a: `8+ years, across ${list(experience.map((e) => `${e.company} (${e.years})`))}. He started in UI and graphic design and moved into product design for AI and SaaS.`,
-    links: site.cvUrl ? [{ label: "Open the resume", href: resumeHref }] : undefined,
+    links: site.cvUrl ? [{ label: "View resume", href: resumeHref }] : undefined,
     next: ["now", "education", "skills"],
   },
   {
@@ -65,26 +107,26 @@ const base: Answer[] = [
     id: "products",
     q: "Which products has he designed?",
     keys: ["shufti", "aml", "aml watcher", "facia", "media watcher", "clients", "brands", "logos", "companies worked", "products worked", "products designed", "designed for"],
-    a: `Products he designed include ${list(productLogos.map((l) => l.name))}, alongside the case studies on this site.`,
+    a: `Products he has worked on include ${list(productLogos.map((l) => l.name))}, alongside the case studies on this site.`,
     links: [{ label: "See all projects", href: workHref }],
     next: ["work", "results"],
   },
   {
     id: "results",
-    q: "What results has his work had?",
-    keys: ["results", "impact", "numbers", "metrics", "outcomes", "proof", "success", "roi", "improve", "improved"],
-    a: `Each case study ends with what changed for the people who use the product. Start with ${list(featured.map((p) => p.name))}.`,
-    links: featured.slice(0, 2).map((p) => ({
-      label: `Read the ${p.name} case study`,
-      href: projectHref(p.slug),
-    })),
-    next: ["process", "work", "contact"],
+    q: "What changed because of his work?",
+    keys: ["results", "impact", "outcomes", "proof", "success", "improve", "improved", "what changed", "difference"],
+    a: "In Dubbix, creators can compare the price of a dub with and without lip sync before spending credits. In QSAP, reviewers can match a flagged phrase to the original audio and listen to the exchange.",
+    links: [
+      { label: "Compare dubbing options", href: projectHref("dubbix-mobile") },
+      { label: "See the call review flow", href: projectHref("qsap") },
+    ],
+    next: ["metrics", "case", "available"],
   },
   {
     id: "process",
     q: "How does he work?",
     keys: ["process", "approach", "method", "how does he work", "how do you work", "workflow", "steps", "research", "think"],
-    a: "Five steps, each shown in a real project. Research the workflow and talk to the people who use it. Define one clear insight and one main user. Structure the whole product before drawing screens. Design for AI so people can see and check what it does. Then hand over a shared system with every state and both themes, in annotated specs ready to build.",
+    a: "He works out what someone is trying to do, maps the steps and builds a prototype. Once the flow is agreed, he designs the screens and works through the details with engineering. The home page shows a few of the decisions behind his screens.",
     next: ["developers", "ai", "tools"],
   },
   {
@@ -102,7 +144,7 @@ const base: Answer[] = [
     id: "mobile",
     q: "Does he design mobile apps?",
     keys: ["mobile", "app", "apps", "ios", "android", "huawei", "phone", "responsive"],
-    a: "Yes. Dubbix shipped as an app on iOS, Android and Huawei alongside a web platform for teams, and Qordenate was designed for desktop and mobile meetings.",
+    a: "Yes. He designed the Dubbix mobile app alongside its web editor, and Qordenate for desktop and mobile meetings.",
     links: [{ label: "Read the Dubbix case study", href: projectHref("dubbix") }],
     next: ["web", "work"],
   },
@@ -110,7 +152,7 @@ const base: Answer[] = [
     id: "web",
     q: "Does he design websites and brands?",
     keys: ["website", "websites", "web design", "landing", "branding", "brand", "logo", "identity", "packaging", "framer"],
-    a: "Yes. Recent websites include Market Pro, The KYB and the Qorden.ai website, and Iran Zameen is a food brand with packaging. The Market Pro rebrand moved client results to the top of the homepage.",
+    a: "Yes. Recent websites include Market Pro, The KYB and the Qorden.ai website, and Iran Zameen is a restaurant identity with menus and packaging. The Market Pro redesign moved client work to the top of the homepage.",
     links: [{ label: "Read the Market Pro case study", href: projectHref("marketpro") }],
     next: ["results", "work"],
   },
@@ -132,7 +174,7 @@ const base: Answer[] = [
     id: "developers",
     q: "How does he work with developers?",
     keys: ["work with developers", "with developers", "developers", "developer", "engineers", "engineering", "handoff", "hand off", "design system", "specs", "build"],
-    a: "He delivers annotated, developer ready Figma specifications on a shared design system. At Qorden AI, he built the shared design system the products are designed on.",
+    a: "He likes to walk through what happens when something goes wrong. In QSAP, a search with no results and a dropped connection get a different message and action, because changing the filters only helps in the first case.",
     next: ["process", "tools"],
   },
   {
@@ -144,10 +186,10 @@ const base: Answer[] = [
   },
   {
     id: "available",
-    q: "Is he available for work?",
+    q: "Is he open to remote work?",
     keys: ["available", "availability", "free", "open to", "freelance", "contract", "full time", "remote", "start", "rate", "rates", "price", "cost", "budget"],
-    a: `Yes. He is interested in senior product design roles on AI and SaaS teams, and open to remote and contract opportunities, from ${site.location}. The quickest way is an email about the role and the problem your team is working on.`,
-    links: [{ label: "Send a message", action: "contact" }],
+    a: "Yes. Shahzaib is based in Lahore, Pakistan, and is open to remote product design roles and contracts. You can send him the role or project brief by email.",
+    links: [{ label: "Email Shahzaib", href: `mailto:${site.email}`, external: true }],
     next: ["contact", "location"],
   },
   {
@@ -173,7 +215,7 @@ const base: Answer[] = [
     q: "Can I see his resume?",
     keys: ["resume", "cv", "pdf", "download"],
     a: "Yes. The resume page has his full history, education and skills, with a PDF to download.",
-    links: [{ label: "Open the resume", href: resumeHref }],
+    links: [{ label: "View resume", href: resumeHref }],
     next: ["experience", "contact"],
   },
 ];
@@ -211,16 +253,16 @@ export const answers: Answer[] = [...base, ...projectAnswers];
 export const byId = new Map(answers.map((a) => [a.id, a]));
 
 export const greeting =
-  "Hi. I can answer questions about Shahzaib’s work, results, process and background, from what is on this site. Pick a question or type your own.";
+  "I can help you find a project, explain a design decision or show you how to contact Shahzaib.";
 
-export const starters = ["who", "work", "results", "process", "available", "contact"];
+export const starters = ["design", "case", "results", "system", "team", "available"];
 
 export const fallback: Answer = {
   id: "fallback",
   q: "",
   keys: [],
-  a: `That one isn’t in my notes yet. You can ask Shahzaib directly at ${site.email}.`,
-  links: [{ label: "Send a message", action: "contact" }],
+  a: "I couldn’t find that detail in the portfolio. You can ask Shahzaib by email.",
+  links: [{ label: "Email Shahzaib", href: `mailto:${site.email}`, external: true }],
   next: ["work", "process", "contact"],
 };
 
