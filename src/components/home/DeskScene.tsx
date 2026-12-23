@@ -207,7 +207,7 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
 
         <motion.div
           style={{ opacity: introOpacity, y: introY }}
-          className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-7xl px-6 pt-36 sm:pt-28"
+          className="pointer-events-none absolute inset-x-0 top-0 mx-auto max-w-7xl px-6 pt-32 sm:pt-28"
         >
           <h2 id="desk-title" aria-label={title} className="heading-4 sm:heading-3 lg:heading-2 max-w-[560px] pb-[0.08em]">
             {words.map((w, i) => (
@@ -226,12 +226,12 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
           Scroll closer
         </motion.p>
 
-        {/* What is on the glass now: full width along the foot on phones, a card at the left on desktop */}
+        {/* What is on the glass now. It sits above the chat button and, on phones, beside the back to top button */}
         <motion.div
           style={{ opacity: captionOpacity }}
-          className="absolute inset-x-4 bottom-4 sm:inset-x-auto sm:bottom-8 sm:left-6 xl:left-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]"
+          className="absolute right-[4.5rem] bottom-[4.5rem] left-3 sm:right-auto sm:bottom-24 sm:left-6 min-[87.5rem]:bottom-8 xl:left-[max(1.5rem,calc((100vw-80rem)/2+1.5rem))]"
         >
-          <div className="rounded-2xl border border-surface-3 bg-surface-1/85 p-4 backdrop-blur-md sm:w-[320px]">
+          <div className="rounded-2xl border border-surface-3 bg-surface-1/85 p-4 backdrop-blur-md sm:w-[280px] min-[87.5rem]:w-[320px]">
             <p className="sr-only" aria-live="polite">
               On screen, {index + 1} of {deskScreens.length}
             </p>
@@ -266,7 +266,7 @@ function PinnedDesk({ onFail }: { onFail: () => void }) {
             e.preventDefault();
             scrollToId(lenis, "work");
           }}
-          className="caption-1 absolute top-20 right-4 inline-flex min-h-11 items-center px-2 text-muted underline-offset-4 transition-colors hover:text-fg hover:underline sm:top-auto sm:right-6 sm:bottom-8"
+          className="caption-1 absolute top-20 right-4 inline-flex min-h-11 items-center px-2 text-muted underline-offset-4 transition-colors hover:text-fg hover:underline sm:top-auto sm:right-20 sm:bottom-14"
         >
           Skip to case studies
         </a>

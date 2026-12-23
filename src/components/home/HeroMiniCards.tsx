@@ -28,7 +28,7 @@ export function HeroMiniCards() {
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="caption-2 text-muted">Start with {p.name}</span>
-            <span className="title-4 truncate">{p.slug === "qordenate" ? "Speak with your mic off" : cardOf(p).title}</span>
+            <span className="title-4">{p.slug === "qordenate" ? "Speak with your mic off" : cardOf(p).title}</span>
           </span>
           <ArrowChip />
         </Link>

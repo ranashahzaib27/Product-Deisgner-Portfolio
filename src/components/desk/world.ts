@@ -761,7 +761,10 @@ export class DeskWorld {
     const w = this.opts.canvas.clientWidth || 1;
     const h = this.opts.canvas.clientHeight || 1;
     const over = still || cam.aspect < 1.3 ? 0 : 0.085 * smooth(0.02, 0.16, this.shown) * free;
-    cam.setViewOffset(w, h, -over * w, 0, w, h);
+    // In portrait the opening sits lower, clear of the words. On phones the desk then rises, clear of the card
+    const lower = still || cam.aspect >= 1 ? 0 : 0.1 * h * (1 - smooth(0.05, 0.14, this.shown)) * free;
+    const raise = still || w >= 640 ? 0 : 56 * smooth(0.05, 0.16, this.shown) * free;
+    cam.setViewOffset(w, h, -over * w, raise - lower, w, h);
     cam.updateMatrixWorld();
   }
 
