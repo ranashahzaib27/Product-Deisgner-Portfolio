@@ -834,7 +834,7 @@ const kyb: Project = {
     outcome: "A live site at thekyb.com where eight connected pages take a visitor from the first visit to a free account and back into the dashboard.",
   },
   name: "The KYB",
-  years: "",
+  years: "2023",
   discipline: "Web design",
   tags: ["Web"],
   color: "#1F2B17",

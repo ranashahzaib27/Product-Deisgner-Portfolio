@@ -1,9 +1,10 @@
 "use server";
 
 import { Resend } from "resend";
+import { contactEmail, type ContactAnswer } from "@/lib/contact-email";
 import { site } from "@/lib/site";
 
-export type ContactInput = { name: string; email: string; message: string; company?: string };
+export type ContactInput = { name: string; email: string; message: string; company?: string; brief?: ContactAnswer[] };
 
 export type ContactResult =
   | { ok: true }
@@ -19,6 +20,11 @@ export async function sendMessage(input: ContactInput): Promise<ContactResult> {
   const name = String(input.name ?? "").trim().slice(0, 120);
   const email = String(input.email ?? "").trim().slice(0, 200);
   const message = String(input.message ?? "").trim().slice(0, 5000);
+
+  const brief = (Array.isArray(input.brief) ? input.brief : []).slice(0, 5).map((b) => ({
+    question: String(b?.question ?? "").trim().slice(0, 200),
+    answer: String(b?.answer ?? "").trim().slice(0, 200),
+  }));
 
   // Honeypot: bots fill the hidden company field. Pretend it worked.
   if (input.company) return { ok: true };
@@ -37,7 +43,7 @@ export async function sendMessage(input: ContactInput): Promise<ContactResult> {
       to: process.env.CONTACT_TO_EMAIL ?? site.email,
       replyTo: email,
       subject: `New message from ${name}`,
-      text: `${message}\n\nFrom: ${name} <${email}>`,
+      ...contactEmail({ name, email, message, brief }),
     });
     if (error) return { ok: false, error: "send_failed" };
     return { ok: true };

@@ -101,10 +101,9 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
     setServerError(null);
     startTransition(async () => {
       // A static host (GitHub Pages) has no server, so the call itself can fail.
-      // The answers from the first two steps go at the top of the message
-      const brief = steps.map((st, i) => (picks[i] ? `${st.question} ${picks[i]}` : "")).filter(Boolean).join("\n");
-      const message = brief ? `${brief}\n\n${values.message}` : values.message;
-      const res: ContactResult = await sendMessage({ ...values, message, company: company.current?.value }).catch(
+      // The answers from the first two steps get their own rows in the email
+      const brief = steps.flatMap((st, i) => (picks[i] ? [{ question: st.question, answer: picks[i] }] : []));
+      const res: ContactResult = await sendMessage({ ...values, brief, company: company.current?.value }).catch(
         () => ({ ok: false, error: "send_failed" }) as const,
       );
       if (res.ok) setStatus("sent");
