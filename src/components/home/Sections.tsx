@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowChip } from "@/components/ui/ArrowChip";
 import { Reveal } from "@/components/ui/Reveal";
-import { featuredDecision, site } from "@/lib/site";
+import { featuredDecision } from "@/lib/site";
 import { Portrait } from "./Portrait";
 
 /* ---------------------------------------------------------------- */
@@ -62,36 +62,9 @@ export function About() {
               across our products.
             </p>
           </div>
-          <dl className="mt-8 grid gap-3 sm:grid-cols-3">
-            {[
-              { k: "Experience", v: "8+ years in design" },
-              { k: "Current role", v: "UI/UX Designer at Qorden AI" },
-              { k: "Availability", v: "Remote roles and contract work" },
-            ].map((f) => (
-              <div key={f.k} className="rounded-2xl border border-surface-3 p-4">
-                <dt className="caption-2 text-muted">{f.k}</dt>
-                <dd className="title-3 mt-1">{f.v}</dd>
-              </div>
-            ))}
-          </dl>
-          <ul className="mt-8 flex flex-wrap gap-2">
-            {site.socials.map((s) => (
-              <li key={s.label}>
-                <a
-                  href={s.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="body-5 inline-flex min-h-11 min-w-11 items-center justify-center rounded-full border border-surface-3 px-4 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3"
-                >
-                  {s.label}
-                  <span className="sr-only"> (opens in a new tab)</span>
-                </a>
-              </li>
-            ))}
-          </ul>
           <Link
             href="/#experience"
-            className="group body-5 mt-4 inline-flex min-h-11 items-center gap-2 rounded-full text-fg hover:underline"
+            className="group body-5 mt-6 inline-flex min-h-11 items-center gap-2 rounded-full text-fg hover:underline"
           >
             View my experience
             <ArrowChip />

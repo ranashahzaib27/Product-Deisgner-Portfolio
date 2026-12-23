@@ -1,9 +1,7 @@
 "use client";
 
 import { DownloadSimple } from "@phosphor-icons/react";
-import { useOpenContact } from "@/components/contact/ContactProvider";
 import { ArrowChip } from "@/components/ui/ArrowChip";
-import { MagneticButton } from "@/components/ui/MagneticButton";
 import { workHref } from "@/lib/links";
 import { site } from "@/lib/site";
 
@@ -29,16 +27,5 @@ export function ResumeActions({ className = "" }: { className?: string }) {
         <ArrowChip />
       </a>
     </div>
-  );
-}
-
-/** The closing link on the web resume: opens the contact form. */
-export function ResumeContact() {
-  const open = useOpenContact();
-  return (
-    <MagneticButton onClick={open}>
-      Ask me about a project
-      <ArrowChip tone="dark" />
-    </MagneticButton>
   );
 }

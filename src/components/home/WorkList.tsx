@@ -14,7 +14,7 @@ import { useMediaQuery, useReduced } from "@/lib/hooks";
 import { WorkShowcase } from "./WorkShowcase";
 import { projectHref, workHref } from "@/lib/links";
 import { ease, tLayout } from "@/lib/motion";
-import { cardOf, featured, getMedia, projects, type Project } from "@/lib/projects";
+import { cardOf, getMedia, homeWork, projects, type Project } from "@/lib/projects";
 
 /** Two groups say focus: the product case studies, then the websites and brand work. */
 const filters = ["All", "Product", "Other"] as const;
@@ -27,13 +27,13 @@ const inGroup = (p: Project, f: (typeof filters)[number]) =>
   f === "All" || (f === "Product" ? p.tags.includes("Product") : !p.tags.includes("Product"));
 
 type WorkListProps = {
-  /** Projects to show. The home page shows the featured few; the Work page shows them all. */
+  /** Projects to show. The home page shows a selection; the Work page shows them all. */
   items?: Project[];
   /** The Work page has its own page title, so the list heading is left out there. */
   page?: boolean;
 };
 
-export function WorkList({ items = featured, page = false }: WorkListProps) {
+export function WorkList({ items = homeWork, page = false }: WorkListProps) {
   const reduced = useReduced();
   const [filter, setFilter] = useState<(typeof filters)[number]>("All");
   // Only offer filters that have projects behind them
@@ -171,7 +171,7 @@ const numberWords = ["no", "one", "two", "three", "four", "five", "six", "seven"
 
 /** The close of the home list: one calm panel naming the projects that live on the Work page. */
 function MoreWork() {
-  const rest = projects.filter((p) => !featured.includes(p));
+  const rest = projects.filter((p) => !homeWork.includes(p));
   if (rest.length === 0) return null;
   const count = numberWords[projects.length] ?? String(projects.length);
   return (

@@ -11,27 +11,9 @@ export const resume = {
   summary: [
     "I have 8+ years of experience in graphic, UI and product design. I’ve worked on SaaS products since 2022. At Qorden AI, I design web and mobile tools for multilingual meetings, dubbing and call review.",
   ],
-  highlights: [
-    { value: "8+", label: "years of design experience" },
-    { value: "4", label: "products I design for at Qorden AI" },
-    { value: "3", label: "graphic designers on the team I managed" },
-    { value: "10+", label: "client products at Market Pro" },
-  ],
   languages: "Urdu (native), English (professional)",
   availability: "Full time, contract, freelance and remote",
 } as const;
-
-/** One line per project for the web resume, in the order the projects appear. */
-export const selectedWork: Record<string, string> = {
-  qordenate: "Speaking in a meeting by typing a message",
-  qsap: "Checking a flagged phrase against the recording",
-  dubbix: "Pricing a dub on mobile and editing dialogue on the web",
-  hofcrm: "Tracking documents and deadlines across visa cases",
-  marketpro: "Showing prospective clients relevant work first",
-  thekyb: "Checking country coverage before signing up",
-  "qorden-website": "Finding a product by name or industry",
-  iranzameen: "Carrying a Persian identity across menus and packaging",
-};
 
 export type Role = {
   role: string;

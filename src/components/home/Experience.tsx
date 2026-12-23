@@ -7,10 +7,10 @@ import { ArrowChip } from "@/components/ui/ArrowChip";
 import { Rolling } from "@/components/ui/Rolling";
 import { useReduced } from "@/lib/hooks";
 import { resumeHref } from "@/lib/links";
-import { education, experience, site } from "@/lib/site";
+import { experience, site } from "@/lib/site";
 
 /**
- * Roles in order, newest first, with education below.
+ * Roles in order, newest first. Education is on the resume page.
  *
  * As the roles scroll past, the column beside them holds still and keeps
  * count: the year the role started rolls like an odometer, "01 / 06" counts
@@ -149,17 +149,6 @@ export function Experience() {
               );
             })}
           </ol>
-
-          <h3 className="title-2 mt-16">Education</h3>
-          <ul className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {education.map((ed) => (
-              <li key={ed.title} className="rounded-3xl border border-surface-3 p-6">
-                <p className="caption-2 text-muted">{ed.years}</p>
-                <p className="title-3 mt-1">{ed.title}</p>
-                <p className="body-6 mt-1 text-muted">{ed.place}</p>
-              </li>
-            ))}
-          </ul>
         </div>
       </div>
     </section>

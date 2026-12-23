@@ -32,7 +32,7 @@ export function CaseStudy({ project: p }: { project: Project }) {
 
   const coverFrame = (
     <ParallaxFrame depth={10} className="relative aspect-[16/10] rounded-xl sm:rounded-lg">
-      <FitImage src={(p.heroShot ?? p.cover).src} alt={(p.heroShot ?? p.cover).alt} focus={(p.heroShot ?? p.cover).focus} priority sizes="(min-width: 1152px) 1120px, 100vw" />
+      <FitImage src={p.cover.src} alt={p.cover.alt} focus={p.cover.focus} priority sizes="(min-width: 1152px) 1120px, 100vw" />
     </ParallaxFrame>
   );
 

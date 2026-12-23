@@ -184,7 +184,6 @@ export type Project = {
   subtitle: string;
   cover: Shot;
   /** The real screen shown at the top of the case study. Cards keep the cover. */
-  heroShot?: Shot;
   meta: { label: string; value: string }[];
   sections: Section[];
   link?: { label: string; href: string };
@@ -471,7 +470,6 @@ const qsap: Project = {
   summary: "Speech analytics for contact centres: transcripts, QA scores, red flags and coaching in Arabic, English and Urdu.",
   subtitle: "A speech analytics platform that turns recorded calls into scores, red flags and coaching",
   cover: { src: qsapCover, alt: "The Qorden AI call quality and compliance dashboard on a laptop resting on blue silk" },
-  heroShot: { src: qsapTranscription, alt: "The QSAP transcription screen: a call transcript with highlighted phrases, agent scores and an audio timeline with coloured markers" },
   meta: [
     { label: "Role", value: "UI and UX designer, Qorden AI" },
     { label: "Service", value: "Web app design" },
@@ -1096,8 +1094,7 @@ const dubbixMobile: Project = {
       nav: "One form",
       title: "Five tools, one familiar form",
       blocks: [
-        { kind: "text", body: ["I used the same basic layout across the five tools. A creator names the project, chooses the relevant languages and adds the file. The options change with the task."] },
-        { kind: "shot", shot: { src: dubbixMobileHome, alt: "The Dubbix app home screen on a phone: project search, recent projects with processing status, tool tabs and a project file rendering", caption: "The home screen keeps recent projects and the credit balance beside the tools for starting a new job." } },
+        { kind: "text", body: ["I used the same basic layout across the five tools. A creator names the project, chooses the relevant languages and adds the file. The options change with the task.", "The home screen keeps recent projects and the credit balance beside the tools for starting a new job."] },
       ],
     },
     {
@@ -1139,14 +1136,6 @@ const dubbixMobile: Project = {
       blocks: [
         { kind: "shot", shot: { src: dubbixMobileSketch, natural: true, alt: "Pencil sketch of the Dubbix home screen on paper, with handwritten notes on the credits, the create project card, project status, tool chips, file progress and the tab bar, and two small layout options, a list only version crossed out and a cards plus list version circled, with a row of rough thumbnails of the screens around it, joined by arrows" } },
         { kind: "shot", shot: { src: dubbixMobileWireframe, natural: true, alt: "Grayscale wireframe of the Dubbix home screen with six numbered annotations: credits, create new project, recent project, tool switcher, file progress and tab bar" } },
-      ],
-    },
-    {
-      id: "back",
-      nav: "Dubbix",
-      title: "Back to Dubbix",
-      blocks: [
-        { kind: "links", items: [{ label: "Back to Dubbix", href: "/work/dubbix" }] },
       ],
     },
   ],
@@ -1239,14 +1228,6 @@ const dubbixWeb: Project = {
         { kind: "shot", shot: { src: dubbixWebSketch, natural: true, alt: "Ballpoint sketch of the Dubbix dubbing editor on lined notebook paper, with handwritten notes on the minutes tracker, language tabs, a voice for each speaker, editable lines, the preview, the generate button and the tool rail, with a row of rough thumbnails of the screens around it, joined by arrows" } },
       ],
     },
-    {
-      id: "back",
-      nav: "Dubbix",
-      title: "Back to Dubbix",
-      blocks: [
-        { kind: "links", items: [{ label: "Back to Dubbix", href: "/work/dubbix" }] },
-      ],
-    },
   ],
 };
 
@@ -1335,14 +1316,6 @@ const dubbixStudio: Project = {
         { kind: "shot", shot: { src: dubbixStudioWireframe, natural: true, alt: "Dark wireframe of the Dubbix Studio Ad Maker with six numbered annotations: step tracker, help in the header, inputs in order, large preview, results below and proceed next" } },
       ],
     },
-    {
-      id: "back",
-      nav: "Dubbix",
-      title: "Back to Dubbix",
-      blocks: [
-        { kind: "links", items: [{ label: "Back to Dubbix", href: "/work/dubbix" }] },
-      ],
-    },
   ],
 };
 
@@ -1359,8 +1332,11 @@ const bySlug = (slugs: string[]): Project[] =>
     return p;
   });
 
-/** The three shown on the home page, in this order. */
+/** The three to read first: the quick view, the hero card and the chat point here. */
 export const featured: Project[] = bySlug(["qordenate", "qsap", "dubbix"]);
+
+/** Selected work on the home page, in this order. The panel below the list names the rest. */
+export const homeWork: Project[] = bySlug(["qordenate", "qsap", "dubbix", "hofcrm", "thekyb"]);
 
 /** Every project on the Work page: the featured three, then the other five. */
 export const projects: Project[] = bySlug([
