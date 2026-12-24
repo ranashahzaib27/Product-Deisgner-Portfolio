@@ -6,8 +6,20 @@ import { useReduced } from "@/lib/hooks";
 import { useIntroDone } from "@/lib/intro";
 import { ease } from "@/lib/motion";
 
-/** The kinds of product I’ve designed, one at a time. */
-const owns = ["meeting apps", "video dubbing tools", "call review software", "case management software", "design systems"];
+/** What I’ve designed, one at a time: product work and visual work take turns. */
+const owns = [
+  "meeting apps",
+  "visual communication",
+  "video dubbing tools",
+  "presentations",
+  "call review software",
+  "marketing graphics",
+  "case management software",
+  "menus and stationery",
+  "design systems",
+  "campaign visuals",
+  "brand identities",
+];
 
 const phrase = "text-[clamp(1.25rem,6.6vw,1.5rem)] leading-tight font-semibold tracking-[-0.02em] lg:text-3xl lg:leading-tight";
 
@@ -83,7 +95,7 @@ export function HeroFlip() {
               onClick={() => choose(k)}
               aria-label={`Show ${o}`}
               aria-current={on || undefined}
-              className="group flex h-11 w-11 cursor-pointer items-start rounded-lg pt-1.5 pr-1.5"
+              className="group flex h-11 max-w-11 min-w-0 flex-1 cursor-pointer items-start rounded-lg pt-1.5 pr-1.5"
             >
               <span className="h-0.5 w-full overflow-hidden rounded-full bg-fg/25 transition-colors duration-300 group-hover:bg-fg/50">
                 {on && (
