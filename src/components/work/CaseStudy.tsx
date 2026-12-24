@@ -10,6 +10,7 @@ import { FitImage } from "@/components/ui/FitImage";
 import { CaseClip } from "./CaseClip";
 import { DubbixTiers } from "./DubbixTiers";
 import { Hotspots } from "./Hotspots";
+import { WorkDemo } from "./demos";
 import { ParallaxFrame } from "@/components/ui/Parallax";
 import { SiteBrowser } from "./SiteBrowser";
 import { ProgressNav } from "./ProgressNav";
@@ -484,6 +485,9 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
           {b.caption && <p className="caption-2 mt-8 text-muted">{b.caption}</p>}
         </div>
       );
+
+    case "demo":
+      return <WorkDemo name={b.name} />;
 
     case "swatches":
       return (

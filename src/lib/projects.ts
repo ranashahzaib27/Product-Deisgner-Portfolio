@@ -185,6 +185,8 @@ export type Block =
   /** A row of shots, each shown whole at its own shape, such as phone screens */
   | { kind: "gallery"; shots: Shot[] }
   | { kind: "swatches"; items: { hex: string; name: string }[] }
+  /** A small playable copy of one design decision */
+  | { kind: "demo"; name: "deal-risk" | "dub-cost" | "call-moments" }
   | { kind: "tiers" }
   | { kind: "clip"; clip: Clip }
   /** The VoiceBridge demo: write a message, then send it in chat or have it spoken */
@@ -749,6 +751,7 @@ const qsap: Project = {
       title: "Why the words and the recording share a colour",
       blocks: [
         { kind: "text", body: ["A transcript tells you what was said. The recording tells you how. Moving between them usually means remembering a timestamp.", "I used the same colour for a phrase in the transcript and its marker on the audio timeline, so the reviewer can go from the words to the sound and back."] },
+        { kind: "demo", name: "call-moments" },
         { kind: "shot", shot: { src: qsapColourWords, natural: true, alt: "A customer line from the transcript, with one phrase in orange and another in green", caption: "In the transcript: the phrase in orange and green." } },
         { kind: "shot", shot: { src: qsapColourTimeline, natural: true, alt: "The audio timeline of the same call, with markers in red, orange and green above the progress bar", caption: "On the timeline: markers in the same colours, where the phrases were said." } },
       ],
@@ -931,6 +934,7 @@ const hofcrm: Project = {
       title: "Why days alone can be misleading",
       blocks: [
         { kind: "text", body: ["Two cases might have spent the same number of days in their current stage. One could have plenty of time left while the other is already overdue.", "So I grouped cases by risk and added a bar showing how much of the time allowed for that stage had passed."] },
+        { kind: "demo", name: "deal-risk" },
         { kind: "shot", shot: { src: hofRiskBar, alt: "The Deal Risk Monitor: a red banner, counts of breached, at risk and on track cases, and one case whose bar is full and marked Breached", notes: [{ x: 71.5, y: 18.5, title: "Say why it matters", body: "One sentence explains the screen: these cases are near or past their stage window." }, { x: 9.5, y: 37, title: "Three counts, one decision", body: "Breached, at risk and on track tell a manager where to look first." }, { x: 44, y: 95, title: "Time as a bar", body: "72 hours used against 24 allowed fills the bar, so this case can’t be missed." }] } },
       ],
     },
@@ -1652,6 +1656,7 @@ const dubbixMobile: Project = {
       title: "Why I kept a step that adds a tap",
       blocks: [
         { kind: "text", body: ["The confirmation screen adds a tap to every job. Leaving it out would have been faster: the form could start the dub by itself.", "I thought it was worth keeping because it’s the last point where someone can change their mind without spending anything."] },
+        { kind: "demo", name: "dub-cost" },
         { kind: "shot", shot: { src: dubbixMobileFlow, natural: true, alt: "Seven phone screens in a row, numbered one to seven: sign in, tell us about you, home, project details, add the video, confirm credits, and preview and export", caption: "Step six is the extra tap: the price, before the credits are spent." } },
       ],
     },
