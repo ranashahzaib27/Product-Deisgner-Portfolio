@@ -291,6 +291,21 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
         </div>
       );
 
+    case "testimonial":
+      return (
+        <figure className="rounded-3xl border border-surface-3 bg-surface-1 p-6 sm:p-10">
+          <Quotes size={32} weight="fill" aria-hidden />
+          <blockquote className="mt-4 max-w-[680px] space-y-4">
+            <p className="heading-6 sm:heading-5 text-pretty">{b.lead}</p>
+            {b.rest && <p className="body-3 text-muted">{b.rest}</p>}
+          </blockquote>
+          <figcaption className="mt-6 border-t border-surface-3 pt-4">
+            <p className="title-3">{b.name}</p>
+            <p className="caption-2 text-muted">{b.role}</p>
+          </figcaption>
+        </figure>
+      );
+
     case "shot":
       if (b.shot.notes?.length)
         return (

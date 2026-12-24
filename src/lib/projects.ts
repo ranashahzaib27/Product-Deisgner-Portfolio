@@ -147,6 +147,8 @@ export type Block =
   | { kind: "steps"; title?: string; items: Item[] }
   | { kind: "list"; title?: string; items: string[] }
   | { kind: "quotes"; title?: string; items: string[] }
+  /** One person's words, exactly as they wrote them. The lead is set large; both are whole sentences. */
+  | { kind: "testimonial"; lead: string; rest?: string; name: string; role: string }
   | { kind: "shot"; shot: Shot }
   | { kind: "pair"; shots: [Shot, Shot] }
   /** A row of shots, each shown whole at its own shape, such as phone screens */
@@ -390,6 +392,13 @@ const qordenate: Project = {
       title: "My role",
       blocks: [
         { kind: "text", body: ["I designed the meeting interface and the product website. In the meeting room, I worked on language selection, captions, chat and VoiceBridge, the feature that lets someone speak by typing."] },
+        {
+          kind: "testimonial",
+          lead: "His work helped create a more consistent, intuitive, and user-friendly experience across platforms, making the product easier to navigate and understand.",
+          rest: "His attention to detail and ability to translate product requirements into practical design solutions made a valuable contribution to the project.",
+          name: "Mohsin Ali",
+          role: "Senior App Developer, Qordenate",
+        },
       ],
     },
     {
