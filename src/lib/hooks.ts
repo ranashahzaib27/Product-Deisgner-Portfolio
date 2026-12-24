@@ -39,6 +39,22 @@ export function useRichMotion() {
   return fine && !reduced;
 }
 
+type Connection = EventTarget & { saveData?: boolean };
+const connection = () => (navigator as Navigator & { connection?: Connection }).connection;
+
+/** True when the browser's data saver is on, where the browser can say so. */
+export function useSaveData() {
+  return useSyncExternalStore(
+    (onChange) => {
+      const c = connection();
+      c?.addEventListener?.("change", onChange);
+      return () => c?.removeEventListener?.("change", onChange);
+    },
+    () => connection()?.saveData === true,
+    () => false,
+  );
+}
+
 export function useMediaQuery(query: string) {
   return useMedia(query);
 }

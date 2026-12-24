@@ -6,7 +6,8 @@ import { Pause, Play } from "@phosphor-icons/react";
 import { useEffect, useRef, useState } from "react";
 import { ParallaxFrame } from "@/components/ui/Parallax";
 import { FitImage } from "@/components/ui/FitImage";
-import { useReduced } from "@/lib/hooks";
+import { CoverClip } from "@/components/work/CoverClip";
+import { useReduced, useSaveData } from "@/lib/hooks";
 import type { Slide } from "@/lib/projects";
 
 /** Seconds each slide stays in view while the story plays. */
@@ -18,6 +19,7 @@ const HOLD = 3.6;
  * the slide at the foot. It plays only while the card is on screen. A mouse
  * across the frame picks a slide and holds it; leaving lets the story go on.
  * With reduced motion it stays on the cover and only the mouse moves it.
+ * A cover with a clip plays one loop of it before the story moves on.
  */
 export function ProjectMedia({
   slides,
@@ -35,6 +37,7 @@ export function ProjectMedia({
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const reduced = useReduced();
+  const saveData = useSaveData();
   const [i, setI] = useState(0);
   const [inView, setInView] = useState(false);
   const [held, setHeld] = useState(false);
@@ -80,6 +83,7 @@ export function ProjectMedia({
             {(n === 0 || woke) && (
               <FitImage src={s.shot.src} alt={n === 0 ? s.shot.alt : ""} focus={s.shot.focus} sizes={sizes} priority={priority && n === 0} />
             )}
+            {s.clip && <CoverClip clip={s.clip} play={n === i && inView && !stopped} focus={s.shot.focus} />}
           </div>
         ))}
       </ParallaxFrame>
@@ -87,6 +91,7 @@ export function ProjectMedia({
 
   const next = () => setI((n) => (n + 1) % slides.length);
   const slide = slides[i] ?? slides[0];
+  const hold = slide?.clip && !saveData ? slide.clip.seconds : HOLD;
 
   return (
     <div
@@ -117,7 +122,7 @@ export function ProjectMedia({
                   className="block h-full origin-left rounded-full bg-pure-white"
                   initial={{ scaleX: 0 }}
                   animate={{ scaleX: 1 }}
-                  transition={{ duration: HOLD, ease: "linear" }}
+                  transition={{ duration: hold, ease: "linear" }}
                   onAnimationComplete={next}
                 />
               ) : (

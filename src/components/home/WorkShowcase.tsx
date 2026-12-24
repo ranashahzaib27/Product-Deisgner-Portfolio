@@ -5,12 +5,14 @@ import { ProjectTags } from "@/components/ui/ProjectTags";
 import Image from "next/image";
 import Link from "next/link";
 import { ProjectBadge } from "@/components/ui/ProjectBadge";
+import { Pause, Play } from "@phosphor-icons/react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useLenis } from "@/components/layout/SmoothScroll";
 import { ArrowChip } from "@/components/ui/ArrowChip";
+import { CoverClip } from "@/components/work/CoverClip";
 import { MascotSticker } from "@/components/ui/MascotSticker";
 import { gsap, SCRUB } from "@/lib/gsap";
-import { useRichMotion } from "@/lib/hooks";
+import { useRichMotion, useSaveData } from "@/lib/hooks";
 import { projectHref } from "@/lib/links";
 import { ease } from "@/lib/motion";
 import { cardOf, type Project } from "@/lib/projects";
@@ -44,6 +46,19 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
   const [active, setActive] = useState(0);
   const lenis = useLenis();
   const rich = useRichMotion();
+  const saveData = useSaveData();
+  const [inView, setInView] = useState(false);
+  // The reader's own stop, from the pause button; stays until they press play
+  const [stopped, setStopped] = useState(false);
+
+  // Moving covers play only while the stage is on screen
+  useEffect(() => {
+    const el = stage.current;
+    if (!el) return;
+    const io = new IntersectionObserver(([e]) => setInView(e.isIntersecting), { threshold: 0.35 });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []);
 
   useLayoutEffect(() => {
     const ctx = gsap.context((self) => {
@@ -231,6 +246,7 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
                   <div key={q.slug} data-cover className="absolute inset-0 overflow-hidden rounded-3xl bg-surface-1 will-change-transform" style={{ zIndex: n + 1 + i }}>
                     <div data-picture className="relative size-full">
                       <CoverImage project={q} />
+                      {q.clip && <CoverClip clip={q.clip} play={i === active && inView && !stopped} focus={q.cover.focus} />}
                     </div>
                     <span data-dim className="absolute inset-0 bg-pure-black opacity-0" />
                   </div>
@@ -242,6 +258,18 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
                   {String(active + 1).padStart(2, "0")} / {String(n).padStart(2, "0")}
                 </span>
               </Link>
+              {p.clip && !saveData && (
+                <button
+                  type="button"
+                  onClick={() => setStopped((v) => !v)}
+                  aria-label={stopped ? "Play the moving cover" : "Pause the moving cover"}
+                  className="m-press absolute top-1 right-1 z-20 grid size-11 place-items-center"
+                >
+                  <span className="grid size-7 place-items-center rounded-full bg-pure-black/60 text-pure-white backdrop-blur-md">
+                    {stopped ? <Play size={12} weight="fill" aria-hidden /> : <Pause size={12} weight="fill" aria-hidden />}
+                  </span>
+                </button>
+              )}
             </div>
           </div>
         </div>

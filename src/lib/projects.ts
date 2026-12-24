@@ -124,6 +124,18 @@ export type Shot = {
   caption?: string;
 };
 
+/** A silent loop of the product in use, played over the cover on project cards. Paths are in /public. */
+export type Clip = {
+  /** 1440 by 900, for laptops */
+  wide: string;
+  /** 960 by 600, for phones */
+  small: string;
+  /** Length of one loop */
+  seconds: number;
+  /** What the clip shows, as the label on the card */
+  caption: string;
+};
+
 /** A block inside a case study section. Sections render their blocks in order. */
 export type Block =
   | { kind: "text"; body: string[] }
@@ -183,6 +195,8 @@ export type Project = {
   summary: string;
   subtitle: string;
   cover: Shot;
+  /** Plays over the cover on cards. The still cover stays the poster and the social image. */
+  clip?: Clip;
   /** The real screen shown at the top of the case study. Cards keep the cover. */
   meta: { label: string; value: string }[];
   sections: Section[];
@@ -244,6 +258,7 @@ const dubbix: Project = {
   summary: "AI video dubbing in 100+ languages, for creators on mobile and teams on the web.",
   subtitle: "An AI video dubbing and creative production platform",
   cover: { src: dubbixCover, alt: "Dubbix on a laptop and a phone resting on dark rock under a purple glow: the web app home on the laptop and the mobile app home on the phone" },
+  clip: { wide: "/videos/covers/dubbix-wide.mp4", small: "/videos/covers/dubbix-small.mp4", seconds: 8.4, caption: "Web editor" },
   meta: [
     { label: "Role", value: "UX designer, UI designer" },
     { label: "Service", value: "iOS and Android apps, web app" },
@@ -346,6 +361,7 @@ const qordenate: Project = {
   summary: "A video meeting platform with real time AI translation built in from the ground up, for teams who do not all speak the same language.",
   subtitle: "A meeting where everyone is actually in the meeting",
   cover: { src: qordenateCover, alt: "Qordenate on a laptop and two phones among navy blocks with a teal glow: the web home on the laptop, the mobile home and a mobile call on the phones" },
+  clip: { wide: "/videos/covers/qordenate-wide.mp4", small: "/videos/covers/qordenate-small.mp4", seconds: 8, caption: "VoiceBridge" },
   meta: [
     { label: "Role", value: "Product designer, web designer" },
     { label: "Service", value: "App design, web design" },
@@ -1360,11 +1376,11 @@ export const cardOf = (p: Project): Card =>
 export const getProject = (slug: string) => caseStudies.find((p) => p.slug === slug);
 
 /** A card slide: a screen plus a short factual label, the cover's discipline or the section it comes from. */
-export type Slide = { shot: Shot; caption: string };
+export type Slide = { shot: Shot; caption: string; clip?: Clip };
 
 /** The cover plus every cropped screenshot in the case study, for card media. */
 export const getMedia = (p: Project, max = 4): Slide[] => {
-  const slides: Slide[] = [{ shot: p.cover, caption: p.platforms[0] ?? p.discipline }];
+  const slides: Slide[] = [{ shot: p.cover, caption: p.clip?.caption ?? p.platforms[0] ?? p.discipline, clip: p.clip }];
   for (const sec of p.sections)
     for (const b of sec.blocks) {
       if (b.kind === "shot" && !b.shot.natural) slides.push({ shot: b.shot, caption: sec.nav });
