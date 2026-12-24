@@ -136,6 +136,8 @@ export type Block =
   /** A row of shots, each shown whole at its own shape, such as phone screens */
   | { kind: "gallery"; shots: Shot[] }
   | { kind: "swatches"; items: { hex: string; name: string }[] }
+  /** A small playable copy of one design decision */
+  | { kind: "demo"; name: "deal-risk" | "dub-cost" | "call-moments" }
   | { kind: "tiers" }
   /** Cards that link to other case studies, by slug */
   | { kind: "related"; slugs: string[] }
@@ -514,6 +516,7 @@ const qsap: Project = {
       title: "Finding the right few seconds",
       blocks: [
         { kind: "text", body: ["I used the same colour for a phrase in the transcript and its marker on the audio timeline. The reviewer can move between the words and the recording without having to remember a timestamp."] },
+        { kind: "demo", name: "call-moments" },
         { kind: "shot", shot: { src: qsapTranscription, alt: "The QSAP transcription screen: a call transcript with highlighted phrases, agent scores and an audio timeline with coloured markers", caption: "The highlighted words and the matching timeline marker point to the same part of the call." } },
       ],
     },
@@ -649,6 +652,7 @@ const hofcrm: Project = {
       title: "Why days alone can be misleading",
       blocks: [
         { kind: "text", body: ["Two cases might have spent the same number of days in their current stage. One could have plenty of time left while the other is already overdue.", "I grouped cases by risk and added a bar showing how much of the time allowed for that stage had passed."] },
+        { kind: "demo", name: "deal-risk" },
         { kind: "shot", shot: {
             src: hof1,
             alt: "Deal risk monitor with counts of breached, at risk and on track cases and a table of cases with their SLA progress",
@@ -1103,6 +1107,7 @@ const dubbixMobile: Project = {
       title: "Why I kept the confirmation step",
       blocks: [
         { kind: "text", body: ["The header shows the credits left in the account. The confirmation screen shows the price of this particular dub, with and without lip sync.", "That adds a tap to every job. I thought it was worth keeping because it’s the last point where someone can change their mind without spending anything."] },
+        { kind: "demo", name: "dub-cost" },
         { kind: "shot", shot: {
             src: dubbixMobileFlow,
             natural: true,
