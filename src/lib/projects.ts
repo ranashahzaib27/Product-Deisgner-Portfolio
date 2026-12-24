@@ -83,6 +83,8 @@ import hofSignIn from "@/assets/images/hof-sign-in.webp";
 import hofReports from "@/assets/images/hof-reports.webp";
 import hofUserFlow from "@/assets/images/hof-user-flow.webp";
 import hofScreenMap from "@/assets/images/hof-screen-map.webp";
+import qordenateClip from "@/assets/images/qordenate-clip.webp";
+import dubbixClip from "@/assets/images/dubbix-clip.webp";
 import qordenateScreenMap from "@/assets/images/qordenate-screen-map.webp";
 import dubbixMobileScreenMap from "@/assets/images/dubbix-mobile-screen-map.webp";
 import dubbixWebScreenMap from "@/assets/images/dubbix-web-screen-map.webp";
@@ -122,17 +124,19 @@ export type Shot = {
   focus?: string;
   /** A short line shown under the image in a case study */
   caption?: string;
+  /** Never trimmed, for a picture with a head close to its top edge. It stays still in a case study and sits inside the frame on a card. */
+  whole?: boolean;
 };
 
-/** A silent loop of the product in use, played over the cover on project cards. Paths are in /public. */
+/** A silent loop of the product in use, shown inside a case study. Video paths are in /public. */
 export type Clip = {
   /** 1440 by 900, for laptops */
   wide: string;
   /** 960 by 600, for phones */
   small: string;
-  /** Length of one loop */
-  seconds: number;
-  /** What the clip shows, as the label on the card */
+  /** One frame of the clip, shown until it plays */
+  still: StaticImageData;
+  alt: string;
   caption: string;
 };
 
@@ -149,6 +153,9 @@ export type Block =
   | { kind: "gallery"; shots: Shot[] }
   | { kind: "swatches"; items: { hex: string; name: string }[] }
   | { kind: "tiers" }
+  | { kind: "clip"; clip: Clip }
+  /** The VoiceBridge demo: write a message, then send it in chat or have it spoken */
+  | { kind: "voicebridge" }
   /** Cards that link to other case studies, by slug */
   | { kind: "related"; slugs: string[] }
   /** A row of links to other pages, such as the product deep dives */
@@ -195,8 +202,6 @@ export type Project = {
   summary: string;
   subtitle: string;
   cover: Shot;
-  /** Plays over the cover on cards. The still cover stays the poster and the social image. */
-  clip?: Clip;
   /** The real screen shown at the top of the case study. Cards keep the cover. */
   meta: { label: string; value: string }[];
   sections: Section[];
@@ -258,7 +263,6 @@ const dubbix: Project = {
   summary: "AI video dubbing in 100+ languages, for creators on mobile and teams on the web.",
   subtitle: "An AI video dubbing and creative production platform",
   cover: { src: dubbixCover, alt: "Dubbix on a laptop and a phone resting on dark rock under a purple glow: the web app home on the laptop and the mobile app home on the phone" },
-  clip: { wide: "/videos/covers/dubbix-wide.mp4", small: "/videos/covers/dubbix-small.mp4", seconds: 8.4, caption: "Web editor" },
   meta: [
     { label: "Role", value: "UX designer, UI designer" },
     { label: "Service", value: "iOS and Android apps, web app" },
@@ -290,6 +294,16 @@ const dubbix: Project = {
       title: "Who’s speaking here?",
       blocks: [
         { kind: "text", body: ["I grouped the translated lines by speaker. An editor can see who’s talking in the video while choosing the voice for that part."] },
+        {
+          kind: "clip",
+          clip: {
+            wide: "/videos/clips/dubbix-wide.mp4",
+            small: "/videos/clips/dubbix-small.mp4",
+            still: dubbixClip,
+            alt: "The Dubbix web editor: Spanish lines grouped under three speakers on the left, the video and a Generate button on the right",
+            caption: "An editor corrects one word in a speaker’s line, then plays it back.",
+          },
+        },
         { kind: "shot", shot: {
             src: dubbixWebScreens,
             natural: true,
@@ -361,7 +375,6 @@ const qordenate: Project = {
   summary: "A video meeting platform with real time AI translation built in from the ground up, for teams who do not all speak the same language.",
   subtitle: "A meeting where everyone is actually in the meeting",
   cover: { src: qordenateCover, alt: "Qordenate on a laptop and two phones among navy blocks with a teal glow: the web home on the laptop, the mobile home and a mobile call on the phones" },
-  clip: { wide: "/videos/covers/qordenate-wide.mp4", small: "/videos/covers/qordenate-small.mp4", seconds: 8, caption: "VoiceBridge" },
   meta: [
     { label: "Role", value: "Product designer, web designer" },
     { label: "Service", value: "App design, web design" },
@@ -386,7 +399,7 @@ const qordenate: Project = {
       blocks: [
         { kind: "text", body: ["If I choose Spanish when I join a meeting, what happens to everyone listening in English?", "Each person chooses their own language. I carried that preference through to speech, captions, chat and the meeting recap. My colleagues can follow the conversation in English while I follow it in Spanish."] },
         { kind: "shot", shot: { src: qordenateWireframe, natural: true, alt: "Low fidelity wireframe of the Qordenate meeting screen with six yellow sticky notes: translation label, live captions, multilingual chat, VoiceBridge, one grid and smart recap", caption: "The language label sits with the speaker. Captions run beneath the video tiles." } },
-        { kind: "pair", shots: [{ src: qordenateTranslate, alt: "Participants speaking in French and other languages, with a language list of Arabic, French, Portuguese, Hindi, Italian, Spanish, English, Russian and Japanese" }, { src: qordenateCaptions, alt: "A live captions panel showing the same sentence in Arabic, German and French" }] },
+        { kind: "pair", shots: [{ src: qordenateTranslate, whole: true, alt: "Participants speaking in French and other languages, with a language list of Arabic, French, Portuguese, Hindi, Italian, Spanish, English, Russian and Japanese" }, { src: qordenateCaptions, whole: true, alt: "A live captions panel showing the same sentence in Arabic, German and French" }] },
       ],
     },
     {
@@ -395,8 +408,19 @@ const qordenate: Project = {
       title: "A message the whole room can hear",
       blocks: [
         { kind: "text", body: ["With VoiceBridge, a guest can type a question and have it read aloud in each listener’s language. The same guest might also want to send a link quietly in the chat.", "That made the distinction between sending and speaking important. I kept both options in the chat panel, where the guest can choose whether the room will hear the message."] },
-        { kind: "shot", shot: { src: qordenateVoicebridge, alt: "The VoiceBridge panel inviting a participant, in Spanish, to tap the microphone or type to translate", caption: "A guest can send the message as text or have VoiceBridge read it aloud." } },
-        { kind: "shot", shot: { src: qordenateChat, alt: "Private chat messages translated between Arabic and English" } },
+        {
+          kind: "clip",
+          clip: {
+            wide: "/videos/clips/qordenate-wide.mp4",
+            small: "/videos/clips/qordenate-small.mp4",
+            still: qordenateClip,
+            alt: "A guest’s typed message, Can you say that again?, with their mic off. Below it, two people hear it in French and in Japanese.",
+            caption: "A guest types with the mic off, and two people hear it in French and Japanese.",
+          },
+        },
+        { kind: "voicebridge" },
+        { kind: "shot", shot: { src: qordenateVoicebridge, whole: true, alt: "The VoiceBridge panel inviting a participant, in Spanish, to tap the microphone or type to translate", caption: "A guest can send the message as text or have VoiceBridge read it aloud." } },
+        { kind: "shot", shot: { src: qordenateChat, whole: true, alt: "Private chat messages translated between Arabic and English" } },
       ],
     },
     {
@@ -422,7 +446,7 @@ const qordenate: Project = {
               { x: 13.7, y: 77, title: "VoiceBridge in the flow", body: "When someone types instead of speaking, everyone sees it arrive as speech in the meeting, not in a separate tool." },
             ],
           } },
-        { kind: "pair", shots: [{ src: qordenateRecap, alt: "A meeting summary card in Arabic and English" }, { src: qordenatePodcast, alt: "A podcast recording in the browser with two guests on screen" }] },
+        { kind: "pair", shots: [{ src: qordenateRecap, whole: true, alt: "A meeting summary card in Arabic and English" }, { src: qordenatePodcast, whole: true, alt: "A podcast recording in the browser with two guests on screen" }] },
       ],
     },
     {
@@ -1376,11 +1400,11 @@ export const cardOf = (p: Project): Card =>
 export const getProject = (slug: string) => caseStudies.find((p) => p.slug === slug);
 
 /** A card slide: a screen plus a short factual label, the cover's discipline or the section it comes from. */
-export type Slide = { shot: Shot; caption: string; clip?: Clip };
+export type Slide = { shot: Shot; caption: string };
 
 /** The cover plus every cropped screenshot in the case study, for card media. */
 export const getMedia = (p: Project, max = 4): Slide[] => {
-  const slides: Slide[] = [{ shot: p.cover, caption: p.clip?.caption ?? p.platforms[0] ?? p.discipline, clip: p.clip }];
+  const slides: Slide[] = [{ shot: p.cover, caption: p.platforms[0] ?? p.discipline }];
   for (const sec of p.sections)
     for (const b of sec.blocks) {
       if (b.kind === "shot" && !b.shot.natural) slides.push({ shot: b.shot, caption: sec.nav });

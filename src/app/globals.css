@@ -545,3 +545,22 @@ html.theme-switching::view-transition-new(root) {
     transform: scaleX(0);
   }
 }
+
+/* Sound bars on a tile while VoiceBridge speaks in the Qordenate demo */
+@keyframes voice-bar {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+.voice-bar {
+  animation: voice-bar 0.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .voice-bar {
+    animation: none;
+  }
+}

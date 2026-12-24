@@ -1,18 +1,20 @@
-import Image, { type StaticImageData } from "next/image";
+import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Quotes } from "@phosphor-icons/react/ssr";
 import { Fill } from "@/components/ui/Fill";
 import { Reveal } from "@/components/ui/Reveal";
-import { cardOf, getNextProject, getProject, type Block, type Project, type Section } from "@/lib/projects";
+import { cardOf, getNextProject, getProject, type Block, type Project, type Section, type Shot } from "@/lib/projects";
 import { projectHref } from "@/lib/links";
 import { FitImage } from "@/components/ui/FitImage";
+import { CaseClip } from "./CaseClip";
 import { DubbixTiers } from "./DubbixTiers";
 import { Hotspots } from "./Hotspots";
 import { ParallaxFrame } from "@/components/ui/Parallax";
 import { SiteBrowser } from "./SiteBrowser";
 import { ProgressNav } from "./ProgressNav";
 import { ThemeSweep } from "./ThemeSweep";
+import { VoiceBridgeDemo } from "./VoiceBridgeDemo";
 
 export function CaseStudy({ project: p }: { project: Project }) {
   const light = p.onColor === "light";
@@ -331,7 +333,14 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
         );
       return (
         <figure>
-          <DriftShot src={b.shot.src} alt={b.shot.alt} depth={6} sizes="(min-width: 1152px) 880px, 100vw" className="aspect-[16/10] rounded-3xl" />
+          {/* The frame takes the picture's own shape, so nothing is trimmed to fit it */}
+          <DriftShot
+            shot={b.shot}
+            depth={6}
+            sizes="(min-width: 1152px) 880px, 100vw"
+            className="rounded-3xl"
+            ratio={b.shot.src.width / b.shot.src.height}
+          />
           {b.shot.caption && <figcaption className="caption-2 mt-3 text-muted">{b.shot.caption}</figcaption>}
         </figure>
       );
@@ -344,7 +353,7 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
         <div className="grid gap-3 sm:grid-cols-2">
           {b.shots.map((s) => (
             <figure key={s.alt}>
-              <DriftShot src={s.src} alt={s.alt} depth={6} sizes="(min-width: 1152px) 440px, (min-width: 640px) 50vw, 100vw" className="aspect-[4/3] rounded-3xl" />
+              <DriftShot shot={s} depth={6} sizes="(min-width: 1152px) 440px, (min-width: 640px) 50vw, 100vw" className="rounded-3xl" ratio={4 / 3} />
             </figure>
           ))}
         </div>
@@ -385,6 +394,12 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
 
     case "tiers":
       return <DubbixTiers color={p.color} />;
+
+    case "clip":
+      return <CaseClip clip={b.clip} />;
+
+    case "voicebridge":
+      return <VoiceBridgeDemo />;
 
     case "links":
       return (
@@ -443,15 +458,22 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
 
 /**
  * A screen that drifts inside its frame. Diagrams never come through here,
- * and a phone shown whole stays still, since the drift would crop it.
+ * and a phone or a picture marked whole stays still, since the drift would
+ * trim its edges.
  */
-function DriftShot({ src, alt, sizes, depth, className }: { src: StaticImageData; alt: string; sizes: string; depth: number; className: string }) {
-  const image = <FitImage src={src} alt={alt} sizes={sizes} />;
+function DriftShot({ shot, sizes, depth, className, ratio }: { shot: Shot; sizes: string; depth: number; className: string; ratio: number }) {
+  const { src, alt } = shot;
   const box = `relative overflow-hidden bg-surface-1 ${className}`;
-  if (src.height > src.width) return <div className={box}>{image}</div>;
+  const image = <FitImage src={src} alt={alt} sizes={sizes} />;
   return (
-    <ParallaxFrame depth={depth} className={box}>
-      {image}
-    </ParallaxFrame>
+    <div className={box} style={{ aspectRatio: ratio }}>
+      {shot.whole || src.height > src.width ? (
+        image
+      ) : (
+        <ParallaxFrame depth={depth} className="size-full">
+          {image}
+        </ParallaxFrame>
+      )}
+    </div>
   );
 }

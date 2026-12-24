@@ -46,3 +46,4 @@ Missing facts are shown on the page as dashed `{{placeholder}}` marks, never inv
 
 Animated counter adapted from React Bits CountUp (MIT). Geist is bundled for the social card
 under the SIL Open Font License (`src/assets/fonts/OFL-LICENSE.txt`).
+The VoiceBridge clips in `public/audio/voicebridge` were generated with Supertonic 3 by Supertone (OpenRAIL-M).
