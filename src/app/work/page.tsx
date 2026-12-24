@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { WorkList } from "@/components/home/WorkList";
 import { Page } from "@/components/layout/Page";
+import { AiExperiments } from "@/components/work/AiExperiments";
+import { QuickTour } from "@/components/work/QuickTour";
 import Link from "next/link";
 import { ArrowChip } from "@/components/ui/ArrowChip";
 import { projects } from "@/lib/projects";
@@ -24,6 +26,8 @@ export default function WorkPage() {
         </p>
       </div>
       <WorkList items={projects} page />
+      <QuickTour />
+      <AiExperiments />
 
       <section aria-labelledby="details-title" className="mx-auto max-w-6xl px-6 pb-24">
         <Link

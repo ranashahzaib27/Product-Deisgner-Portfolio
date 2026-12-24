@@ -9,6 +9,7 @@ import { projectHref } from "@/lib/links";
 import { FitImage } from "@/components/ui/FitImage";
 import { DubbixTiers } from "./DubbixTiers";
 import { Hotspots } from "./Hotspots";
+import { WorkDemo } from "./demos";
 import { ParallaxFrame } from "@/components/ui/Parallax";
 import { SiteBrowser } from "./SiteBrowser";
 import { ProgressNav } from "./ProgressNav";
@@ -366,6 +367,9 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
           ))}
         </div>
       );
+
+    case "demo":
+      return <WorkDemo name={b.name} />;
 
     case "swatches":
       return (
