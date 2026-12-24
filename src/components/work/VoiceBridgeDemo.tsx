@@ -25,7 +25,7 @@ import {
 
 type Result = { n: number; mode: Mode; text: string; from: Lang; sample?: Sample };
 /** A translation of the visitor's own words: still coming, done or not possible */
-type Translation = { state: "working" | "done" | "failed"; text: string };
+type Translation = { state: "working" | "done" | "failed" | "ask"; text: string };
 
 const keyOf = (text: string, from: Lang, to: Lang) => `${from}>${to}>${text}`;
 
@@ -81,7 +81,8 @@ export function VoiceBridgeDemo() {
     save({ state: "working", text: "" });
     translate(text, from, to).then(
       (done) => save({ state: "done", text: done }),
-      () => save({ state: "failed", text: "" }),
+      // The browser fetches one new language per press, so the next one needs a press of its own
+      (e: unknown) => save({ state: (e as Error)?.name === "NotAllowedError" ? "ask" : "failed", text: "" }),
     );
   };
 
@@ -416,7 +417,7 @@ function ListenerTile({
               className="caption-4 inline-flex min-h-11 items-center gap-1.5 rounded-full border border-[#7f9bc8] px-3.5 text-pure-white hover:bg-pure-white/10"
             >
               <Translate size={14} aria-hidden />
-              {translation ? `Try ${language} again` : `Translate into ${language}`}
+              {translation?.state === "failed" ? `Try ${language} again` : `Translate into ${language}`}
             </button>
           ) : (
             <p className="caption-2 rounded-lg border border-dashed border-[#7f9bc8] px-3 py-2.5 text-[#d9e9ff]">Your words in {language}</p>

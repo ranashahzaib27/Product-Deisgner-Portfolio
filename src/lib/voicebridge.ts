@@ -147,7 +147,10 @@ export function translate(text: string, from: Lang, to: Lang): Promise<string> {
     ready.set(pair, translator);
     translator.catch(() => ready.delete(pair));
   }
-  return translator.then((t) => t.translate(text));
+  const words = translator.then((t) => t.translate(text));
+  // Some browsers have the translator but never manage to fetch the language
+  const tooLong = new Promise<never>((_, reject) => setTimeout(() => reject(new Error("The translation took too long")), 60_000));
+  return Promise.race([words, tooLong]);
 }
 
 /* ------------------------------------------------------------------ */
