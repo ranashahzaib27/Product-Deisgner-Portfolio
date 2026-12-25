@@ -4,7 +4,7 @@ import { ViewTransition } from "react";
 import { ArrowLeft, ArrowRight, ArrowUpRight, Quotes } from "@phosphor-icons/react/ssr";
 import { Fill } from "@/components/ui/Fill";
 import { Reveal } from "@/components/ui/Reveal";
-import { cardOf, getNextProject, getProject, type Block, type Project, type Section, type Shot } from "@/lib/projects";
+import { cardOf, getNextProject, getProject, type Block, type Project, type Section, type Shot, type WalkStep } from "@/lib/projects";
 import { projectHref } from "@/lib/links";
 import { FitImage } from "@/components/ui/FitImage";
 import { CaseClip } from "./CaseClip";
@@ -221,6 +221,16 @@ function Facts({ project: p }: { project: Project }) {
   );
 }
 
+/** What the person wants at this step, then what the screen does about it */
+function StepTitle({ step: s }: { step: WalkStep }) {
+  return (
+    <>
+      <p className="body-3 text-muted">{s.thought}</p>
+      <h3 className="heading-6 sm:heading-5 mt-2">{s.title}</h3>
+    </>
+  );
+}
+
 /** The number that ties a note to its spot on the screen */
 function Pin({ n, over = false }: { n: number; over?: boolean }) {
   return (
@@ -367,7 +377,8 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
       if (b.shot.natural)
         return (
           <figure>
-            <div className="overflow-hidden rounded-3xl bg-surface-1">
+            {/* A guided page shows close-ups of light screens, which need an edge in the light theme */}
+            <div className={`overflow-hidden rounded-3xl bg-surface-1 ${p.guided ? "border border-surface-3" : ""}`}>
               <Image
                 src={b.shot.src}
                 alt={b.shot.alt}
@@ -433,9 +444,17 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
         <div>
           <ol className="space-y-16 sm:space-y-24">
             {b.steps.map((s) => (
-              <li key={s.title} className="grid items-center gap-8 sm:grid-cols-2 sm:gap-12">
-                <div className="relative mx-auto w-full max-w-[320px]">
-                  <Image src={s.shot.src} alt={s.shot.alt} placeholder="blur" sizes="320px" className="h-auto w-full rounded-3xl border border-surface-3" />
+              <li key={s.title} className={b.wide ? "" : "grid items-center gap-8 sm:grid-cols-2 sm:gap-12"}>
+                {/* A laptop screen needs the full width, so its step title comes first and its notes go below */}
+                {b.wide && <StepTitle step={s} />}
+                <div className={b.wide ? "relative mt-6" : "relative mx-auto w-full max-w-[320px]"}>
+                  <Image
+                    src={s.shot.src}
+                    alt={s.shot.alt}
+                    placeholder="blur"
+                    sizes={b.wide ? "(min-width: 1152px) 880px, 100vw" : "320px"}
+                    className={`h-auto w-full border border-surface-3 ${b.wide ? "rounded-2xl sm:rounded-3xl" : "rounded-3xl"}`}
+                  />
                   {s.shot.notes.map((n, i) => (
                     <span key={n.title} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${n.x}%`, top: `${n.y}%` }}>
                       <Pin n={i + 1} over />
@@ -443,9 +462,8 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
                   ))}
                 </div>
                 <div>
-                  <p className="body-3 text-muted">{s.thought}</p>
-                  <h3 className="heading-6 sm:heading-5 mt-2">{s.title}</h3>
-                  <ol className="mt-6 space-y-4">
+                  {!b.wide && <StepTitle step={s} />}
+                  <ol className={b.wide ? "mt-6 grid gap-6 sm:grid-cols-2" : "mt-6 space-y-4"}>
                     {s.shot.notes.map((n, i) => (
                       <li key={n.title} className="flex gap-3">
                         <Pin n={i + 1} />
