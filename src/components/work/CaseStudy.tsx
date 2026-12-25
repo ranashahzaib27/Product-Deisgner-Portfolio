@@ -30,7 +30,10 @@ export function CaseStudy({ project: p }: { project: Project }) {
       ...(part.links ? [{ kind: "links" as const, items: part.links }] : []),
     ],
   }));
-  const sections = [...storySections, ...p.sections];
+  // A guided case study opens on the problem as its first section, in place of the "At a glance" card
+  const problem: Section[] =
+    p.guided && p.story ? [{ id: "problem", nav: "Problem", title: "The problem", blocks: [{ kind: "text", body: p.story.intro }] }] : [];
+  const sections = [...problem, ...storySections, ...p.sections];
 
   const coverFrame = (
     <ParallaxFrame depth={10} className="relative aspect-[16/10] rounded-xl sm:rounded-lg">
@@ -93,56 +96,59 @@ export function CaseStudy({ project: p }: { project: Project }) {
       </dl>
 
       {/* At a glance: the whole story in ten seconds */}
-      <section aria-labelledby="glance-title" className="mt-12 rounded-3xl border border-surface-3 p-6 sm:p-8">
-        <div className="flex flex-wrap items-center gap-2">
-          <h2 id="glance-title" className="title-2">
-            At a glance
-          </h2>
-          {p.status && (
-            <span className="caption-4 inline-flex items-center gap-1 rounded-full border border-surface-3 px-2 py-0.5">
-              <span aria-hidden className="size-1.5 rounded-full bg-white" />
-              {p.status}
-            </span>
-          )}
-          <ul className="flex flex-wrap gap-2 sm:ml-auto" aria-label="Platforms">
-            {p.platforms.map((pl) => (
-              <li key={pl} className="caption-4 rounded-full bg-surface-3 px-2 py-1">
-                {pl}
-              </li>
-            ))}
-          </ul>
-        </div>
-        {p.story ? (
-          <div className="mt-6 max-w-[680px] space-y-4">
-            {p.story.intro.map((t, i) => (
-              <p key={i} className={i === 0 ? "body-3 sm:title-2 text-fg" : "body-3 text-muted"}>
-                {t}
-              </p>
-            ))}
+      {!p.guided && (
+        <section aria-labelledby="glance-title" className="mt-12 rounded-3xl border border-surface-3 p-6 sm:p-8">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 id="glance-title" className="title-2">
+              At a glance
+            </h2>
+            {p.status && (
+              <span className="caption-4 inline-flex items-center gap-1 rounded-full border border-surface-3 px-2 py-0.5">
+                <span aria-hidden className="size-1.5 rounded-full bg-white" />
+                {p.status}
+              </span>
+            )}
+            <ul className="flex flex-wrap gap-2 sm:ml-auto" aria-label="Platforms">
+              {p.platforms.map((pl) => (
+                <li key={pl} className="caption-4 rounded-full bg-surface-3 px-2 py-1">
+                  {pl}
+                </li>
+              ))}
+            </ul>
           </div>
-        ) : (
-        <dl className="mt-6 grid gap-6 md:grid-cols-3">
-          {[
-            { k: "The problem", v: p.glance.problem },
-            { k: "What I did", v: p.glance.did },
-            { k: "The outcome", v: p.glance.outcome },
-          ].map((g) => (
-            <div key={g.k}>
-              <dt className="caption-1 text-muted">{g.k}</dt>
-              <dd className="body-3 mt-2">{g.v}</dd>
+          {p.story ? (
+            <div className="mt-6 max-w-[680px] space-y-4">
+              {p.story.intro.map((t, i) => (
+                <p key={i} className={i === 0 ? "body-3 sm:title-2 text-fg" : "body-3 text-muted"}>
+                  {t}
+                </p>
+              ))}
             </div>
-          ))}
-        </dl>
-        )}
-      </section>
+          ) : (
+          <dl className="mt-6 grid gap-6 md:grid-cols-3">
+            {[
+              { k: "The problem", v: p.glance.problem },
+              { k: "What I did", v: p.glance.did },
+              { k: "The outcome", v: p.glance.outcome },
+            ].map((g) => (
+              <div key={g.k}>
+                <dt className="caption-1 text-muted">{g.k}</dt>
+                <dd className="body-3 mt-2">{g.v}</dd>
+              </div>
+            ))}
+          </dl>
+          )}
+        </section>
+      )}
 
       <div className="mt-24 grid gap-12 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-16">
         <ProgressNav sections={sections.map((s) => ({ id: s.id, label: s.nav }))} color={p.color} />
 
-        <div className="min-w-0 space-y-16 sm:space-y-24">
+        <div className={`min-w-0 ${p.guided ? "space-y-24 sm:space-y-40" : "space-y-16 sm:space-y-24"}`}>
           {sections.map((s) => (
             <section key={s.id} id={s.id} aria-labelledby={`${s.id}-title`} className="focus-visible:outline-none">
               <Reveal>
+                {s.kicker && <p className="body-5 mb-3 text-muted">{s.kicker}</p>}
                 <h2 id={`${s.id}-title`} className="heading-4 sm:heading-3">
                   {s.title}
                 </h2>
