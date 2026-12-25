@@ -47,6 +47,30 @@ export const featuredDecision = {
   link: { label: "See Dubbix on mobile", href: "/work/dubbix-mobile" },
 } as const;
 
+/**
+ * How I work with AI, on the home page: one real example, the VoiceBridge demo.
+ * Taken from how the demo was made on 24 December 2026.
+ */
+export const withAi = {
+  title: "How I work with AI",
+  lead: "I designed VoiceBridge for Qordenate. The demo you can try on this site was built with Claude.",
+  parts: [
+    {
+      k: "I decided",
+      v: "A guest types one message, then chooses who gets it. They can send it quietly in the chat or have it spoken to the room.",
+    },
+    {
+      k: "Claude did",
+      v: "It wrote the code from my design, along with sample lines in nine languages.",
+    },
+    {
+      k: "I changed",
+      v: "After the first version, I asked for real text in other languages, a Play button for each person and a language picker.",
+    },
+  ],
+  link: { label: "Try the VoiceBridge demo", href: "/work/qordenate#voicebridge" },
+} as const;
+
 export const faqs = [
   {
     q: "What kind of role are you looking for?",
