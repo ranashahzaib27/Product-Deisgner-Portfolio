@@ -35,6 +35,8 @@ const layers: Layer[] = [
     tools: [
       { name: "Figma", use: "Product interfaces and prototypes at Qorden AI", icon: FigmaLogo },
       { name: "Framer", use: "Websites and interactive prototypes", icon: FramerLogo },
+      { name: "Illustrator", use: "Vector graphics and icons", mark: "Ai" },
+      { name: "Photoshop", use: "Photo retouching and mockups", mark: "Ps" },
       { name: "Prototyping", use: "Trying a workflow before engineering starts", icon: CursorClick },
       { name: "AI interfaces", use: "Captions, call flags and document checks", icon: Sparkle },
     ],
