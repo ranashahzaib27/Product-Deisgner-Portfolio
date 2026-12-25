@@ -9,6 +9,7 @@ import { MagnifyingGlass } from "@phosphor-icons/react";
 import { useOpenContact } from "@/components/contact/ContactProvider";
 import { useCommandMenu } from "@/components/hiring/CommandMenu";
 import { useQuickView } from "@/components/hiring/QuickView";
+import { useGlide } from "@/components/ui/useGlide";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { NavLogo } from "./NavLogo";
 import { withBase } from "@/lib/base";
@@ -65,6 +66,11 @@ export function Nav() {
       : pathname.startsWith("/resume")
         ? "resume"
         : null;
+  // One pill marks the page you are on, a softer one follows the mouse
+  const bar = useRef<HTMLUListElement>(null);
+  const [hover, setHover] = useState<Id | null>(null);
+  const pillLayer = useGlide(bar, active);
+  const ghostLayer = useGlide(bar, hover === active || reduced ? null : hover);
   const toggleRef = useRef<HTMLButtonElement>(null);
 
   // Close the menu on route change and on Escape
@@ -129,43 +135,46 @@ export function Nav() {
             </NavLogo>
           </Link>
 
-          <ul className="hidden items-center md:flex">
-            {links.map((l) => {
-              const isActive = active === l.id;
-              return (
-                <li key={l.id}>
-                  <Link
-                    href={l.href ?? (isHome ? `#${l.id}` : `/#${l.id}`)}
-                    onClick={l.href ? undefined : (e) => onAnchor(e, l.id)}
-                    aria-current={isActive ? (isHome && !l.href ? "location" : "page") : undefined}
-                    className={`title-4 relative inline-flex min-h-11 items-center rounded-full px-3 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isActive ? "text-fg" : "text-muted hover:text-fg"
-                    }`}
-                  >
-                    {isActive && (
-                      <motion.span
-                        layoutId="nav-active"
-                        className="absolute inset-0 rounded-full bg-surface-3"
-                        transition={{ duration: reduced ? 0 : dur.layout, ease }}
-                      />
-                    )}
-                    <span className="relative">{l.label}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <div className="relative isolate hidden md:block">
+            <motion.span aria-hidden className="pointer-events-none absolute inset-0 bg-surface-2" style={ghostLayer} />
+            <motion.span aria-hidden data-glide-pill className="pointer-events-none absolute inset-0 bg-surface-3" style={pillLayer} />
+            <ul ref={bar} onPointerLeave={() => setHover(null)} className="relative flex items-center">
+              {links.map((l) => {
+                const isActive = active === l.id;
+                return (
+                  <li key={l.id}>
+                    <Link
+                      href={l.href ?? (isHome ? `#${l.id}` : `/#${l.id}`)}
+                      data-glide={l.id}
+                      onClick={l.href ? undefined : (e) => onAnchor(e, l.id)}
+                      onPointerEnter={(e) => e.pointerType === "mouse" && setHover(l.id)}
+                      aria-current={isActive ? (isHome && !l.href ? "location" : "page") : undefined}
+                      className={`title-4 inline-flex min-h-11 items-center rounded-full px-3 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isActive ? "text-fg" : "text-muted hover:text-fg"
+                      }`}
+                    >
+                      {l.label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
 
           <div className="flex items-center gap-1">
             <button
               type="button"
-              onClick={openCommand}
+              onClick={(e) => {
+                setMenuOpen(false);
+                openCommand(e.currentTarget);
+              }}
               aria-label="Search the portfolio (Ctrl or Command plus K)"
+              aria-haspopup="dialog"
               aria-keyshortcuts="Control+K Meta+K"
-              className="hidden min-h-11 items-center gap-2 rounded-full px-3 text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 hover:text-fg md:inline-flex"
+              className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 hover:text-fg md:px-3"
             >
               <MagnifyingGlass size={18} aria-hidden />
-              <kbd className="caption-4 rounded-md border border-surface-3 px-2 py-0.5">⌘K</kbd>
+              <kbd className="caption-4 hidden rounded-md border border-surface-3 px-2 py-0.5 md:block">⌘K</kbd>
             </button>
             <div className="hidden md:block">
               <MagneticButton size="sm" onClick={startProject}>

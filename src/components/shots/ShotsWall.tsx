@@ -2,19 +2,19 @@
 
 import { ArrowLeft, ArrowRight, Pause, Play, X } from "@phosphor-icons/react";
 import { AnimatePresence, motion, useAnimationFrame } from "framer-motion";
-import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useLenis } from "@/components/layout/SmoothScroll";
 import { ArrowChip } from "@/components/ui/ArrowChip";
+import { GlideTabs } from "@/components/ui/GlideTabs";
+import { HandoffImage } from "@/components/ui/Handoff";
 import { useReduced } from "@/lib/hooks";
 import { projectHref } from "@/lib/links";
-import { ease, tLayout } from "@/lib/motion";
+import { ease } from "@/lib/motion";
 import { getAllShots, projects, type ProjectShot } from "@/lib/projects";
 
 const shots = getAllShots();
-const filters = [{ slug: "all", name: "Show all" }, ...projects.map((p) => ({ slug: p.slug, name: p.name }))];
-
+const filters = [{ id: "all", label: "Show all" }, ...projects.map((p) => ({ id: p.slug, label: p.name }))];
 
 export function ShotsWall() {
   const reduced = useReduced();
@@ -43,35 +43,15 @@ export function ShotsWall() {
             {still ? "Play gallery" : "Pause gallery"}
           </button>
         )}
-        <div
-          role="group"
-          aria-label="Filter shots by project"
-          className="mt-4 flex flex-wrap justify-center gap-1 rounded-3xl border border-surface-3 bg-surface-1 p-1 sm:inline-flex sm:rounded-full"
-        >
-          {filters.map((f) => {
-            const on = f.slug === filter;
-            return (
-              <button
-                key={f.slug}
-                type="button"
-                aria-pressed={on}
-                onClick={() => setFilter(f.slug)}
-                className={`title-4 relative inline-flex min-h-11 items-center rounded-full px-4 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  on ? "text-black" : "text-muted hover:text-fg"
-                }`}
-              >
-                {on && (
-                  <motion.span
-                    layoutId="shots-filter"
-                    className="absolute inset-0 rounded-full bg-white"
-                    transition={reduced ? { duration: 0 } : tLayout}
-                  />
-                )}
-                <span className="relative">{f.name}</span>
-              </button>
-            );
-          })}
-        </div>
+        <GlideTabs
+          kind="filter"
+          label="Filter shots by project"
+          items={filters}
+          value={filter}
+          onChange={setFilter}
+          layout="flex flex-wrap justify-center gap-1 p-1 sm:inline-flex"
+          className="mt-4 rounded-3xl border border-surface-3 bg-surface-1"
+        />
         <p className="sr-only" aria-live="polite">
           Showing {visible.length} shots
         </p>
@@ -369,11 +349,11 @@ function ShotButton({
       aria-label={`Open shot from ${item.project.name}: ${item.shot.alt}`}
       className={`group relative block size-full overflow-hidden border border-surface-3 bg-surface-1 transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1 ${cover ? "rounded-xl shadow-[0_20px_40px_-20px_rgba(0,0,0,0.55)]" : "rounded-2xl shadow-[0_18px_40px_-24px_rgba(0,0,0,0.6)]"}`}
     >
-      <Image
+      <HandoffImage
         src={item.shot.src}
         alt=""
+        label={item.project.name}
         sizes={sizes}
-        placeholder="blur"
         draggable={false}
         className={`pointer-events-none size-full object-cover ${cover ? "object-top" : ""} transition-transform duration-700 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.03]`}
       />
@@ -400,6 +380,7 @@ function Lightbox({
   const reduced = useReduced();
   const closeRef = useRef<HTMLButtonElement>(null);
   const item = items[index];
+  const ratio = item.shot.src.width / item.shot.src.height;
   const go = useCallback((d: number) => onIndex((index + d + items.length) % items.length), [index, items.length, onIndex]);
 
   useEffect(() => {
@@ -455,15 +436,16 @@ function Lightbox({
             exit={{ opacity: 0, transition: { duration: 0.15 } }}
             transition={{ duration: 0.35, ease }}
           >
-            <Image
-              src={item.shot.src}
-              alt={item.shot.alt}
-              fill
-              sizes="90vw"
-              placeholder="blur"
-              className="object-contain"
-              onClick={(e) => e.stopPropagation()}
-            />
+            {/* The frame takes the picture's own shape before the picture is here, so its skeleton is already the right size */}
+            <div className="absolute inset-0 grid place-items-center [container-type:size]">
+              <div
+                className="relative"
+                style={{ aspectRatio: ratio, width: `min(100cqw, ${(ratio * 100).toFixed(3)}cqh)` }}
+                onClick={(e) => e.stopPropagation()}
+              >
+                <HandoffImage src={item.shot.src} alt={item.shot.alt} fill sizes="90vw" className="object-contain" />
+              </div>
+            </div>
           </motion.div>
         </AnimatePresence>
         <button type="button" onClick={(e) => (e.stopPropagation(), go(-1))} aria-label="Previous design" className={`${nav} absolute left-4 hidden sm:inline-flex`}>

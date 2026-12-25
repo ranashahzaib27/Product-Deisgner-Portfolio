@@ -1,9 +1,10 @@
 "use client";
 
-import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useState } from "react";
 import { ArrowChip } from "@/components/ui/ArrowChip";
+import { GlideTabs } from "@/components/ui/GlideTabs";
 import { MascotSticker } from "@/components/ui/MascotSticker";
 import { ProjectFacts } from "@/components/ui/ProjectFacts";
 import { ProjectTags } from "@/components/ui/ProjectTags";
@@ -54,37 +55,15 @@ export function WorkList({ items = homeWork, page = false }: WorkListProps) {
     >
       {page ? (
         <div className="flex">
-          <div
-            role="group"
-            aria-label="Filter projects"
-            className="flex flex-wrap gap-1 rounded-full border border-surface-3 bg-surface-1 p-1"
-          >
-            <LayoutGroup id="filters">
-              {options.map((f) => {
-                const on = f === filter;
-                return (
-                  <button
-                    key={f}
-                    type="button"
-                    aria-pressed={on}
-                    onClick={() => setFilter(f)}
-                    className={`title-4 relative inline-flex min-h-11 items-center rounded-full px-4 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      on ? "text-black" : "text-muted hover:text-fg"
-                    }`}
-                  >
-                    {on && (
-                      <motion.span
-                        layoutId="filter-pill"
-                        className="absolute inset-0 rounded-full bg-white"
-                        transition={reduced ? { duration: 0 } : tLayout}
-                      />
-                    )}
-                    <span className="relative">{filterLabels[f]}</span>
-                  </button>
-                );
-              })}
-            </LayoutGroup>
-          </div>
+          <GlideTabs
+            kind="filter"
+            label="Filter projects"
+            items={options.map((f) => ({ id: f, label: filterLabels[f] }))}
+            value={filter}
+            onChange={setFilter}
+            layout="flex flex-wrap gap-1 p-1"
+            className="rounded-3xl border border-surface-3 bg-surface-1 sm:rounded-full"
+          />
         </div>
       ) : (
         <SectionHeading id="work-title" title="Selected work" />

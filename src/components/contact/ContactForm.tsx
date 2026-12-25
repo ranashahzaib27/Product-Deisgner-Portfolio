@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ArrowLeft, CheckCircle, EnvelopeSimple, WarningCircle } from "@phosphor-icons/react";
 import { useEffect, useRef, useState, useTransition, type FormEvent } from "react";
 import { sendMessage, type ContactResult } from "@/app/actions";
+import { Handoff, SkeletonText } from "@/components/ui/Handoff";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { ease } from "@/lib/motion";
 import { site } from "@/lib/site";
@@ -27,6 +28,8 @@ const steps = [
   },
 ] as const;
 const STEPS = steps.length + 1;
+
+const thanks = "Thanks for getting in touch. I’ve received your message.";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -61,6 +64,8 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
   const [serverError, setServerError] = useState<ContactResult | null>(null);
   const [, startTransition] = useTransition();
   const company = useRef<HTMLInputElement>(null);
+  const body = useRef<HTMLDivElement>(null);
+  const [held, setHeld] = useState<number>();
   const successHeading = useRef<HTMLHeadingElement>(null);
   const errorRef = useRef<HTMLDivElement>(null);
 
@@ -97,6 +102,7 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
       document.getElementById(`contact-${first}`)?.focus();
       return;
     }
+    setHeld(body.current?.offsetHeight);
     setStatus("sending");
     setServerError(null);
     startTransition(async () => {
@@ -119,36 +125,38 @@ export function ContactForm({ onClose }: { onClose: () => void }) {
   )}&body=${encodeURIComponent(values.message)}`;
 
   return (
-    <div aria-live="polite">
+    <div ref={body} aria-live="polite">
       <AnimatePresence mode="wait" initial={false}>
-        {status === "sending" && (
-          <motion.div key="sending" {...fade} role="status" aria-label="Sending…">
-            <div className="space-y-6" aria-hidden>
-              {[0, 1].map((i) => (
-                <div key={i}>
-                  <div className="skeleton h-4 w-24 rounded-md" />
-                  <div className="skeleton mt-2 h-12 w-full rounded-xl" />
-                </div>
-              ))}
-              <div>
-                <div className="skeleton h-4 w-32 rounded-md" />
-                <div className="skeleton mt-2 h-32 w-full rounded-xl" />
+        {(status === "sending" || status === "sent") && (
+          // As tall as the form it replaces, so the window holds still from Send to the reply
+          <motion.div key="reply" {...fade} className="flex flex-col justify-center" style={{ minHeight: held }}>
+            <p role="status" className="sr-only">
+              {status === "sending" ? "Sending…" : ""}
+            </p>
+            <Handoff
+              ready={status === "sent"}
+              skeleton={
+                <>
+                  <span className="block size-10 rounded-full bg-surface-3" />
+                  <p className="heading-5 mt-4 text-balance">
+                    <SkeletonText>{thanks}</SkeletonText>
+                  </p>
+                  <div className="mt-8">
+                    <span className="button-md flex w-fit min-h-11 items-center rounded-full bg-surface-3 px-3 py-2 text-transparent">
+                      Close
+                    </span>
+                  </div>
+                </>
+              }
+            >
+              <CheckCircle size={40} weight="fill" aria-hidden />
+              <h3 ref={successHeading} tabIndex={-1} className="heading-5 mt-4 focus-visible:outline-none">
+                {thanks}
+              </h3>
+              <div className="mt-8">
+                <MagneticButton onClick={onClose}>Close</MagneticButton>
               </div>
-              <div className="skeleton h-11 w-40 rounded-full" />
-            </div>
-            <p className="sr-only">Sending…</p>
-          </motion.div>
-        )}
-
-        {status === "sent" && (
-          <motion.div key="sent" {...fade} className="py-4">
-            <CheckCircle size={40} weight="fill" aria-hidden />
-            <h3 ref={successHeading} tabIndex={-1} className="heading-5 mt-4 focus-visible:outline-none">
-              Thanks for getting in touch. I&rsquo;ve received your message.
-            </h3>
-            <div className="mt-8">
-              <MagneticButton onClick={onClose}>Close</MagneticButton>
-            </div>
+            </Handoff>
           </motion.div>
         )}
 

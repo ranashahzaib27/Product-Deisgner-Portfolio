@@ -301,7 +301,7 @@ html.has-cursor textarea {
   }
 }
 
-/* Skeleton shimmer for the contact form loading state */
+/* Skeletons: the pulse, and the handoff to the real content in the same place */
 @keyframes skeleton {
   0% {
     opacity: 0.5;
@@ -313,9 +313,42 @@ html.has-cursor textarea {
     opacity: 0.5;
   }
 }
-.skeleton {
-  background: var(--color-surface-3);
+.skeleton-pulse {
   animation: skeleton 1.4s var(--ease-base) infinite;
+}
+/* One bar per line of the text it holds */
+.skeleton-text {
+  color: transparent;
+  background: var(--surface-3);
+  border-radius: 6px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  user-select: none;
+}
+.handoff-to {
+  opacity: 0;
+  transition: opacity 320ms var(--ease-base);
+}
+.handoff-to[data-ready="true"] {
+  opacity: 1;
+}
+.handoff-from {
+  transition:
+    opacity 320ms var(--ease-base),
+    visibility 0s 320ms;
+}
+.handoff-from[data-ready="true"] {
+  opacity: 0;
+  visibility: hidden;
+}
+/* For pictures: a quick one is in place before its skeleton would show */
+@keyframes handoff-late {
+  from {
+    opacity: 0;
+  }
+}
+.handoff-late {
+  animation: handoff-late 160ms var(--ease-base) 120ms backwards;
 }
 
 /* ------------------------------------------------------------------ */
@@ -376,7 +409,8 @@ html.has-cursor textarea {
   ::view-transition-old(.morph) {
     animation: 200ms var(--ease-base) both vt-fade-out;
   }
-  .skeleton {
+  .skeleton-pulse,
+  .handoff-late {
     animation: none;
   }
 }

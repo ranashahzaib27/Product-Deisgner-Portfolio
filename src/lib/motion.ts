@@ -33,6 +33,11 @@ export const spring = {
   drag: { bounceStiffness: 400, bounceDamping: 30 },
   magnet: { stiffness: 200, damping: 18, mass: 0.6 },
   pointer: { stiffness: 150, damping: 20, mass: 0.5 },
+  /** The front and back edge of a gliding pill: the front one sets off faster */
+  glideLead: { type: "spring", stiffness: 520, damping: 44 },
+  glideTrail: { type: "spring", stiffness: 240, damping: 30 },
+  /** The search field growing out of its icon */
+  expand: { type: "spring", stiffness: 320, damping: 34 },
   cursor: { stiffness: 500, damping: 40, mass: 0.4 },
 } as const;
 

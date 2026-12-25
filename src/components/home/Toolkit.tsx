@@ -19,7 +19,8 @@ import {
   type Icon,
 } from "@phosphor-icons/react";
 import { AnimatePresence, motion } from "framer-motion";
-import { useRef, useState, type KeyboardEvent } from "react";
+import { useState } from "react";
+import { GlideTabs } from "@/components/ui/GlideTabs";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { useReduced } from "@/lib/hooks";
 import { ease } from "@/lib/motion";
@@ -68,24 +69,16 @@ const layers: Layer[] = [
   },
 ];
 
+const tabId = (name: string) => `toolkit-tab-${name.toLowerCase()}`;
+
 /**
  * Skills and tools as a Figma file: pick a layer on the left and the
  * selected frame on the canvas swaps to show what I use it for.
  */
 export function Toolkit() {
   const reduced = useReduced();
-  const [active, setActive] = useState(0);
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
-  const layer = layers[active];
-
-  const onKey = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    const next = (active + step + layers.length) % layers.length;
-    setActive(next);
-    tabs.current[next]?.focus();
-  };
+  const [active, setActive] = useState(layers[0].name);
+  const layer = layers.find((l) => l.name === active) ?? layers[0];
 
   return (
     <section aria-labelledby="toolkit-title" className="mx-auto max-w-6xl px-6 py-24">
@@ -110,38 +103,30 @@ export function Toolkit() {
           {/* Layers panel */}
           <div className="border-b border-surface-3 p-3 md:border-r md:border-b-0">
             <p className="caption-2 px-3 pt-1 pb-2 text-muted">Layers</p>
-            <div
-              role="tablist"
-              aria-label="Toolkit layers"
-              aria-orientation="vertical"
-              onKeyDown={onKey}
-              className="flex gap-1 overflow-x-auto md:flex-col"
-            >
-              {layers.map((l, i) => {
-                const on = i === active;
-                return (
-                  <button
-                    key={l.name}
-                    ref={(el) => {
-                      tabs.current[i] = el;
-                    }}
-                    type="button"
-                    role="tab"
-                    id={`toolkit-tab-${i}`}
-                    aria-selected={on}
-                    aria-controls="toolkit-panel"
-                    tabIndex={on ? 0 : -1}
-                    onClick={() => setActive(i)}
-                    className={`title-4 flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-left transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      on ? "bg-surface-3 text-fg" : "text-muted hover:bg-surface-2 hover:text-fg"
-                    }`}
-                  >
-                    <Hash aria-hidden size={16} />
-                    <span className="flex-1">{l.name}</span>
-                    <span className="caption-4 tabular-nums text-muted">{l.tools.length}</span>
-                  </button>
-                );
-              })}
+            <div className="overflow-x-auto">
+              <GlideTabs
+                kind="tabs"
+                label="Toolkit layers"
+                vertical
+                items={layers.map((l) => ({
+                  id: l.name,
+                  label: (
+                    <>
+                      <Hash aria-hidden size={16} />
+                      <span className="flex-1">{l.name}</span>
+                      <span className="caption-4 tabular-nums text-muted">{l.tools.length}</span>
+                    </>
+                  ),
+                }))}
+                value={layer.name}
+                onChange={setActive}
+                panelId="toolkit-panel"
+                tabId={tabId}
+                layout="flex w-max gap-1 md:w-full md:flex-col"
+                item="title-4 flex min-h-11 shrink-0 items-center gap-2 rounded-xl px-3 text-left"
+                pill="bg-surface-3 text-fg"
+                radius="12px"
+              />
             </div>
           </div>
 
@@ -153,7 +138,7 @@ export function Toolkit() {
             <div
               role="tabpanel"
               id="toolkit-panel"
-              aria-labelledby={`toolkit-tab-${active}`}
+              aria-labelledby={tabId(layer.name)}
               className="relative mt-4"
             >
               {/* The selected frame: name tag and handles, like Figma */}

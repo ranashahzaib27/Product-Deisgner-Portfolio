@@ -12,8 +12,16 @@ import {
   MagnifyingGlass,
   Moon,
   Sun,
+  X,
 } from "@phosphor-icons/react";
-import { AnimatePresence, motion } from "framer-motion";
+import {
+  animate,
+  AnimatePresence,
+  motion,
+  useMotionTemplate,
+  useMotionValue,
+  usePresence,
+} from "framer-motion";
 import { usePathname, useRouter } from "next/navigation";
 import { toggleTheme, useTheme } from "@/lib/theme";
 import {
@@ -22,10 +30,12 @@ import {
   useContext,
   useEffect,
   useId,
+  useLayoutEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
+  type RefObject,
 } from "react";
 import { useOpenContact } from "@/components/contact/ContactProvider";
 import { scrollToId, useLenis } from "@/components/layout/SmoothScroll";
@@ -33,7 +43,7 @@ import { useCopyEmail } from "@/components/ui/Toast";
 import { useDialog } from "@/lib/dialog";
 import { useReduced } from "@/lib/hooks";
 import { projectHref, sectionHref } from "@/lib/links";
-import { dur, ease } from "@/lib/motion";
+import { ease, spring } from "@/lib/motion";
 import { caseStudies } from "@/lib/projects";
 import { site } from "@/lib/site";
 import { useQuickView } from "./QuickView";
@@ -48,13 +58,27 @@ type Command = {
   run: () => void;
 };
 
-type Ctx = { open: () => void };
+/** Pass the button that was pressed and the field grows out of it. */
+type Ctx = { open: (from?: HTMLElement) => void };
 const CommandContext = createContext<Ctx>({ open: () => {} });
 export const useCommandMenu = () => useContext(CommandContext).open;
 
 export function CommandMenuProvider({ children }: { children: ReactNode }) {
   const [isOpen, setOpen] = useState(false);
-  const open = useCallback(() => setOpen(true), []);
+  const [from, setFrom] = useState<HTMLElement | null>(null);
+  // The panel covers the nav bar, so it takes the bar's width
+  const [width, setWidth] = useState<number>();
+  const place = useCallback((el?: HTMLElement) => {
+    setFrom(el ?? null);
+    setWidth(document.querySelector<HTMLElement>('nav[aria-label="Main"]')?.offsetWidth || undefined);
+  }, []);
+  const open = useCallback(
+    (el?: HTMLElement) => {
+      place(el);
+      setOpen(true);
+    },
+    [place],
+  );
   const close = useCallback(() => setOpen(false), []);
   useEffect(() => {
     if (isOpen) findSecret("command");
@@ -65,26 +89,119 @@ export function CommandMenuProvider({ children }: { children: ReactNode }) {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
         e.preventDefault();
+        // The shortcut is for people in a hurry, so it opens in place, without the growing field
+        place();
         setOpen((o) => !o);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [place]);
 
   return (
     <CommandContext.Provider value={{ open }}>
       {children}
-      <AnimatePresence>{isOpen && <CommandPalette onClose={close} />}</AnimatePresence>
+      <AnimatePresence>{isOpen && <CommandPalette from={from} width={width} onClose={close} />}</AnimatePresence>
     </CommandContext.Provider>
   );
 }
 
 /* ------------------------------------------------------------------ */
 
-function CommandPalette({ onClose }: { onClose: () => void }) {
+/** Height of the field, border included: the same as the nav bar it covers. */
+const FIELD = 54;
+const RADIUS = FIELD / 2;
+
+/**
+ * Opens the panel out of the button that was pressed, and closes it back into it.
+ * The panel lies exactly over the nav bar and is cut down to the button; the cut
+ * widens to the whole bar, the magnifier rides along on its front edge, and then
+ * the results unfold underneath. Only clip-path, transform and opacity change.
+ */
+function useExpand(from: HTMLElement | null, panel: RefObject<HTMLElement | null>, icon: RefObject<HTMLElement | null>) {
+  const reduced = useReduced();
+  const [present, remove] = usePresence();
+  const top = useMotionValue(0);
+  const right = useMotionValue(0);
+  const bottom = useMotionValue(0);
+  const left = useMotionValue(0);
+  const opacity = useMotionValue(0);
+  const text = useMotionValue(0);
+  const iconX = useMotionValue(0);
+  const clipPath = useMotionTemplate`inset(${top}px ${right}px ${bottom}px ${left}px round ${RADIUS}px)`;
+
+  useLayoutEffect(() => {
+    const el = panel.current;
+    if (!el) return;
+
+    /** The button, as insets of the panel. Null when there is none to grow from, or it is off screen. */
+    const button = () => {
+      const b = from?.getBoundingClientRect();
+      if (reduced || !b?.width) return null;
+      const p = el.getBoundingClientRect();
+      const min = (n: number) => Math.max(0, n);
+      return { top: min(b.top - p.top), left: min(b.left - p.left), right: min(p.right - b.right), bottom: min(p.bottom - b.bottom), height: p.height };
+    };
+
+    if (present) {
+      const b = button();
+      if (!b) {
+        const all = [animate(opacity, 1, { duration: 0.12, ease }), animate(text, 1, { duration: 0 })];
+        return () => all.forEach((a) => a.stop());
+      }
+      const at = from?.querySelector("svg")?.getBoundingClientRect();
+      const to = icon.current?.getBoundingClientRect();
+      // Pressed again while it was closing, it turns round from where it is
+      if (opacity.get() === 0) {
+        top.jump(b.top);
+        left.jump(b.left);
+        right.jump(b.right);
+        bottom.jump(b.bottom);
+        iconX.jump(at && to ? at.left - to.left : 0);
+      }
+      const all = [
+        animate(opacity, 1, { duration: 0.1, ease }),
+        animate(left, 0, spring.expand),
+        animate(iconX, 0, spring.expand),
+        animate(right, 0, spring.expand),
+        animate(top, 0, { duration: 0.2, ease }),
+        // The bar first, then what hangs under it
+        animate(bottom, [null, b.height - FIELD, 0], { duration: 0.46, times: [0, 0.3, 1], ease: [ease, ease] }),
+        animate(text, 1, { duration: 0.2, delay: 0.1, ease }),
+      ];
+      return () => all.forEach((a) => a.stop());
+    }
+
+    const b = button();
+    const back = { duration: 0.22, ease };
+    const all = b
+      ? [
+          animate(top, b.top, back),
+          animate(left, b.left, back),
+          animate(right, b.right, back),
+          animate(bottom, b.bottom, back),
+          animate(iconX, b.left, back),
+          animate(text, 0, { duration: 0.1, ease }),
+          animate(opacity, 0, { duration: 0.1, delay: 0.14, ease }),
+        ]
+      : [animate(opacity, 0, { duration: 0.12, ease })];
+    let live = true;
+    Promise.all(all).then(() => live && remove?.());
+    return () => {
+      live = false;
+      all.forEach((a) => a.stop());
+    };
+  }, [present, remove, from, reduced, panel, icon, top, right, bottom, left, opacity, text, iconX]);
+
+  return { panelStyle: { clipPath, opacity }, iconStyle: { x: iconX }, textStyle: { opacity: text } };
+}
+
+/** The site's search: a field that grows out of the nav's magnifier, with the results under it. */
+function CommandPalette({ from, width, onClose }: { from: HTMLElement | null; width?: number; onClose: () => void }) {
   const panel = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
+  const icon = useRef<HTMLSpanElement>(null);
+  const { panelStyle, iconStyle, textStyle } = useExpand(from, panel, icon);
   const reduced = useReduced();
   const router = useRouter();
   const pathname = usePathname();
@@ -265,7 +382,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
   let lastGroup = "";
 
   return (
-    <div className="fixed inset-0 z-[90] flex items-start justify-center px-3 pt-20 sm:pt-32">
+    <div className="fixed inset-0 z-[90] flex items-start justify-center px-3 pt-3 sm:pt-4">
       <motion.div
         aria-hidden
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
@@ -280,15 +397,15 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-label="Search the portfolio"
-        className="relative w-full max-w-lg overflow-hidden rounded-3xl border border-surface-3 bg-surface-1 shadow-[0_32px_80px_rgba(0,0,0,0.6)]"
-        initial={{ opacity: 0, scale: reduced ? 1 : 0.96, y: reduced ? 0 : -8 }}
-        animate={{ opacity: 1, scale: 1, y: 0 }}
-        exit={{ opacity: 0, scale: reduced ? 1 : 0.98, transition: { duration: 0.15, ease } }}
-        transition={{ duration: dur.hover, ease }}
+        className="relative w-full max-w-xl overflow-hidden rounded-[27px] border border-surface-3 bg-surface-1"
+        style={{ maxWidth: width, ...panelStyle }}
       >
-        <div className="flex items-center gap-3 border-b border-surface-3 px-4">
-          <MagnifyingGlass size={20} aria-hidden className="shrink-0 text-muted" />
-          <input
+        <div className="flex h-[52px] items-center gap-3 border-b border-surface-3 pr-1 pl-5 sm:pr-4">
+          <motion.span ref={icon} aria-hidden className="shrink-0 text-muted" style={iconStyle}>
+            <MagnifyingGlass size={18} />
+          </motion.span>
+          <motion.input
+            style={textStyle}
             ref={input}
             value={query}
             onChange={(e) => {
@@ -302,11 +419,21 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
             aria-activedescendant={results.length ? `${listId}-${current}` : undefined}
             aria-autocomplete="list"
             placeholder="Search projects, experience and skills"
-            className="body-3 h-14 w-full bg-transparent text-fg placeholder:text-muted focus:outline-none focus-visible:outline-none"
+            className="body-3 h-full w-full min-w-0 bg-transparent text-fg placeholder:text-muted focus:outline-none focus-visible:outline-none"
           />
-          <kbd className="caption-4 hidden shrink-0 rounded-md border border-surface-3 px-2 py-1 text-muted sm:block">
+          <motion.kbd style={textStyle} className="caption-4 hidden shrink-0 rounded-md border border-surface-3 px-2 py-1 text-muted sm:block">
             Esc
-          </kbd>
+          </motion.kbd>
+          {/* Phones have no Esc key */}
+          <motion.button
+            type="button"
+            style={textStyle}
+            onClick={onClose}
+            aria-label="Close search"
+            className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-muted sm:hidden"
+          >
+            <X size={18} aria-hidden />
+          </motion.button>
         </div>
 
         <div data-lenis-prevent className="max-h-[min(60vh,420px)] overflow-y-auto p-2">
@@ -362,7 +489,7 @@ function CommandPalette({ onClose }: { onClose: () => void }) {
           )}
         </div>
 
-        <div className="caption-4 flex items-center justify-between gap-4 border-t border-surface-3 px-4 py-3 text-muted">
+        <div className="caption-4 hidden items-center justify-between gap-4 border-t border-surface-3 px-4 py-3 text-muted sm:flex">
           <span>Use the arrow keys to move and Enter to open</span>
           <span className="hidden sm:inline">Ctrl or ⌘ + K</span>
         </div>

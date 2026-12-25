@@ -1,12 +1,13 @@
 "use client";
 
 import { Check, WarningCircle } from "@phosphor-icons/react";
-import { AnimatePresence, LayoutGroup, motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { GlideTabs } from "@/components/ui/GlideTabs";
 import { Reveal } from "@/components/ui/Reveal";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { useReduced } from "@/lib/hooks";
-import { ease, tLayout } from "@/lib/motion";
+import { ease } from "@/lib/motion";
 
 /**
  * Three small, real components that show interaction craft. Each card names
@@ -64,36 +65,17 @@ const views = ["Day", "Week", "Month"] as const;
 
 function Segmented() {
   const [v, setV] = useState<(typeof views)[number]>("Week");
-  const reduced = useReduced();
   return (
-    <div role="radiogroup" aria-label="Time range" className="flex flex-wrap justify-center rounded-full bg-surface-2 p-1">
-      <LayoutGroup id="playground-seg">
-        {views.map((x) => {
-          const on = v === x;
-          return (
-            <button
-              key={x}
-              type="button"
-              role="radio"
-              aria-checked={on}
-              onClick={() => setV(x)}
-              className={`title-4 relative inline-flex min-h-11 items-center rounded-full px-4 transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                on ? "text-black" : "text-muted hover:text-fg"
-              }`}
-            >
-              {on && (
-                <motion.span
-                  layoutId="seg-pill"
-                  className="absolute inset-0 rounded-full bg-white"
-                  transition={reduced ? { duration: 0 } : { ...tLayout, duration: 0.3 }}
-                />
-              )}
-              <span className="relative">{x}</span>
-            </button>
-          );
-        })}
-      </LayoutGroup>
-    </div>
+    <GlideTabs
+      kind="choice"
+      label="Time range"
+      items={views.map((x) => ({ id: x, label: x }))}
+      value={v}
+      onChange={setV}
+      layout="flex flex-wrap justify-center p-1"
+      className="rounded-full bg-surface-2"
+      ghost="bg-surface-3"
+    />
   );
 }
 
