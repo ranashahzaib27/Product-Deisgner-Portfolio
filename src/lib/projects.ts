@@ -11,8 +11,11 @@ import dubbixWebSketch from "@/assets/images/dubbix-web-sketch.webp";
 import dubbixWebWireframe from "@/assets/images/dubbix-web-wireframe.webp";
 import dubbixStudioSketch from "@/assets/images/dubbix-studio-sketch.webp";
 import dubbixStudioWireframe from "@/assets/images/dubbix-studio-wireframe.webp";
-import qordenateSketch from "@/assets/images/qordenate-sketch.webp";
-import qordenateWireframe from "@/assets/images/qordenate-wireframe.webp";
+import qordenatePhoneLanguage from "@/assets/images/qordenate-phone-language.webp";
+import qordenatePhoneCaptions from "@/assets/images/qordenate-phone-captions.webp";
+import qordenatePhoneVoicebridge from "@/assets/images/qordenate-phone-voicebridge.webp";
+import qordenateLiveSpeaker from "@/assets/images/qordenate-live-speaker.webp";
+import qordenateLivePanel from "@/assets/images/qordenate-live-panel.webp";
 import qsapSketch from "@/assets/images/qsap-sketch.webp";
 import qsapWireframe from "@/assets/images/qsap-wireframe.webp";
 import hofcrmSketch from "@/assets/images/hofcrm-sketch.webp";
@@ -140,6 +143,8 @@ export type Clip = {
   caption: string;
 };
 
+export type WalkStep = { thought: string; title: string; shot: Shot & { notes: Note[] } };
+
 /** A block inside a case study section. Sections render their blocks in order. */
 export type Block =
   | { kind: "text"; body: string[] }
@@ -158,6 +163,10 @@ export type Block =
   | { kind: "clip"; clip: Clip }
   /** The VoiceBridge demo: write a message, then send it in chat or have it spoken */
   | { kind: "voicebridge" }
+  /** One person's way through the product: a large screen, what they are thinking, and numbered notes on the exact spot */
+  | { kind: "walk"; steps: WalkStep[]; caption?: string }
+  /** The project's short facts, such as role and scope */
+  | { kind: "facts" }
   /** Cards that link to other case studies, by slug */
   | { kind: "related"; slugs: string[] }
   /** A row of links to other pages, such as the product deep dives */
@@ -184,7 +193,7 @@ export type StoryPart = { title: string; nav: string; body: string[]; links?: { 
  * The opening of a case study: a short title, the line under it, the first
  * paragraphs and the parts that follow. Shown above the detailed sections.
  */
-export type Story = { title: string; line?: string; intro: string[]; parts?: StoryPart[] };
+export type Story = { title: string; /** The large title of a guided case study, in place of the project name */ headline?: string; /** The line under that title */ lead?: string; line?: string; intro: string[]; parts?: StoryPart[] };
 
 export type Project = {
   slug: string;
@@ -208,7 +217,7 @@ export type Project = {
   cover: Shot;
   /** The real screen shown at the top of the case study. Cards keep the cover. */
   meta: { label: string; value: string }[];
-  /** Opens on the problem instead of the "At a glance" card, with more space between sections */
+  /** Opens on a headline and the story instead of the "At a glance" card, with more space between sections */
   guided?: boolean;
   /** The screens for project cards and the design gallery, when the case study's own order should not decide */
   screens?: Slide[];
@@ -367,6 +376,8 @@ const qordenate: Project = {
   },
   story: {
     title: "Who just said that?",
+    headline: "Qordenate: knowing who just spoke when you hear it in another language",
+    lead: "A meeting room where people follow the speaker in their own language, and can speak up with the mic off.",
     line: "Multilingual meetings · Qorden AI · 2025–2026",
     intro: [
       "Imagine you’re listening to a meeting in Spanish. A colleague finishes speaking in English and someone else jumps in. By the time you hear the translation, you’re looking at the wrong person.",
@@ -397,8 +408,8 @@ const qordenate: Project = {
   meta: [
     { label: "Role", value: "Product designer, web designer" },
     { label: "Scope", value: "Meeting interface, product website" },
-    { label: "Platforms", value: "Web, desktop, mobile" },
-    { label: "Status", value: "Launched in 2026" },
+    { label: "Meeting size", value: "Up to 300 people and 9 live languages" },
+    { label: "Launched", value: "2026, on web, desktop and mobile" },
   ],
   guided: true,
   screens: [
@@ -413,49 +424,11 @@ const qordenate: Project = {
   link: { label: "qorden.ai/qordenate", href: "https://qorden.ai/qordenate/" },
   sections: [
     {
-      id: "process",
-      nav: "Process",
-      title: "The process",
+      id: "moment",
+      nav: "The moment",
+      title: "Who just said that?",
       blocks: [
-        { kind: "text", body: ["Three notes on my sketch carry into the decisions below: the label goes on the tile, chat arrives in your language, and VoiceBridge stays inside the meeting."] },
-        { kind: "shot", shot: { src: qordenateSketch, natural: true, alt: "Pencil sketch of the Qordenate meeting screen on graph paper, with handwritten notes on the translation label, live captions, multilingual chat, VoiceBridge, the video grid and smart recap, with a row of rough thumbnails of the screens around it, joined by arrows" } },
-        { kind: "shot", shot: {
-            src: qordenateScreenMap,
-            natural: true,
-            caption: "The whole flow, from the first tap to the meeting recap.",
-            alt: "User flow of Qordenate. A host or guest opens Home, picks Join or New Meet, joins in the browser with nothing to install, sets language and voice once in AI Preferences, then enters the meeting with live voice translation in up to 9 languages and captions. From the meeting they can use VoiceBridge or multilingual chat, and the meeting ends in a smart recap. Home also leads to Webinar, Podcasts and Admin and security",
-          } },
-      ],
-    },
-    {
-      id: "speaker",
-      nav: "Speaker",
-      kicker: "Decision 1 of 3",
-      title: "Keep an eye on the speaker",
-      blocks: [
-        { kind: "text", body: ["I put the language label on each speaker’s video tile, never on the face, and the captions just below the grid."] },
-        { kind: "shot", shot: { src: qordenateWireframe, natural: true, alt: "Low fidelity wireframe of the Qordenate meeting screen with six yellow sticky notes: translation label, live captions, multilingual chat, VoiceBridge, one grid and smart recap" } },
-        { kind: "gallery", shots: [qordenateShots.translate, qordenateShots.captions] },
-      ],
-    },
-    {
-      id: "language",
-      nav: "Language",
-      kicker: "Decision 2 of 3",
-      title: "Whose language changes?",
-      blocks: [
-        { kind: "text", body: ["If I choose Spanish when I join a meeting, what happens to everyone listening in English?", "Each person chooses their own language. I carried that preference through to speech, captions, chat and the meeting recap. My colleagues can follow the conversation in English while I follow it in Spanish."] },
-        { kind: "shot", shot: { ...qordenateShots.hub, caption: "Language is set once in AI Preferences, so joining a meeting never starts with a settings menu." } },
-        { kind: "gallery", shots: [qordenateShots.chat, qordenateShots.recap] },
-      ],
-    },
-    {
-      id: "voicebridge",
-      nav: "VoiceBridge",
-      kicker: "Decision 3 of 3",
-      title: "A message the whole room can hear",
-      blocks: [
-        { kind: "text", body: ["With VoiceBridge, a guest can type a question and have it read aloud in each listener’s language. The same guest might also want to send a link quietly in the chat.", "That made the distinction between sending and speaking important. I kept both options in the chat panel, where the guest can choose whether the room will hear the message."] },
+        { kind: "text", body: ["Imagine you’re listening to a meeting in Spanish. A colleague finishes speaking in English and someone else jumps in. By the time you hear the translation, you’re looking at the wrong person.", "I wanted people to be able to follow the words and keep an eye on the speakers. And when a guest has something to say but can’t unmute, I wanted the room to hear them too."] },
         {
           kind: "clip",
           clip: {
@@ -466,8 +439,107 @@ const qordenate: Project = {
             caption: "A guest types with the mic off, and two people hear it in French and Japanese.",
           },
         },
+        { kind: "facts" },
+      ],
+    },
+    {
+      id: "walk",
+      nav: "One meeting",
+      title: "One meeting, from a guest’s seat",
+      blocks: [
+        {
+          kind: "walk",
+          caption: "Design screens with sample text, so the language changes from one screen to the next.",
+          steps: [
+            {
+              thought: "“I just want to get into the call.”",
+              title: "Pick a language once",
+              shot: {
+                src: qordenatePhoneLanguage,
+                alt: "The Qordenate profile menu on a phone, with a My Language field set to English above Account, Notifications, Appearance and Meetings",
+                notes: [{ x: 97, y: 52.4, title: "One field: My Language", body: "Speech, captions, chat and the recap all follow it, so joining a meeting never starts with a settings menu." }],
+              },
+            },
+            {
+              thought: "“Wait, who’s talking now?”",
+              title: "Follow the words and the person",
+              shot: {
+                src: qordenatePhoneCaptions,
+                alt: "A Qordenate meeting on a phone: the host’s video at the top, and a Universal Captions panel under it with each speaker’s name, their words in English and the Arabic translation",
+                notes: [
+                  { x: 0, y: 25.5, title: "The faces stay in view", body: "On a phone the captions open under the video, not on top of it." },
+                  { x: 0, y: 41.6, title: "Every line starts with a name", body: "A translation that arrives late still points to the right person." },
+                  { x: 97, y: 54, title: "The original sits above the translation", body: "You can read what was said and what it means in one place." },
+                ],
+              },
+            },
+            {
+              thought: "“I have a question, but I can’t unmute.”",
+              title: "Type it, and the room hears it",
+              shot: {
+                src: qordenatePhoneVoicebridge,
+                alt: "VoiceBridge on a phone: a large panel for typing with a prompt in Spanish, 32 of 40 words used and a Send Message button, with the meeting still visible below it",
+                notes: [
+                  { x: 0, y: 40, title: "A panel made for typing", body: "VoiceBridge reads the message aloud in each listener’s language." },
+                  { x: 97, y: 62.5, title: "Up to 40 words", body: "The count sits right above Send, so you see it before you press." },
+                  { x: 0, y: 81, title: "The meeting stays open", body: "You can still see who’s there while you type." },
+                ],
+              },
+            },
+          ],
+        },
+      ],
+    },
+    {
+      id: "voicebridge",
+      nav: "VoiceBridge",
+      kicker: "Decision 1 of 3",
+      title: "Why I kept sending and speaking apart",
+      blocks: [
+        { kind: "text", body: ["Picture a guest with two things to type: a link for one colleague and a question for the whole room.", "Both start on the keyboard, but only one should make a sound. So I kept sending and speaking as two separate choices, and the guest decides whether the room will hear the message.", "Try both here."] },
         { kind: "voicebridge" },
-        { kind: "shot", shot: qordenateShots.voicebridge },
+        {
+          kind: "gallery",
+          shots: [
+            { ...qordenateShots.chat, caption: "Sent: a private message that one person reads." },
+            { ...qordenateShots.voicebridge, caption: "Spoken: typed in Spanish, then read aloud to the room." },
+          ],
+        },
+      ],
+    },
+    {
+      id: "speaker",
+      nav: "Speaker",
+      kicker: "Decision 2 of 3",
+      title: "Why the language label never covers a face",
+      blocks: [
+        { kind: "text", body: ["A translated voice can be hard to match to the person speaking, so the speaker has to stay easy to see.", "I put the language label on each speaker’s video tile but never on the face, and gave the captions a panel of their own."] },
+        { kind: "gallery", shots: [qordenateShots.translate, qordenateShots.captions] },
+      ],
+    },
+    {
+      id: "language",
+      nav: "Language",
+      kicker: "Decision 3 of 3",
+      title: "Why my language never changes yours",
+      blocks: [
+        { kind: "text", body: ["If I choose Spanish when I join a meeting, what happens to everyone listening in English?", "Nothing. Each person chooses their own language, and I carried that preference through to speech, captions, chat and the meeting recap. My colleagues can follow the conversation in English while I follow it in Spanish."] },
+        { kind: "shot", shot: { ...qordenateShots.recap, caption: "After the call, the recap comes in your language too." } },
+      ],
+    },
+    {
+      id: "live",
+      nav: "Details",
+      title: "One outline for whatever is live",
+      blocks: [
+        { kind: "text", body: ["Blue running into green marks the person speaking and the panel you have open. A tool that’s switched on fills with the same colours."] },
+        {
+          kind: "gallery",
+          shots: [
+            { src: qordenateLiveSpeaker, alt: "The edge of a speaker’s video tile, outlined in blue that runs into green", caption: "The person speaking" },
+            { src: qordenateLivePanel, alt: "The VoiceBridge panel on the web with the same blue and green outline, a word count and a Send Message button", caption: "The panel you have open" },
+          ],
+        },
       ],
     },
     {
@@ -475,13 +547,13 @@ const qordenate: Project = {
       nav: "Next check",
       title: "What I’d check with a first-time guest",
       blocks: [
-        { kind: "text", body: ["I’d ask a guest to share a link in the chat, then ask a question aloud without turning on their mic. Just before each action, I’d ask what everyone else will see or hear. If the guest hesitates, I’d take another look at the two controls."] },
+        { kind: "text", body: ["I’d ask a guest to share a link in the chat, then ask a question aloud without turning on their mic. Just before each action, I’d ask what everyone else will see or hear.", "If the guest hesitates, I’d take another look at the two controls."] },
       ],
     },
     {
       id: "role",
       nav: "My role",
-      title: "My role",
+      title: "What I worked on, and who I worked with",
       blocks: [
         { kind: "text", body: ["I designed the meeting interface and the product website. In the meeting room, I worked on language selection, captions, chat and VoiceBridge."] },
         {
@@ -1450,7 +1522,10 @@ export const getAllShots = (): ProjectShot[] => {
   };
   for (const p of caseStudies) {
     add(p.cover, p);
-    p.screens?.forEach((x) => add(x.shot, p));
+    if (p.screens) {
+      p.screens.forEach((x) => add(x.shot, p));
+      continue;
+    }
     for (const sec of p.sections)
       for (const b of sec.blocks) {
         if (b.kind === "shot") add(b.shot, p);

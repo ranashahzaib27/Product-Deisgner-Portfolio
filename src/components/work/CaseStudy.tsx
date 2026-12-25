@@ -30,10 +30,7 @@ export function CaseStudy({ project: p }: { project: Project }) {
       ...(part.links ? [{ kind: "links" as const, items: part.links }] : []),
     ],
   }));
-  // A guided case study opens on the problem as its first section, in place of the "At a glance" card
-  const problem: Section[] =
-    p.guided && p.story ? [{ id: "problem", nav: "Problem", title: "The problem", blocks: [{ kind: "text", body: p.story.intro }] }] : [];
-  const sections = [...problem, ...storySections, ...p.sections];
+  const sections = [...storySections, ...p.sections];
 
   const coverFrame = (
     <ParallaxFrame depth={10} className="relative aspect-[16/10] rounded-xl sm:rounded-lg">
@@ -71,8 +68,17 @@ export function CaseStudy({ project: p }: { project: Project }) {
             <p className="body-5">
               {p.story?.line ?? [parent && `Part of ${parent.name}`, p.discipline, p.years].filter(Boolean).join(" · ")}
             </p>
-            <h1 className="heading-3 sm:heading-2 lg:heading-1 mt-3">{p.name}</h1>
-            <p className="body-3 sm:title-2 mt-4 max-w-[680px]">{p.story?.title ?? p.subtitle}</p>
+            {p.guided && p.story?.headline ? (
+              <>
+                <h1 className="heading-4 sm:heading-3 lg:heading-2 mt-3 max-w-[900px] text-balance">{p.story.headline}</h1>
+                <p className="body-3 sm:title-2 mt-4 max-w-[680px]">{p.story.lead}</p>
+              </>
+            ) : (
+              <>
+                <h1 className="heading-3 sm:heading-2 lg:heading-1 mt-3">{p.name}</h1>
+                <p className="body-3 sm:title-2 mt-4 max-w-[680px]">{p.story?.title ?? p.subtitle}</p>
+              </>
+            )}
           </div>
           {p.browse && p.link ? (
             <SiteBrowser page={p.browse.page} domain={p.browse.domain} href={p.link.href} cover={p.cover.src}>
@@ -84,16 +90,7 @@ export function CaseStudy({ project: p }: { project: Project }) {
         </header>
       </ViewTransition>
 
-      <dl className="mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4">
-        {p.meta.map((m) => (
-          <div key={m.label} className="rounded-2xl border border-surface-3 p-4">
-            <dt className="caption-2 text-muted">{m.label}</dt>
-            <dd className="body-5 mt-1">
-              <Fill text={m.value} />
-            </dd>
-          </div>
-        ))}
-      </dl>
+      {!p.guided && <Facts project={p} />}
 
       {/* At a glance: the whole story in ten seconds */}
       {!p.guided && (
@@ -207,6 +204,36 @@ export function CaseStudy({ project: p }: { project: Project }) {
 }
 
 /* ------------------------------------------------------------------ */
+
+/** Role, scope and the other short facts, one card each */
+function Facts({ project: p }: { project: Project }) {
+  return (
+    <dl className={p.guided ? "grid gap-3 sm:grid-cols-2" : "mt-3 grid grid-cols-2 gap-3 lg:grid-cols-4"}>
+      {p.meta.map((m) => (
+        <div key={m.label} className="rounded-2xl border border-surface-3 p-4">
+          <dt className="caption-2 text-muted">{m.label}</dt>
+          <dd className="body-5 mt-1">
+            <Fill text={m.value} />
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** The number that ties a note to its spot on the screen */
+function Pin({ n, over = false }: { n: number; over?: boolean }) {
+  return (
+    <span
+      aria-hidden
+      className={`caption-3 inline-flex size-6 shrink-0 items-center justify-center rounded-full bg-white text-black ${over ? "shadow-[0_4px_12px_rgba(0,0,0,0.4)]" : ""}`}
+      // On a dark screen the pin stays white in both themes
+      style={over ? { backgroundColor: "#FFFFFF", color: "#000000", border: "1px solid rgba(0,0,0,0.25)" } : undefined}
+    >
+      {n}
+    </span>
+  );
+}
 
 function BlockView({ block: b, project: p }: { block: Block; project: Project }) {
   switch (b.kind) {
@@ -392,8 +419,48 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
                 sizes="(min-width: 1152px) 290px, (min-width: 640px) 33vw, 100vw"
                 className="h-auto w-full"
               />
+              {s.caption && <figcaption className="caption-2 p-4 text-muted">{s.caption}</figcaption>}
             </figure>
           ))}
+        </div>
+      );
+
+    case "facts":
+      return <Facts project={p} />;
+
+    case "walk":
+      return (
+        <div>
+          <ol className="space-y-16 sm:space-y-24">
+            {b.steps.map((s) => (
+              <li key={s.title} className="grid items-center gap-8 sm:grid-cols-2 sm:gap-12">
+                <div className="relative mx-auto w-full max-w-[320px]">
+                  <Image src={s.shot.src} alt={s.shot.alt} placeholder="blur" sizes="320px" className="h-auto w-full rounded-3xl border border-surface-3" />
+                  {s.shot.notes.map((n, i) => (
+                    <span key={n.title} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${n.x}%`, top: `${n.y}%` }}>
+                      <Pin n={i + 1} over />
+                    </span>
+                  ))}
+                </div>
+                <div>
+                  <p className="body-3 text-muted">{s.thought}</p>
+                  <h3 className="heading-6 sm:heading-5 mt-2">{s.title}</h3>
+                  <ol className="mt-6 space-y-4">
+                    {s.shot.notes.map((n, i) => (
+                      <li key={n.title} className="flex gap-3">
+                        <Pin n={i + 1} />
+                        <div>
+                          <p className="title-3">{n.title}</p>
+                          <p className="body-6 mt-1 text-muted">{n.body}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ol>
+                </div>
+              </li>
+            ))}
+          </ol>
+          {b.caption && <p className="caption-2 mt-8 text-muted">{b.caption}</p>}
         </div>
       );
 
