@@ -13,7 +13,7 @@ import { gsap, SCRUB } from "@/lib/gsap";
 import { useRichMotion } from "@/lib/hooks";
 import { projectHref } from "@/lib/links";
 import { ease } from "@/lib/motion";
-import { cardOf, type Project } from "@/lib/projects";
+import { cardOf, frontOf, type Project } from "@/lib/projects";
 
 /** Scroll per project, as a share of the viewport height. */
 const STEP = 80;
@@ -253,12 +253,12 @@ export function WorkShowcase({ projects }: { projects: Project[] }) {
 function CoverImage({ project: q }: { project: Project }) {
   return (
     <Image
-      src={q.cover.src}
+      src={frontOf(q).src}
       alt=""
       fill
       placeholder="blur"
       sizes="(min-width: 1152px) 700px, 60vw"
-      style={{ objectPosition: q.cover.focus }}
+      style={{ objectPosition: frontOf(q).focus }}
       className="object-cover"
     />
   );

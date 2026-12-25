@@ -64,6 +64,11 @@ import qsapQaScorecard from "@/assets/images/qsap-qa-scorecard.webp";
 import qsapTeamsCoaching from "@/assets/images/qsap-teams-coaching.webp";
 import qsapDashboard from "@/assets/images/qsap-dashboard.webp";
 import qsapSignIn from "@/assets/images/qsap-sign-in.webp";
+import qsapFront from "@/assets/images/qsap-front.webp";
+import hofFront from "@/assets/images/hof-front.webp";
+import kybFront from "@/assets/images/kyb-front.webp";
+import marketproFront from "@/assets/images/marketpro-front.webp";
+import qordenWebFront from "@/assets/images/qorden-web-front.webp";
 import qsapUserFlow from "@/assets/images/qsap-user-flow.webp";
 import hofCover from "@/assets/images/hof-cover.webp";
 import hof1 from "@/assets/images/hof-1.webp";
@@ -236,6 +241,8 @@ export type Project = {
   summary: string;
   subtitle: string;
   cover: Shot;
+  /** One screen up close, readable at card size. Cards show it in place of the cover; the case study keeps the cover. */
+  front?: Shot;
   /** The real screen shown at the top of the case study. Cards keep the cover. */
   meta: { label: string; value: string }[];
   /** Opens on a headline and the story instead of the "At a glance" card, with more space between sections */
@@ -303,6 +310,7 @@ const dubbix: Project = {
   summary: "AI video dubbing in 100+ languages, for creators on mobile and teams on the web.",
   subtitle: "An AI video dubbing and creative production platform",
   cover: { src: dubbixCover, alt: "Dubbix on a laptop and a phone resting on dark rock under a purple glow: the web app home on the laptop and the mobile app home on the phone" },
+  front: { src: dubbixClip, alt: "The Dubbix web editor: Spanish lines grouped under three speakers on the left, the video and a Generate button on the right" },
   meta: [
     { label: "Role", value: "UX designer, UI designer" },
     { label: "Products", value: "Mobile app, web app and Studio" },
@@ -439,6 +447,7 @@ const qordenate: Project = {
   summary: "A video meeting platform with real time AI translation built in from the ground up, for teams who do not all speak the same language.",
   subtitle: "A meeting where everyone is actually in the meeting",
   cover: { src: qordenateCover, alt: "Qordenate on a laptop and two phones among navy blocks with a teal glow: the web home on the laptop, the mobile home and a mobile call on the phones" },
+  front: { src: qordenateClip, alt: "A guest’s typed message, Can you say that again?, with their mic off. Below it, two people hear it in French and in Japanese." },
   meta: [
     { label: "Role", value: "Product designer, web designer" },
     { label: "Scope", value: "Meeting interface, product website" },
@@ -654,6 +663,7 @@ const qsap: Project = {
   summary: "Speech analytics for contact centres: transcripts, QA scores, red flags and coaching in Arabic, English and Urdu.",
   subtitle: "A speech analytics platform that turns recorded calls into scores, red flags and coaching",
   cover: { src: qsapCover, alt: "The Qorden AI call quality and compliance dashboard on a laptop resting on blue silk" },
+  front: { src: qsapFront, alt: "A QSAP call transcript with highlighted phrases, and an audio timeline below it with markers in the same colours" },
   meta: [
     { label: "Role", value: "UI and UX designer, Qorden AI" },
     { label: "Scope", value: "88 desktop screens, about 30 workflows" },
@@ -831,6 +841,7 @@ const hofcrm: Project = {
   summary: "A CRM for an immigration consultancy: clients, visa cases, documents, deadlines and conversations in one workspace.",
   subtitle: "A CRM for an immigration consultancy, from first call to approved visa",
   cover: { src: hofCover, alt: "HOF Global CRM in dark mode on a laptop among purple blocks and spheres" },
+  front: { src: hofFront, alt: "The HOF Global workspace: an urgent case, follow ups marked overdue or due soon, and the day’s calendar" },
   meta: [
     { label: "Role", value: "Product designer, contract" },
     { label: "Scope", value: "79 screens in light mode, plus a dark theme" },
@@ -1019,6 +1030,7 @@ const marketpro: Project = {
   summary: "A results first rebrand that puts the agency’s proof at the top of every page.",
   subtitle: "A results first rebrand for a marketing agency",
   cover: { src: marketproCover, alt: "The new Market Pro website hero on a laptop set on black stone" },
+  front: { src: marketproFront, alt: "The Market Pro homepage in black and purple, with its headline in large type" },
   meta: [
     { label: "Role", value: "Web designer, brand designer" },
     { label: "Scope", value: "Website and brand identity" },
@@ -1132,6 +1144,7 @@ const kyb: Project = {
   summary: "The website for a Know Your Business platform that verifies companies against official registries in real time.",
   subtitle: "A clear front door for a dense compliance product",
   cover: { src: kybCover, alt: "The KYB website hero on a laptop among mint blocks" },
+  front: { src: kybFront, alt: "The KYB homepage: World’s largest real-time data source for business verification, above a company record" },
   meta: [
     { label: "Role", value: "Web designer" },
     { label: "Scope", value: "Marketing website" },
@@ -1302,6 +1315,7 @@ const qordenWebsite: Project = {
   summary: "The marketing website for Qorden, an AI platform for multilingual meetings, dubbing, voice translation and speech analytics.",
   subtitle: "One website for four products and the engine they share",
   cover: { src: qordenWebCover, alt: "The Qorden website homepage on a laptop framed by white and blue arches" },
+  front: { src: qordenWebFront, alt: "The Qorden.ai homepage: Communication now has an ecosystem, above cards for each product" },
   meta: [
     { label: "Role", value: "Web designer" },
     { label: "Scope", value: "25 desktop pages" },
@@ -2000,6 +2014,9 @@ export const cardOf = (p: Project): Card =>
   p.card ?? { label: p.sector, title: p.headline, body: p.summary, cta: `View ${p.name} case study` };
 
 export const getProject = (slug: string) => caseStudies.find((p) => p.slug === slug);
+
+/** What a project card shows: its readable screen, or the cover when it has none. */
+export const frontOf = (p: Project): Shot => p.front ?? p.cover;
 
 /** A card slide: a screen plus a short factual label, the cover's discipline or the section it comes from. */
 export type Slide = { shot: Shot; caption: string };
