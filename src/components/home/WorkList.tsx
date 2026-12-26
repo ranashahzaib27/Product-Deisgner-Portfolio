@@ -55,6 +55,7 @@ export function WorkList({ items = homeWork, page = false }: WorkListProps) {
     >
       {page ? (
         <div className="flex">
+          <h2 className="sr-only">All projects</h2>
           <GlideTabs
             kind="filter"
             label="Filter projects"

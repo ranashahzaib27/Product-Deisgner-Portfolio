@@ -20,7 +20,7 @@ export function QuickTour() {
   const id = useId();
   const close = useCallback(() => setOpen(false), []);
   return (
-    <section aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-6 pb-24">
+    <section id="quick-tour" aria-labelledby={`${id}-title`} className="mx-auto max-w-6xl px-6 pb-24">
       <div className="grid gap-6 rounded-3xl border border-surface-3 bg-surface-1 p-6 sm:p-8 md:grid-cols-2 md:items-center md:gap-10">
         <div>
           <h2 id={`${id}-title`} className="heading-6 sm:heading-5">

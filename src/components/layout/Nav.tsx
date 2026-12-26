@@ -174,7 +174,7 @@ export function Nav() {
               className="inline-flex min-h-11 min-w-11 items-center justify-center gap-2 rounded-full text-muted transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-surface-3 hover:text-fg md:px-3"
             >
               <MagnifyingGlass size={18} aria-hidden />
-              <kbd className="caption-4 hidden rounded-md border border-surface-3 px-2 py-0.5 md:block">⌘K</kbd>
+              <kbd aria-hidden className="caption-4 hidden rounded-md border border-surface-3 px-2 py-0.5 md:block">⌘K</kbd>
             </button>
             <div className="hidden md:block">
               <MagneticButton size="sm" onClick={startProject}>
