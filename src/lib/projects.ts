@@ -73,15 +73,16 @@ import hofDocuments from "@/assets/images/hof-documents.webp";
 import hofSignIn from "@/assets/images/hof-sign-in.webp";
 import hofReports from "@/assets/images/hof-reports.webp";
 import hofUserFlow from "@/assets/images/hof-user-flow.webp";
-import qordenateFront from "@/assets/images/qordenate-front.webp";
+import dubbixWebAndPhone from "@/assets/images/dubbix-web-and-phone.webp";
+import dubbixWebEditor from "@/assets/images/dubbix-web-editor.webp";
 import qordenateCardCaptions from "@/assets/images/qordenate-card-captions.webp";
 import qordenateCardVoicebridge from "@/assets/images/qordenate-card-voicebridge.webp";
-import qordenateCardRoom from "@/assets/images/qordenate-card-room.webp";
 import qordenateCardChat from "@/assets/images/qordenate-card-chat.webp";
+import qordenateCardRoom from "@/assets/images/qordenate-card-room.webp";
+import qordenateCardPhones from "@/assets/images/qordenate-card-phones.webp";
 import qordenateCardPreferences from "@/assets/images/qordenate-card-preferences.webp";
-import qordenateCardHome from "@/assets/images/qordenate-card-home.webp";
-import dubbixFront from "@/assets/images/dubbix-front.webp";
-import dubbixWebEditor from "@/assets/images/dubbix-web-editor.webp";
+import qordenateCardPodcast from "@/assets/images/qordenate-card-podcast.webp";
+import qordenateHub from "@/assets/images/qordenate-hub.webp";
 import qordenateClip from "@/assets/images/qordenate-clip.webp";
 import dubbixClip from "@/assets/images/dubbix-clip.webp";
 import hofLight from "@/assets/images/hof-light.webp";
@@ -313,7 +314,7 @@ const dubbix: Project = {
   summary: "AI video dubbing in 100+ languages, for creators on mobile and teams on the web.",
   subtitle: "An AI video dubbing and creative production platform",
   cover: { src: dubbixCover, alt: "Dubbix on a laptop and a phone resting on dark rock under a purple glow: the web app home on the laptop and the mobile app home on the phone" },
-  front: { src: dubbixFront, alt: "The Dubbix web editor with a Spanish script grouped by speaker beside the video, and the Dubbix dubbing form on a phone in front of it" },
+  front: { src: dubbixClip, alt: "The Dubbix web editor: Spanish lines grouped under three speakers on the left, the video and a Generate button on the right" },
   meta: [
     { label: "Role", value: "UX designer, UI designer" },
     { label: "Products", value: "Mobile app, web app and Studio" },
@@ -322,6 +323,7 @@ const dubbix: Project = {
   ],
   guided: true,
   screens: [
+    { shot: { src: dubbixWebAndPhone, alt: "The Dubbix web editor with a Spanish script grouped by speaker beside the video, and the Dubbix dubbing form on a phone in front of it" }, caption: "Web and mobile" },
     { shot: { src: dubbixWebEditor, alt: "The whole Dubbix web editor: tools down the left, a Spanish script grouped by speaker, the video and a Generate button" }, caption: "Web" },
     { shot: { src: dubbixMobileRenderQueue, alt: "The Dubbix render queue on a phone: one project rendering at 49 percent and two completed, each with its file size" }, caption: "Mobile" },
     { shot: { src: dubbixMobileDubbing, alt: "A finished Dubbix dub on a phone: the video preview, 33 credits required against 150 available, and an export video button" }, caption: "Mobile" },
@@ -401,16 +403,6 @@ const dubbix: Project = {
 
 /* ------------------------------------------------------------------ */
 
-/** Qordenate pictures for project cards and the design gallery: whole web app screens. */
-const qordenateShots = {
-  captions: { src: qordenateCardCaptions, alt: "A Qordenate meeting on a laptop: a captions panel shows three speakers by name, each line in Arabic, French or Japanese with the English under it" },
-  voicebridge: { src: qordenateCardVoicebridge, alt: "VoiceBridge on a laptop: a guest types a question to the room, with 24 of 40 words used and a Send Message button" },
-  room: { src: qordenateCardRoom, alt: "A full Qordenate meeting on a laptop: every video tile has the person’s name, with a Translating label on the people being translated" },
-  chat: { src: qordenateCardChat, alt: "A Qordenate meeting on a laptop with the Multilingual Chat open: one private message in Arabic and one in English, each with its translation" },
-  preferences: { src: qordenateCardPreferences, alt: "Qordenate’s AI Preferences on a laptop: my language, meeting language, voice and who gets the meeting summary" },
-  home: { src: qordenateCardHome, alt: "The Qordenate home screen on a laptop, with the profile menu open on My Language" },
-} satisfies Record<string, Shot>;
-
 const qordenate: Project = {
   slug: "qordenate",
   card: {
@@ -450,7 +442,7 @@ const qordenate: Project = {
   summary: "A video meeting platform with real time AI translation built in from the ground up, for teams who do not all speak the same language.",
   subtitle: "A meeting where everyone is actually in the meeting",
   cover: { src: qordenateCover, alt: "Qordenate on a laptop and two phones among navy blocks with a teal glow: the web home on the laptop, the mobile home and a mobile call on the phones" },
-  front: { src: qordenateFront, alt: "A Qordenate meeting on the web with a translated chat beside the video tiles, and VoiceBridge on a phone in front of it" },
+  front: { src: qordenateClip, alt: "A guest’s typed message, Can you say that again?, with their mic off. Below it, two people hear it in French and in Japanese." },
   meta: [
     { label: "Role", value: "Product designer, web designer" },
     { label: "Scope", value: "Meeting interface, product website" },
@@ -459,12 +451,14 @@ const qordenate: Project = {
   ],
   guided: true,
   screens: [
-    { shot: qordenateShots.captions, caption: "Captions" },
-    { shot: qordenateShots.voicebridge, caption: "VoiceBridge" },
-    { shot: qordenateShots.room, caption: "The room" },
-    { shot: qordenateShots.chat, caption: "Chat" },
-    { shot: qordenateShots.preferences, caption: "Language" },
-    { shot: qordenateShots.home, caption: "Home screen" },
+    { shot: { src: qordenateCardCaptions, alt: "Qordenate’s Universal Captions in a web meeting: Arabic, French and Japanese speakers, each with their name, their own words and an English translation" }, caption: "Captions" },
+    { shot: { src: qordenateCardVoicebridge, alt: "VoiceBridge in a web meeting: a typed question in a large panel, a card that explains the feature, and the other people still in view" }, caption: "VoiceBridge" },
+    { shot: { src: qordenateCardChat, alt: "Multilingual Chat beside a web meeting: a private message in Arabic with English under it, and a reply in English with French under it" }, caption: "Chat" },
+    { shot: { src: qordenateCardRoom, alt: "A full Qordenate web meeting with twelve tiles, three of them marked Translating in the top corner" }, caption: "Meeting room" },
+    { shot: { src: qordenateCardPhones, alt: "Three phones: captions read in Arabic, a typing panel with its prompt in Spanish, and a notice that the summary will be emailed" }, caption: "Mobile" },
+    { shot: { src: qordenateCardPreferences, alt: "Qordenate’s AI Preferences page, with My Language set to English" }, caption: "AI Preferences" },
+    { shot: { src: qordenateCardPodcast, alt: "The Qordenate podcast studio on the web: a host and two guests on stage, with a row of layouts under them" }, caption: "Podcast studio" },
+    { shot: { src: qordenateHub, alt: "Qordenate home with a translated video tile, AI Preferences, Join, New Meet, Live Translate, Schedule, Podcasts and Webinar tiles, and a Text to Speech notice" }, caption: "Home screen" },
   ],
   link: { label: "qorden.ai/qordenate", href: "https://qorden.ai/qordenate/" },
   sections: [
@@ -699,7 +693,7 @@ const qsap: Project = {
   summary: "Speech analytics for contact centres: transcripts, QA scores, red flags and coaching in Arabic, English and Urdu.",
   subtitle: "A speech analytics platform that turns recorded calls into scores, red flags and coaching",
   cover: { src: qsapCover, alt: "The Qorden AI call quality and compliance dashboard on a laptop resting on blue silk" },
-  front: { src: qsapFront, alt: "The QSAP call screen: a transcript with highlighted phrases, an audio timeline with markers in the same colours, and the agent’s scores beside it" },
+  front: { src: qsapFront, alt: "A QSAP call transcript with highlighted phrases, and an audio timeline below it with markers in the same colours" },
   meta: [
     { label: "Role", value: "UI and UX designer, Qorden AI" },
     { label: "Scope", value: "88 desktop screens, about 30 workflows" },
@@ -878,7 +872,7 @@ const hofcrm: Project = {
   summary: "A CRM for an immigration consultancy: clients, visa cases, documents, deadlines and conversations in one workspace.",
   subtitle: "A CRM for an immigration consultancy, from first call to approved visa",
   cover: { src: hofCover, alt: "HOF Global CRM in dark mode on a laptop among purple blocks and spheres" },
-  front: { src: hofFront, alt: "The HOF Global workspace: an urgent case, follow ups marked overdue or due soon, the day’s calendar and today’s progress" },
+  front: { src: hofFront, alt: "The HOF Global workspace: an urgent case, follow ups marked overdue or due soon, and the day’s calendar" },
   meta: [
     { label: "Role", value: "Product designer, contract" },
     { label: "Scope", value: "79 screens in light mode, plus a dark theme" },
@@ -1607,7 +1601,6 @@ const dubbixMobile: Project = {
   ],
   guided: true,
   screens: [
-    { shot: { src: dubbixWebEditor, alt: "The whole Dubbix web editor: tools down the left, a Spanish script grouped by speaker, the video and a Generate button" }, caption: "Web" },
     { shot: { src: dubbixMobileRenderQueue, alt: "The Dubbix render queue on a phone: one project rendering at 49 percent and two completed, each with its file size" }, caption: "Screens" },
     { shot: { src: dubbixMobileDubbing, alt: "A finished Dubbix dub on a phone: the video preview, 33 credits required against 150 available, and an export video button" }, caption: "Screens" },
     { shot: { src: dubbixMobileTutorial, alt: "The Dubbix product tutorial on a phone, asking for a language: English, Arabic, French, German, Spanish or Chinese" }, caption: "Screens" },
@@ -2061,7 +2054,7 @@ export const frontOf = (p: Project): Shot => p.front ?? p.cover;
 /** A card slide: a screen plus a short factual label, the cover's discipline or the section it comes from. */
 export type Slide = { shot: Shot; caption: string };
 
-/** The readable front, then the screens in the case study, for card media. */
+/** The readable cover, then the screens in the case study, for card media. */
 export const getMedia = (p: Project, max = 4): Slide[] => {
   const slides: Slide[] = [{ shot: frontOf(p), caption: p.platforms[0] ?? p.discipline }];
   if (p.screens) return [...slides, ...p.screens].slice(0, max);
