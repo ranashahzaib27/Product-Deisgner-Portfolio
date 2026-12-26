@@ -141,7 +141,7 @@ export function CaseStudy({ project: p }: { project: Project }) {
         </section>
       )}
 
-      <div className="mt-24 grid gap-12 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-16">
+      <div className="mt-24 grid grid-cols-[minmax(0,1fr)] gap-12 lg:grid-cols-[180px_minmax(0,1fr)] lg:gap-16">
         <ProgressNav sections={sections.map((s) => ({ id: s.id, label: s.nav }))} color={p.color} />
 
         <div className={`min-w-0 ${p.guided ? "space-y-24 sm:space-y-40" : "space-y-16 sm:space-y-24"}`}>
