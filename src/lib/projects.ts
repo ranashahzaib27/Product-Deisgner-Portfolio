@@ -81,6 +81,10 @@ import hofDocuments from "@/assets/images/hof-documents.webp";
 import hofSignIn from "@/assets/images/hof-sign-in.webp";
 import hofReports from "@/assets/images/hof-reports.webp";
 import hofUserFlow from "@/assets/images/hof-user-flow.webp";
+import qordenateFront from "@/assets/images/qordenate-front.webp";
+import qordenateWebMeeting from "@/assets/images/qordenate-web-meeting.webp";
+import dubbixFront from "@/assets/images/dubbix-front.webp";
+import dubbixWebEditor from "@/assets/images/dubbix-web-editor.webp";
 import qordenateClip from "@/assets/images/qordenate-clip.webp";
 import dubbixClip from "@/assets/images/dubbix-clip.webp";
 import hofLight from "@/assets/images/hof-light.webp";
@@ -312,7 +316,7 @@ const dubbix: Project = {
   summary: "AI video dubbing in 100+ languages, for creators on mobile and teams on the web.",
   subtitle: "An AI video dubbing and creative production platform",
   cover: { src: dubbixCover, alt: "Dubbix on a laptop and a phone resting on dark rock under a purple glow: the web app home on the laptop and the mobile app home on the phone" },
-  front: { src: dubbixClip, alt: "The Dubbix web editor: Spanish lines grouped under three speakers on the left, the video and a Generate button on the right" },
+  front: { src: dubbixFront, alt: "The Dubbix web editor with a Spanish script grouped by speaker beside the video, and the Dubbix dubbing form on a phone in front of it" },
   meta: [
     { label: "Role", value: "UX designer, UI designer" },
     { label: "Products", value: "Mobile app, web app and Studio" },
@@ -321,6 +325,7 @@ const dubbix: Project = {
   ],
   guided: true,
   screens: [
+    { shot: { src: dubbixWebEditor, alt: "The whole Dubbix web editor: tools down the left, a Spanish script grouped by speaker, the video and a Generate button" }, caption: "Web" },
     { shot: { src: dubbixMobileRenderQueue, alt: "The Dubbix render queue on a phone: one project rendering at 49 percent and two completed, each with its file size" }, caption: "Mobile" },
     { shot: { src: dubbixMobileDubbing, alt: "A finished Dubbix dub on a phone: the video preview, 33 credits required against 150 available, and an export video button" }, caption: "Mobile" },
     { shot: { src: dubbixStudioCover, alt: "The Dubbix Studio editor on a laptop: a media panel, a video preview of a hiker in a misty forest, and a timeline with video, image and audio tracks" }, caption: "Studio" },
@@ -415,7 +420,7 @@ const qordenate: Project = {
   card: {
     label: "Multilingual meetings",
     title: "Speaking up with the mic off",
-    body: "A guest can type a message and have it read aloud in each listener’s language. I put that option next to the message they’re typing in chat.",
+    body: "A guest can type a message and have it read aloud in each listener’s language. I kept it separate from the chat, so the guest decides whether the room will hear a message.",
     cta: "View Qordenate",
   },
   story: {
@@ -449,7 +454,7 @@ const qordenate: Project = {
   summary: "A video meeting platform with real time AI translation built in from the ground up, for teams who do not all speak the same language.",
   subtitle: "A meeting where everyone is actually in the meeting",
   cover: { src: qordenateCover, alt: "Qordenate on a laptop and two phones among navy blocks with a teal glow: the web home on the laptop, the mobile home and a mobile call on the phones" },
-  front: { src: qordenateClip, alt: "A guest’s typed message, Can you say that again?, with their mic off. Below it, two people hear it in French and in Japanese." },
+  front: { src: qordenateFront, alt: "A Qordenate meeting on the web with six people and a translated chat, and VoiceBridge on a phone in front of it" },
   meta: [
     { label: "Role", value: "Product designer, web designer" },
     { label: "Scope", value: "Meeting interface, product website" },
@@ -665,7 +670,7 @@ const qsap: Project = {
   summary: "Speech analytics for contact centres: transcripts, QA scores, red flags and coaching in Arabic, English and Urdu.",
   subtitle: "A speech analytics platform that turns recorded calls into scores, red flags and coaching",
   cover: { src: qsapCover, alt: "The Qorden AI call quality and compliance dashboard on a laptop resting on blue silk" },
-  front: { src: qsapFront, alt: "A QSAP call transcript with highlighted phrases, and an audio timeline below it with markers in the same colours" },
+  front: { src: qsapFront, alt: "The QSAP call screen: a transcript with highlighted phrases, an audio timeline with markers in the same colours, and the agent’s scores beside it" },
   meta: [
     { label: "Role", value: "UI and UX designer, Qorden AI" },
     { label: "Scope", value: "88 desktop screens, about 30 workflows" },
@@ -844,7 +849,7 @@ const hofcrm: Project = {
   summary: "A CRM for an immigration consultancy: clients, visa cases, documents, deadlines and conversations in one workspace.",
   subtitle: "A CRM for an immigration consultancy, from first call to approved visa",
   cover: { src: hofCover, alt: "HOF Global CRM in dark mode on a laptop among purple blocks and spheres" },
-  front: { src: hofFront, alt: "The HOF Global workspace: an urgent case, follow ups marked overdue or due soon, and the day’s calendar" },
+  front: { src: hofFront, alt: "The HOF Global workspace: an urgent case, follow ups marked overdue or due soon, the day’s calendar and today’s progress" },
   meta: [
     { label: "Role", value: "Product designer, contract" },
     { label: "Scope", value: "79 screens in light mode, plus a dark theme" },
@@ -1573,6 +1578,7 @@ const dubbixMobile: Project = {
   ],
   guided: true,
   screens: [
+    { shot: { src: dubbixWebEditor, alt: "The whole Dubbix web editor: tools down the left, a Spanish script grouped by speaker, the video and a Generate button" }, caption: "Web" },
     { shot: { src: dubbixMobileRenderQueue, alt: "The Dubbix render queue on a phone: one project rendering at 49 percent and two completed, each with its file size" }, caption: "Screens" },
     { shot: { src: dubbixMobileDubbing, alt: "A finished Dubbix dub on a phone: the video preview, 33 credits required against 150 available, and an export video button" }, caption: "Screens" },
     { shot: { src: dubbixMobileTutorial, alt: "The Dubbix product tutorial on a phone, asking for a language: English, Arabic, French, German, Spanish or Chinese" }, caption: "Screens" },
@@ -2026,9 +2032,9 @@ export const frontOf = (p: Project): Shot => p.front ?? p.cover;
 /** A card slide: a screen plus a short factual label, the cover's discipline or the section it comes from. */
 export type Slide = { shot: Shot; caption: string };
 
-/** The cover plus every cropped screenshot in the case study, for card media. */
+/** The readable front, then the screens in the case study, for card media. */
 export const getMedia = (p: Project, max = 4): Slide[] => {
-  const slides: Slide[] = [{ shot: p.cover, caption: p.platforms[0] ?? p.discipline }];
+  const slides: Slide[] = [{ shot: frontOf(p), caption: p.platforms[0] ?? p.discipline }];
   if (p.screens) return [...slides, ...p.screens].slice(0, max);
   for (const sec of p.sections)
     for (const b of sec.blocks) {

@@ -185,7 +185,7 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
                 <h3 id={`${titleId}-overview`} className="title-3">
                   {quickView.title}
                 </h3>
-                <p className="body-4 mt-2">{quickView.pitch}</p>
+                <p className="body-3 mt-2">{quickView.pitch}</p>
                 <p className="body-6 mt-3 text-muted">{quickView.featured}</p>
               </motion.section>
 
@@ -261,7 +261,7 @@ function QuickViewPanel({ open, onClose }: { open: boolean; onClose: () => void 
                 <Link
                   href={projectHref("qsap")}
                   onClick={onClose}
-                  className="button-md inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-3 py-2 text-black transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e6e6e6] active:scale-[0.98]"
+                  className="button-md inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-white px-3 py-2 text-black transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[var(--ink-hover)] active:scale-[0.98]"
                 >
                   View QSAP
                 </Link>

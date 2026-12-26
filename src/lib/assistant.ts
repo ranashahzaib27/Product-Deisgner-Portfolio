@@ -115,9 +115,9 @@ const base: Answer[] = [
     id: "results",
     q: "What changed because of his work?",
     keys: ["results", "impact", "outcomes", "proof", "success", "improve", "improved", "what changed", "difference"],
-    a: "In Dubbix, creators can compare the price of a dub with and without lip sync before spending credits. In QSAP, reviewers can match a flagged phrase to the original audio and listen to the exchange.",
+    a: "In Dubbix, creators see how many credits a dub will use before they spend any, and the form marks the option without lip sync as 50% cheaper. In QSAP, reviewers can match a flagged phrase to the original audio and listen to the exchange.",
     links: [
-      { label: "Compare dubbing options", href: projectHref("dubbix-mobile") },
+      { label: "See the extra tap in Dubbix", href: projectHref("dubbix-mobile") },
       { label: "See the call review flow", href: projectHref("qsap") },
     ],
     next: ["metrics", "case", "available"],

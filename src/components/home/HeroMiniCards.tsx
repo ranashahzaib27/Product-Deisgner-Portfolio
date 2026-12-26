@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowChip } from "@/components/ui/ArrowChip";
 import { projectHref } from "@/lib/links";
-import { cardOf, featured, getProject } from "@/lib/projects";
+import { cardOf, featured, frontOf, getProject } from "@/lib/projects";
 import { useVisitor } from "@/lib/visitor";
 
 /**
@@ -24,7 +24,7 @@ export function HeroMiniCards() {
           className="group m-lift pointer-events-auto flex w-[232px] items-center gap-3 rounded-2xl border border-surface-3 bg-surface-1/85 p-2 pr-3 backdrop-blur-md hover:bg-surface-2"
         >
           <span className="relative size-14 shrink-0 overflow-hidden rounded-xl">
-            <Image src={p.cover.src} alt="" fill sizes="56px" className="object-cover" />
+            <Image src={frontOf(p).src} alt="" fill sizes="56px" className="object-cover" />
           </span>
           <span className="flex min-w-0 flex-col">
             <span className="caption-2 text-muted">Start with {p.name}</span>

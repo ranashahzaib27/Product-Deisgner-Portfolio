@@ -96,8 +96,8 @@ function tile(items: ProjectShot[], w: number, h: number) {
   for (let r = 0; r < rows; r++) {
     for (let c = 0; c < cols; c++) {
       const k = r * cols + c;
-      // Rows line up in columns. Each row starts a few shots on, so the same shot never sits right below itself
-      const i = (k + r * 3) % items.length;
+      // The first pass shows every screen once, in order. Repeats start a few screens on, so one never sits right below itself
+      const i = k < items.length ? k : (k + r * 3) % items.length;
       tiles.push({ ...items[i], k, i, c, x: c * sx, y: r * sy, copy: k >= items.length });
     }
   }

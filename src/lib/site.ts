@@ -42,9 +42,13 @@ export const featuredDecision = {
   title: "Why I added an extra tap",
   body: [
     "You’ve just uploaded a video to Dubbix. You can see your credit balance, but is it enough to dub this video?",
-    "I added a confirmation screen that shows the price with and without lip sync. It takes one more tap to start the dub. You get to see the cost while you can still change your mind.",
+    "I added a screen that says how many credits this dub will use, before anything is spent. It’s one more tap. If the number is too high, you can go back to the form, where dubbing without lip sync is marked 50% cheaper.",
   ],
-  link: { label: "See Dubbix on mobile", href: "/work/dubbix-mobile" },
+  screens: [
+    { label: "The form", alt: "The Dubbix dubbing form on a phone, with Lip-sync selected and No Lip-sync marked 50% cheaper" },
+    { label: "The extra tap", alt: "An Are You Sure screen on a phone: 34 credits will be used, with a Yes, Proceed button" },
+  ],
+  link: { label: "See Dubbix on mobile", href: "/work/dubbix-mobile#decision" },
 } as const;
 
 /**

@@ -1,3 +1,5 @@
+import { withBase } from "@/lib/base";
+
 /**
  * Inline scripts for <head>. They live outside the client modules so the
  * server layout receives the plain strings, not client references.
@@ -9,5 +11,5 @@
  */
 export const themeHeadScript = `try{if(localStorage.getItem("theme")==="light"){document.documentElement.dataset.theme="light";document.querySelector('meta[name="theme-color"]')?.setAttribute("content","#ffffff")}}catch(e){}`;
 
-/** Runs before paint: repeat visits and reduced motion never see the intro. */
-export const introHeadScript = `try{if(sessionStorage.getItem("intro-seen")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="skip"}catch(e){}`;
+/** Runs before paint: only a first visit to the home page sees the intro. Deep links, repeat visits and reduced motion go straight in. */
+export const introHeadScript = `try{if(location.pathname.replace(/\\/+$/,"")!=="${withBase("")}"||sessionStorage.getItem("intro-seen")||matchMedia("(prefers-reduced-motion: reduce)").matches)document.documentElement.dataset.intro="skip"}catch(e){}`;

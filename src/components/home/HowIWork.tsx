@@ -16,6 +16,8 @@ type Step = {
   discipline: string;
   /** The case study the decision links to */
   slug: string;
+  /** The section of the case study that tells this decision */
+  at?: string;
   /** Shown in place of the project name when the decision belongs to the company */
   org?: string;
 };
@@ -28,6 +30,7 @@ const steps: Step[] = [
     art: "ai",
     discipline: "Interaction design",
     slug: "qordenate",
+    at: "language",
   },
   {
     title: "Coaching from the scorecard",
@@ -35,6 +38,7 @@ const steps: Step[] = [
     art: "define",
     discipline: "Workflow design",
     slug: "qsap",
+    at: "coaching",
   },
   {
     title: "A deadline for each stage",
@@ -42,6 +46,7 @@ const steps: Step[] = [
     art: "structure",
     discipline: "Information design",
     slug: "hofcrm",
+    at: "manager",
   },
   {
     title: "The work came first",
@@ -49,6 +54,7 @@ const steps: Step[] = [
     art: "research",
     discipline: "Client research",
     slug: "marketpro",
+    at: "work",
   },
   {
     title: "Two reasons for an empty list",
@@ -105,7 +111,7 @@ function StepCard({ step: s, index: i }: { step: Step; index: number }) {
       <p className="body-6 mt-2 text-muted">{s.body}</p>
 
       <Link
-        href={projectHref(s.slug)}
+        href={`${projectHref(s.slug)}${s.at ? `#${s.at}` : ""}`}
         className="group mt-auto flex min-h-11 items-end justify-between gap-2 pt-6"
       >
         <span>

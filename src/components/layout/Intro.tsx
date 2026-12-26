@@ -7,12 +7,12 @@ import { markIntroDone, setHandoff, useIntroDone } from "@/lib/intro";
 import { ease } from "@/lib/motion";
 import { site } from "@/lib/site";
 
-const MIN_MS = 1700; // long enough for the whole sketch to draw
-const CAP_MS = 2300; // leave by now, loaded or not
+const MIN_MS = 1200; // long enough for the whole sketch to draw
+const CAP_MS = 1700; // leave by now, loaded or not
 const FRAMES = 36; // turns in /images/mascot-logo.webp
 const FLY = 0.7; // seconds from the stage to the nav
-const DRAW = 0.6; // seconds for one shape to draw
-const STEP = 0.09; // seconds between shapes
+const DRAW = 0.5; // seconds for one shape to draw
+const STEP = 0.055; // seconds between shapes
 
 type Box = { x: number; y: number; w: number; h: number };
 type Part = { kind: "nav" | "status" | "heading" | "text" | "button" | "card" | "image"; box: Box };
@@ -28,11 +28,13 @@ const labels: Partial<Record<Part["kind"], string>> = {
 
 /**
  * Opening intro: every screen starts as a wireframe. While the page loads, the
- * hero draws itself as a sketch on a black stage, box by box, in the exact
+ * hero draws itself as a sketch on an empty stage, box by box, in the exact
  * places the real nav, heading, text, button, proof cards and portrait sit,
  * each with a small spec label. When the page is ready the sketch dissolves
  * into the finished design underneath, and the mascot flies up into its place
- * as the nav logo. Pages without the hero draw a general layout instead.
+ * as the nav logo. It plays on the home page only, so a link to a case study
+ * or the resume opens straight away. Screens where the hero cannot be measured
+ * draw a general layout instead.
  */
 export function Intro() {
   const introDone = useIntroDone();
@@ -96,7 +98,7 @@ export function Intro() {
     const start = performance.now();
     const timers: ReturnType<typeof setTimeout>[] = [];
 
-    const toNinety = animate(progress, 90, { duration: 1.4, ease });
+    const toNinety = animate(progress, 90, { duration: 1, ease });
     const spin = animate(turn, 1, { duration: MIN_MS / 1000, ease: [0.45, 0, 0.25, 1] });
 
     const fly = () => {
@@ -193,7 +195,7 @@ export function Intro() {
             {/* A faint layout grid behind the sketch, like a fresh artboard */}
             <div
               aria-hidden
-              className="absolute inset-0 opacity-[0.07] [background-image:linear-gradient(to_right,#fff_1px,transparent_1px),linear-gradient(to_bottom,#fff_1px,transparent_1px)] [background-size:48px_48px]"
+              className="absolute inset-0 opacity-[0.07] [background-image:linear-gradient(to_right,var(--ink)_1px,transparent_1px),linear-gradient(to_bottom,var(--ink)_1px,transparent_1px)] [background-size:48px_48px]"
             />
 
             {parts && <Sketch parts={parts} w={size.w} h={size.h} />}
@@ -293,7 +295,7 @@ function Sketch({ parts, w, h }: { parts: Part[]; w: number; h: number }) {
   );
 }
 
-const stroke = { stroke: "#fff", strokeWidth: 1.5, strokeLinecap: "round" as const, vectorEffect: "non-scaling-stroke" as const };
+const stroke = { stroke: "var(--ink)", strokeWidth: 1.5, strokeLinecap: "round" as const, vectorEffect: "non-scaling-stroke" as const };
 
 function draw(delay: number, o = 1) {
   return {
@@ -321,7 +323,7 @@ function Shape({ part, delay, vw }: { part: Part; delay: number; vw: number }) {
       y1={yy}
       x2={x1 + len}
       y2={yy}
-      stroke="#fff"
+      stroke="var(--ink)"
       strokeWidth={width}
       strokeLinecap="round"
       {...draw(d, o)}
@@ -379,7 +381,7 @@ function Shape({ part, delay, vw }: { part: Part; delay: number; vw: number }) {
         <motion.text
           x={lx}
           y={ly}
-          fill="#a3a3a3"
+          fill="var(--muted)"
           fontSize={12}
           fontFamily="var(--font-geist-sans), ui-sans-serif, system-ui"
           initial={{ opacity: 0, y: 4 }}

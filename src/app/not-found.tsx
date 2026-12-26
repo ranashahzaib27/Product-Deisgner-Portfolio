@@ -18,7 +18,7 @@ export default function NotFound() {
         </p>
         <Link
           href="/"
-          className="button-md mt-8 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-3 py-2 text-black transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[#e6e6e6] active:scale-[0.98]"
+          className="button-md mt-8 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-3 py-2 text-black transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:bg-[var(--ink-hover)] active:scale-[0.98]"
         >
           <ArrowLeft size={18} aria-hidden />
           Back to home

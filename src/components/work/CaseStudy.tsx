@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ViewTransition } from "react";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Quotes } from "@phosphor-icons/react/ssr";
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUpRight, Quotes } from "@phosphor-icons/react/ssr";
 import { Fill } from "@/components/ui/Fill";
 import { Reveal } from "@/components/ui/Reveal";
 import { cardOf, getNextProject, getProject, type Block, type Project, type Section, type Shot, type WalkStep } from "@/lib/projects";
@@ -90,6 +90,8 @@ export function CaseStudy({ project: p }: { project: Project }) {
           )}
         </header>
       </ViewTransition>
+
+      {p.guided && <Decisions sections={sections} />}
 
       {!p.guided && <Facts project={p} />}
 
@@ -205,6 +207,32 @@ export function CaseStudy({ project: p }: { project: Project }) {
 }
 
 /* ------------------------------------------------------------------ */
+
+/** The decisions in this case study, one tap away for a reader who is short on time */
+function Decisions({ sections }: { sections: Section[] }) {
+  const items = sections.filter((s) => s.kicker?.startsWith("Decision"));
+  if (items.length < 2) return null;
+  return (
+    <nav aria-label="Decisions in this case study" className="mt-3">
+      <ol className={`grid gap-3 ${items.length === 3 ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+        {items.map((s, i) => (
+          <li key={s.id}>
+            <a
+              href={`#${s.id}`}
+              className="group m-lift flex h-full min-h-11 items-start justify-between gap-4 rounded-2xl border border-surface-3 p-4 hover:bg-surface-1"
+            >
+              <span>
+                <span className="caption-2 block text-muted">Decision {i + 1}</span>
+                <span className="title-4 mt-1 block">{s.title}</span>
+              </span>
+              <ArrowDown size={16} aria-hidden className="mt-0.5 shrink-0 text-muted transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:translate-y-1" />
+            </a>
+          </li>
+        ))}
+      </ol>
+    </nav>
+  );
+}
 
 /** Role, scope and the other short facts, one card each */
 function Facts({ project: p }: { project: Project }) {

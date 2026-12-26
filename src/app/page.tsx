@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { About, FeaturedDecision } from "@/components/home/Sections";
 import { HowIWork } from "@/components/home/HowIWork";
 import { Faq } from "@/components/home/Faq";
@@ -13,11 +14,16 @@ import { DeskScene } from "@/components/home/DeskScene";
 import { Page } from "@/components/layout/Page";
 import { faqs, site } from "@/lib/site";
 
+export const metadata: Metadata = { alternates: { canonical: "/" } };
+
 const jsonLd = [
   {
     "@context": "https://schema.org",
     "@type": "Person",
     name: site.fullName,
+    image: `${site.url}/images/avatar-3d.png`,
+    address: { "@type": "PostalAddress", addressLocality: "Lahore", addressCountry: "PK" },
+    worksFor: { "@type": "Organization", name: site.current.company },
     jobTitle: site.role,
     email: `mailto:${site.email}`,
     url: site.url,

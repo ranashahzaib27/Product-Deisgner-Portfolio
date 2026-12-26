@@ -57,7 +57,7 @@ export function DubCostDemo() {
   };
 
   const outcome = () => {
-    if (phase === "confirm") return "Both prices are here, and nothing has been spent yet. You can still change your mind.";
+    if (phase === "confirm") return "The price is here, and nothing has been spent yet. You can still go back and pick the cheaper option.";
     if (phase === "started" && last)
       return last.seen
         ? `You knew it would cost ${last.cost} credits before you spent them. That’s what the extra tap is for.`
@@ -126,17 +126,22 @@ export function DubCostDemo() {
                   </p>
                 </div>
                 <Options name={`${id}-form`} legend="Match the mouth movements?" sync={sync} onChange={setSync} />
+                <span aria-hidden className="mt-auto" />
                 <Primary onPress={generate}>Generate dub</Primary>
               </>
             )}
 
             {phase === "confirm" && (
               <>
-                <Options name={`${id}-confirm`} legend="What this dub will cost" sync={sync} onChange={setSync} prices />
+                <div className="mt-5 flex flex-1 flex-col items-center justify-center rounded-2xl border border-pure-white/20 bg-pure-white/10 px-4 py-6 text-center">
+                  <p className="caption-1 text-[#c9c4d8]">This dub will use</p>
+                  <p className="heading-2 mt-2 text-pure-white tabular-nums">{priceOf(sync)}</p>
+                  <p className="body-3 mt-1 text-pure-white">credits, {sync ? "with" : "without"} lip sync</p>
+                </div>
                 <p className="body-6 mt-4 text-[#c9c4d8]">
                   You’ll have <span className="title-4 text-pure-white">{credits - priceOf(sync)} credits</span> left.
                 </p>
-                <Primary onPress={() => spend(true)}>Use {priceOf(sync)} credits</Primary>
+                <Primary onPress={() => spend(true)}>Yes, proceed</Primary>
                 <button
                   type="button"
                   onClick={() => {
@@ -145,7 +150,7 @@ export function DubCostDemo() {
                   }}
                   className="button-sm mt-1 min-h-11 rounded-xl text-pure-white hover:bg-pure-white/10"
                 >
-                  Not now
+                  Go back
                 </button>
               </>
             )}
@@ -172,7 +177,7 @@ function Primary({ onPress, children }: { onPress: () => void; children: React.R
     <button
       type="button"
       onClick={onPress}
-      className="button-md mt-auto min-h-12 rounded-xl bg-[linear-gradient(100deg,#b83a72,#5350e0)] px-4 text-pure-white hover:brightness-110"
+      className="button-md mt-4 min-h-12 shrink-0 rounded-xl bg-[linear-gradient(100deg,#b83a72,#5350e0)] px-4 text-pure-white hover:brightness-110"
     >
       {children}
     </button>
@@ -184,13 +189,11 @@ function Options({
   legend,
   sync,
   onChange,
-  prices = false,
 }: {
   name: string;
   legend: string;
   sync: boolean;
   onChange: (sync: boolean) => void;
-  prices?: boolean;
 }) {
   const rows = [
     { on: true, label: "Lip sync", hint: "Lips follow the new voice" },
@@ -217,11 +220,6 @@ function Options({
             {r.label}
             <span className="caption-2 block text-[#c9c4d8]">{r.hint}</span>
           </span>
-          {prices && (
-            <span className="title-2 shrink-0 text-pure-white tabular-nums">
-              {priceOf(r.on)} <span className="caption-2">credits</span>
-            </span>
-          )}
         </label>
       ))}
     </fieldset>
