@@ -8,8 +8,14 @@ import dubbixMobileTutorial from "@/assets/images/dubbix-mobile-tutorial.webp";
 import qordenatePhoneLanguage from "@/assets/images/qordenate-phone-language.webp";
 import qordenatePhoneCaptions from "@/assets/images/qordenate-phone-captions.webp";
 import qordenatePhoneVoicebridge from "@/assets/images/qordenate-phone-voicebridge.webp";
-import qordenateLiveSpeaker from "@/assets/images/qordenate-live-speaker.webp";
-import qordenateLivePanel from "@/assets/images/qordenate-live-panel.webp";
+import qordenatePhoneWebinar from "@/assets/images/qordenate-phone-webinar.webp";
+import qordenatePhoneSummary from "@/assets/images/qordenate-phone-summary.webp";
+import qordenateUiChat from "@/assets/images/qordenate-ui-chat.webp";
+import qordenateUiVoicebridge from "@/assets/images/qordenate-ui-voicebridge.webp";
+import qordenateUiCaptions from "@/assets/images/qordenate-ui-captions.webp";
+import qordenateUiTile from "@/assets/images/qordenate-ui-tile.webp";
+import qordenateUiSpeaking from "@/assets/images/qordenate-ui-speaking.webp";
+import qordenateUiTool from "@/assets/images/qordenate-ui-tool.webp";
 import dubbixWebLogin from "@/assets/images/dubbix-web-login.webp";
 import dubbixAppMockup from "@/assets/images/dubbix-app-mockup.webp";
 import dubbixStudioMockup from "@/assets/images/dubbix-studio-mockup.webp";
@@ -142,6 +148,8 @@ export type Shot = {
   caption?: string;
   /** Never trimmed, for a picture with a head close to its top edge. It stays still in a case study and sits inside the frame on a card. */
   whole?: boolean;
+  /** The picture already holds a phone on a clear background, so it gets no border or crop */
+  phone?: boolean;
 };
 
 /** A silent loop of the product in use, shown inside a case study. Video paths are in /public. */
@@ -334,7 +342,7 @@ const dubbix: Project = {
       title: "Why the price comes before the dub",
       blocks: [
         { kind: "text", body: ["Matching the speaker’s mouth to the new language costs more. A creator shouldn’t find that out afterwards.", "The cheaper choice is on the form, marked 50% cheaper. Then one last screen says how many credits this job will use."] },
-        { kind: "gallery", shots: [{ src: dubbixPhoneDetails, alt: "The Dubbix dubbing form on a phone, with Lip-sync selected and No Lip-sync marked 50% cheaper", caption: "The cheaper option sits right under lip sync." }, { src: dubbixPhoneConfirm, alt: "An Are You Sure screen on a phone: 34 credits will be used, with a Yes, Proceed button", caption: "The price of this job, before anything is spent." }, { src: dubbixPhoneResult, alt: "The finished dub on a phone: a video preview, required and available credits, and an Export Video button", caption: "The result, with the credits needed and left." }] },
+        { kind: "gallery", shots: [{ src: dubbixPhoneDetails, phone: true, alt: "The Dubbix dubbing form on a phone, with Lip-sync selected and No Lip-sync marked 50% cheaper", caption: "The cheaper option sits right under lip sync." }, { src: dubbixPhoneConfirm, phone: true, alt: "An Are You Sure screen on a phone: 34 credits will be used, with a Yes, Proceed button", caption: "The price of this job, before anything is spent." }, { src: dubbixPhoneResult, phone: true, alt: "The finished dub on a phone: a video preview, required and available credits, and an Export Video button", caption: "The result, with the credits needed and left." }] },
         { kind: "links", items: [{ label: "Follow one dub on a phone", href: "/work/dubbix-mobile" }] },
       ],
     },
@@ -381,7 +389,7 @@ const dubbix: Project = {
 
 /* ------------------------------------------------------------------ */
 
-/** Qordenate screens used both in the case study and on cards and the gallery */
+/** Qordenate pictures for project cards and the design gallery. The case study shows the product's own screens. */
 const qordenateShots = {
   translate: { src: qordenateTranslate, whole: true, alt: "Participants speaking in French and other languages, with a language list of Arabic, French, Portuguese, Hindi, Italian, Spanish, English, Russian and Japanese" },
   captions: { src: qordenateCaptions, whole: true, alt: "A live captions panel showing the same sentence in Arabic, German and French" },
@@ -481,21 +489,21 @@ const qordenate: Project = {
               thought: "“I just want to get into the call.”",
               title: "Pick a language once",
               shot: {
-                src: qordenatePhoneLanguage,
+                src: qordenatePhoneLanguage, phone: true,
                 alt: "The Qordenate profile menu on a phone, with a My Language field set to English above Account, Notifications, Appearance and Meetings",
-                notes: [{ x: 97, y: 52.4, title: "One field: My Language", body: "Speech, captions, chat and the recap all follow it, so joining a meeting never starts with a settings menu." }],
+                notes: [{ x: 92.2, y: 54.8, title: "One field: My Language", body: "Speech, captions, chat and the recap all follow it, so joining a meeting never starts with a settings menu." }],
               },
             },
             {
               thought: "“Wait, who’s talking now?”",
               title: "Follow the words and the person",
               shot: {
-                src: qordenatePhoneCaptions,
+                src: qordenatePhoneCaptions, phone: true,
                 alt: "A Qordenate meeting on a phone: the host’s video at the top, and a Universal Captions panel under it with each speaker’s name, their words in English and the Arabic translation",
                 notes: [
-                  { x: 0, y: 25.5, title: "The faces stay in view", body: "On a phone the captions open under the video, not on top of it." },
-                  { x: 0, y: 41.6, title: "Every line starts with a name", body: "A translation that arrives late still points to the right person." },
-                  { x: 97, y: 54, title: "The original sits above the translation", body: "You can read what was said and what it means in one place." },
+                  { x: 5.1, y: 30.5, title: "The faces stay in view", body: "On a phone the captions open under the video, not on top of it." },
+                  { x: 5.1, y: 45.0, title: "Every line starts with a name", body: "A translation that arrives late still points to the right person." },
+                  { x: 92.2, y: 56.3, title: "The original sits above the translation", body: "You can read what was said and what it means in one place." },
                 ],
               },
             },
@@ -503,12 +511,12 @@ const qordenate: Project = {
               thought: "“I have a question, but I can’t unmute.”",
               title: "Type it, and the room hears it",
               shot: {
-                src: qordenatePhoneVoicebridge,
+                src: qordenatePhoneVoicebridge, phone: true,
                 alt: "VoiceBridge on a phone: a large panel for typing with a prompt in Spanish, 32 of 40 words used and a Send Message button, with the meeting still visible below it",
                 notes: [
-                  { x: 0, y: 40, title: "A panel made for typing", body: "VoiceBridge reads the message aloud in each listener’s language." },
-                  { x: 97, y: 62.5, title: "Up to 40 words", body: "The count sits right above Send, so you see it before you press." },
-                  { x: 0, y: 81, title: "The meeting stays open", body: "You can still see who’s there while you type." },
+                  { x: 5.1, y: 43.6, title: "A panel made for typing", body: "VoiceBridge reads the message aloud in each listener’s language." },
+                  { x: 92.2, y: 64, title: "Up to 40 words", body: "The count sits right above Send, so you see it before you press." },
+                  { x: 5.1, y: 80.8, title: "The meeting stays open", body: "You can still see who’s there while you type." },
                 ],
               },
             },
@@ -527,8 +535,8 @@ const qordenate: Project = {
         {
           kind: "gallery",
           shots: [
-            { ...qordenateShots.chat, caption: "Sent: a private message that one person reads." },
-            { ...qordenateShots.voicebridge, caption: "Spoken: typed in Spanish, then read aloud to the room." },
+            { src: qordenateUiChat, alt: "The Multilingual Chat panel: two private messages, each in Arabic with the English under it", caption: "Sent: a private message that one person reads." },
+            { src: qordenateUiVoicebridge, alt: "The VoiceBridge panel with its prompt in Spanish, 32 of 40 words used and a Send Message button", caption: "Spoken: typed in Spanish, then read aloud to the room." },
           ],
         },
       ],
@@ -540,7 +548,13 @@ const qordenate: Project = {
       title: "Why the language label never covers a face",
       blocks: [
         { kind: "text", body: ["A translated voice can be hard to match to the person speaking, so the speaker has to stay easy to see.", "I put the language label on each speaker’s video tile but never on the face, and gave the captions a panel of their own."] },
-        { kind: "gallery", shots: [qordenateShots.translate, qordenateShots.captions] },
+        {
+          kind: "gallery",
+          shots: [
+            { src: qordenateUiTile, alt: "A speaker’s video tile: the muted microphone, translation and VoiceBridge marks sit in its top corners and the name at the bottom, clear of the face", caption: "On the tile: every mark sits in a corner." },
+            { src: qordenateUiCaptions, alt: "The Universal Captions panel: each line has the speaker’s name, their words in English and the Arabic translation, and one is marked VoiceBridge", caption: "Beside it: captions have their own panel, and each line starts with a name." },
+          ],
+        },
       ],
     },
     {
@@ -550,7 +564,13 @@ const qordenate: Project = {
       title: "Why my language never changes yours",
       blocks: [
         { kind: "text", body: ["If I choose Spanish when I join a meeting, what happens to everyone listening in English?", "Nothing. Each person chooses their own language, and I carried that preference through to speech, captions, chat and the meeting recap. My colleagues can follow the conversation in English while I follow it in Spanish."] },
-        { kind: "shot", shot: { ...qordenateShots.recap, caption: "After the call, the recap comes in your language too." } },
+        {
+          kind: "gallery",
+          shots: [
+            { src: qordenatePhoneWebinar, phone: true, alt: "A webinar waiting screen on a phone, with a countdown and the six languages it will be translated into: English, Spanish, French, Arabic, Italian and Hindi", caption: "Before: a webinar shows the languages it’s translated into." },
+            { src: qordenatePhoneSummary, phone: true, alt: "A notice on a phone: This meeting is being summarized, with key points, decisions and action items emailed in your language after the meeting", caption: "After: the summary is emailed to you in your language." },
+          ],
+        },
       ],
     },
     {
@@ -562,8 +582,8 @@ const qordenate: Project = {
         {
           kind: "gallery",
           shots: [
-            { src: qordenateLiveSpeaker, alt: "The edge of a speaker’s video tile, outlined in blue that runs into green", caption: "The person speaking" },
-            { src: qordenateLivePanel, alt: "The VoiceBridge panel on the web with the same blue and green outline, a word count and a Send Message button", caption: "The panel you have open" },
+            { src: qordenateUiSpeaking, alt: "The host’s video tile, outlined in blue that runs into green while they speak", caption: "The person speaking" },
+            { src: qordenateUiTool, alt: "The meeting toolbar with the chat button filled in the same blue and green, and the other tools left dark", caption: "The tool that’s switched on" },
           ],
         },
       ],
@@ -1562,12 +1582,12 @@ const dubbixMobile: Project = {
               thought: "“Where do I start?”",
               title: "Begin from home",
               shot: {
-                src: dubbixPhoneHome,
+                src: dubbixPhoneHome, phone: true,
                 alt: "The Dubbix home screen on a phone: the credit balance, a Create New Project card, recent projects, tool tabs and files with progress bars",
                 notes: [
-                  { x: 36, y: 4.6, title: "Credits are always in sight", body: "The balance stays in the header on every screen." },
-                  { x: 10.5, y: 25.5, title: "One card to start", body: "Create New Project sits beside the recent ones." },
-                  { x: 6, y: 79, title: "Progress on the file itself", body: "A creator can see how far a job has got without opening it." },
+                  { x: 37.4, y: 11.5, title: "Credits are always in sight", body: "The balance stays in the header on every screen." },
+                  { x: 14.6, y: 30.5, title: "One card to start", body: "Create New Project sits beside the recent ones." },
+                  { x: 10.5, y: 78.9, title: "Progress on the file itself", body: "A creator can see how far a job has got without opening it." },
                 ],
               },
             },
@@ -1575,11 +1595,11 @@ const dubbixMobile: Project = {
               thought: "“Do I need lip sync for this?”",
               title: "Choose the cheaper way, if it’s enough",
               shot: {
-                src: dubbixPhoneDetails,
+                src: dubbixPhoneDetails, phone: true,
                 alt: "The dubbing form on a phone: title, source and dub language, lip sync options and a Next button",
                 notes: [
-                  { x: 93, y: 46.5, title: "The same three answers", body: "A title and two languages come first, as they do in the other tools." },
-                  { x: 6, y: 69.5, title: "The saving is on the label", body: "No Lip-sync says 50% cheaper, right under the full option." },
+                  { x: 88.6, y: 49.5, title: "The same three answers", body: "A title and two languages come first, as they do in the other tools." },
+                  { x: 10.5, y: 70.3, title: "The saving is on the label", body: "No Lip-sync says 50% cheaper, right under the full option." },
                 ],
               },
             },
@@ -1587,11 +1607,11 @@ const dubbixMobile: Project = {
               thought: "“How much will this one use?”",
               title: "See the price, then decide",
               shot: {
-                src: dubbixPhoneConfirm,
+                src: dubbixPhoneConfirm, phone: true,
                 alt: "The Are You Sure screen: 34 credits will be used to generate the speech, with a close button and Yes, Proceed",
                 notes: [
-                  { x: 20, y: 54.5, title: "The cost of this job", body: "The screen names the credits this dub will use." },
-                  { x: 76, y: 31, title: "A way back", body: "Closing it here costs nothing." },
+                  { x: 14.5, y: 56.7, title: "The cost of this job", body: "The screen names the credits this dub will use." },
+                  { x: 73.3, y: 35.4, title: "A way back", body: "Closing it here costs nothing." },
                 ],
               },
             },
@@ -1599,11 +1619,11 @@ const dubbixMobile: Project = {
               thought: "“Is it ready to share?”",
               title: "Watch it before you export",
               shot: {
-                src: dubbixPhoneResult,
+                src: dubbixPhoneResult, phone: true,
                 alt: "The finished dub on a phone: a video preview, required and available credits, and an Export Video button",
                 notes: [
-                  { x: 4, y: 27, title: "The video leads", body: "You can play the result before doing anything else with it." },
-                  { x: 50, y: 77.5, title: "Needed and left, side by side", body: "The credits this takes and the credits you have are on one line." },
+                  { x: 8.7, y: 31.8, title: "The video leads", body: "You can play the result before doing anything else with it." },
+                  { x: 50, y: 77.6, title: "Needed and left, side by side", body: "The credits this takes and the credits you have are on one line." },
                 ],
               },
             },
@@ -1628,7 +1648,7 @@ const dubbixMobile: Project = {
       title: "Why five tools share one form",
       blocks: [
         { kind: "text", body: ["Text to speech, dubbing and the video summarizer do different jobs. But a creator who has used one shouldn’t have to learn the next.", "I kept the same basic layout across all five: name the project, choose the languages, add the file. Only the options change."] },
-        { kind: "gallery", shots: [{ src: dubbixPhoneText, alt: "Text to speech on a phone: project name, text, file upload, source and target language", caption: "Text to speech" }, { src: dubbixPhoneDetails, alt: "Video dubbing on a phone: title, source and dub language, lip sync options", caption: "Dubbing" }, { src: dubbixPhoneSummary, alt: "Video summarizer on a phone: a link, project name, source and target language", caption: "Video summarizer" }] },
+        { kind: "gallery", shots: [{ src: dubbixPhoneText, phone: true, alt: "Text to speech on a phone: project name, text, file upload, source and target language", caption: "Text to speech" }, { src: dubbixPhoneDetails, phone: true, alt: "Video dubbing on a phone: title, source and dub language, lip sync options", caption: "Dubbing" }, { src: dubbixPhoneSummary, phone: true, alt: "Video summarizer on a phone: a link, project name, source and target language", caption: "Video summarizer" }] },
       ],
     },
     {

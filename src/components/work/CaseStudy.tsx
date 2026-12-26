@@ -423,13 +423,16 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
         <div className={`grid gap-3 ${b.shots.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
           {b.shots.map((s) => (
             <figure key={s.alt} className="overflow-hidden rounded-3xl bg-surface-1">
-              <Image
-                src={s.src}
-                alt={s.alt}
-                placeholder="blur"
-                sizes="(min-width: 1152px) 290px, (min-width: 640px) 33vw, 100vw"
-                className="h-auto w-full"
-              />
+              {/* A phone keeps its own shape with room around it, instead of filling the card */}
+              <div className={s.phone ? "mx-auto max-w-[300px] px-4 pt-6 pb-2" : ""}>
+                <Image
+                  src={s.src}
+                  alt={s.alt}
+                  placeholder={s.phone ? "empty" : "blur"}
+                  sizes="(min-width: 1152px) 290px, (min-width: 640px) 33vw, 100vw"
+                  className="h-auto w-full"
+                />
+              </div>
               {s.caption && <figcaption className="caption-2 p-4 text-muted">{s.caption}</figcaption>}
             </figure>
           ))}
@@ -451,9 +454,9 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
                   <Image
                     src={s.shot.src}
                     alt={s.shot.alt}
-                    placeholder="blur"
+                    placeholder={s.shot.phone ? "empty" : "blur"}
                     sizes={b.wide ? "(min-width: 1152px) 880px, 100vw" : "320px"}
-                    className={`h-auto w-full border border-surface-3 ${b.wide ? "rounded-2xl sm:rounded-3xl" : "rounded-3xl"}`}
+                    className={`h-auto w-full ${s.shot.phone ? "" : `border border-surface-3 ${b.wide ? "rounded-2xl sm:rounded-3xl" : "rounded-3xl"}`}`}
                   />
                   {s.shot.notes.map((n, i) => (
                     <span key={n.title} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${n.x}%`, top: `${n.y}%` }}>
