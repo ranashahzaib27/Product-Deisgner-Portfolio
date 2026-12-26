@@ -453,7 +453,7 @@ const qordenate: Project = {
   screens: [
     { shot: { src: qordenateCardCaptions, alt: "Qordenate’s Universal Captions in a web meeting: Arabic, French and Japanese speakers, each with their name, their own words and an English translation" }, caption: "Captions" },
     { shot: { src: qordenateCardVoicebridge, alt: "VoiceBridge in a web meeting: a typed question in a large panel, a card that explains the feature, and the other people still in view" }, caption: "VoiceBridge" },
-    { shot: { src: qordenateCardChat, alt: "Multilingual Chat beside a web meeting: a private message in Arabic with English under it, and a reply in English with French under it" }, caption: "Chat" },
+    { shot: { src: qordenateCardChat, alt: "Multilingual Chat beside a web meeting: a private message in Arabic with English under it, and a reply in English with Arabic under it" }, caption: "Chat" },
     { shot: { src: qordenateCardRoom, alt: "A full Qordenate web meeting with twelve tiles, three of them marked Translating in the top corner" }, caption: "Meeting room" },
     { shot: { src: qordenateCardPhones, alt: "Three phones: captions read in Arabic, a typing panel with its prompt in Spanish, and a notice that the summary will be emailed" }, caption: "Mobile" },
     { shot: { src: qordenateCardPreferences, alt: "Qordenate’s AI Preferences page, with My Language set to English" }, caption: "AI Preferences" },
@@ -496,7 +496,7 @@ const qordenate: Project = {
               title: "Pick a language once",
               shot: {
                 src: qordenateWebHome, device: true,
-                alt: "The Qordenate home screen on a laptop: a welcome in seven languages, buttons for new and scheduled meetings, and the profile menu open with My Language set to English",
+                alt: "The Qordenate home screen on a laptop: a short chat where seven people each write in their own language, buttons for new and scheduled meetings, and the profile menu open with My Language set to English",
                 notes: [
                   { x: 74.3, y: 29.7, title: "One field: My Language", body: "Speech, captions, chat and the recap all follow it, so joining a meeting never starts with a settings menu." },
                 ],
@@ -561,8 +561,8 @@ const qordenate: Project = {
           kind: "shot",
           shot: {
             src: qordenateWebChat, device: true,
-            alt: "A Qordenate meeting on a laptop with Multilingual Chat open: a private message from Layla in Arabic with the English under it, and Lucy’s private reply to Élise in English with the French under it",
-            caption: "Sent: Lucy writes to Élise in English, and Élise reads it in French. Nobody else hears it.",
+            alt: "A Qordenate meeting on a laptop with Multilingual Chat open: a private message from Layla in Arabic with the English under it, and Lucy’s private answer in English with the Arabic under it",
+            caption: "Sent: Layla writes in Arabic and Lucy answers in English. Each reads the other in their own language, and nobody else hears it.",
           },
         },
       ],
