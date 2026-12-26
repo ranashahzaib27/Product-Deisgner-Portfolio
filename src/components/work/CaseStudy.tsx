@@ -383,11 +383,11 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
         return (
           <figure>
             <div className="relative">
-              <div className="overflow-hidden rounded-3xl bg-surface-1">
+              <div className={b.shot.device ? "" : "overflow-hidden rounded-3xl bg-surface-1"}>
                 <Image
                   src={b.shot.src}
                   alt={b.shot.alt}
-                  placeholder="blur"
+                  placeholder={b.shot.device ? "empty" : "blur"}
                   sizes="(min-width: 1152px) 880px, 100vw"
                   className="h-auto w-full"
                 />
@@ -403,15 +403,15 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
             </figcaption>
           </figure>
         );
-      if (b.shot.natural)
+      if (b.shot.natural || b.shot.device)
         return (
           <figure>
             {/* A guided page shows close-ups of light screens, which need an edge in the light theme */}
-            <div className={`overflow-hidden rounded-3xl bg-surface-1 ${p.guided ? "border border-surface-3" : ""}`}>
+            <div className={b.shot.device ? "" : `overflow-hidden rounded-3xl bg-surface-1 ${p.guided ? "border border-surface-3" : ""}`}>
               <Image
                 src={b.shot.src}
                 alt={b.shot.alt}
-                placeholder="blur"
+                placeholder={b.shot.device ? "empty" : "blur"}
                 sizes="(min-width: 1152px) 880px, 100vw"
                 className="h-auto w-full"
               />
@@ -452,12 +452,12 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
         <div className={`grid gap-3 ${b.shots.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2"}`}>
           {b.shots.map((s) => (
             <figure key={s.alt} className="overflow-hidden rounded-3xl bg-surface-1">
-              {/* A phone keeps its own shape with room around it, instead of filling the card */}
-              <div className={s.phone ? "mx-auto max-w-[300px] px-4 pt-6 pb-2" : ""}>
+              {/* A phone mockup keeps its own shape with room around it, instead of filling the card */}
+              <div className={s.device ? "mx-auto max-w-[300px] px-4 pt-6 pb-2" : ""}>
                 <Image
                   src={s.src}
                   alt={s.alt}
-                  placeholder={s.phone ? "empty" : "blur"}
+                  placeholder={s.device ? "empty" : "blur"}
                   sizes="(min-width: 1152px) 290px, (min-width: 640px) 33vw, 100vw"
                   className="h-auto w-full"
                 />
@@ -483,9 +483,9 @@ function BlockView({ block: b, project: p }: { block: Block; project: Project })
                   <Image
                     src={s.shot.src}
                     alt={s.shot.alt}
-                    placeholder={s.shot.phone ? "empty" : "blur"}
+                    placeholder={s.shot.device ? "empty" : "blur"}
                     sizes={b.wide ? "(min-width: 1152px) 880px, 100vw" : "320px"}
-                    className={`h-auto w-full ${s.shot.phone ? "" : `border border-surface-3 ${b.wide ? "rounded-2xl sm:rounded-3xl" : "rounded-3xl"}`}`}
+                    className={`h-auto w-full ${s.shot.device ? "" : `border border-surface-3 ${b.wide ? "rounded-2xl sm:rounded-3xl" : "rounded-3xl"}`}`}
                   />
                   {s.shot.notes.map((n, i) => (
                     <span key={n.title} className="absolute -translate-x-1/2 -translate-y-1/2" style={{ left: `${n.x}%`, top: `${n.y}%` }}>
