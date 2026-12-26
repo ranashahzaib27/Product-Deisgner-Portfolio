@@ -47,13 +47,6 @@ import kybCoverageHungary from "@/assets/images/kyb-coverage-hungary.webp";
 import kybAbout from "@/assets/images/kyb-about.webp";
 import kybPricing from "@/assets/images/kyb-pricing.webp";
 import qordenateCover from "@/assets/images/qordenate-cover.webp";
-import qordenateHub from "@/assets/images/qordenate-hub.webp";
-import qordenateTranslate from "@/assets/images/qordenate-translate.webp";
-import qordenateCaptions from "@/assets/images/qordenate-captions.webp";
-import qordenateChat from "@/assets/images/qordenate-chat.webp";
-import qordenateVoicebridge from "@/assets/images/qordenate-voicebridge.webp";
-import qordenateRecap from "@/assets/images/qordenate-recap.webp";
-import qordenatePodcast from "@/assets/images/qordenate-podcast.webp";
 import qsapCover from "@/assets/images/qsap-cover.webp";
 import qsapTranscription from "@/assets/images/qsap-transcription.webp";
 import qsapMomentsBoard from "@/assets/images/qsap-moments-board.webp";
@@ -81,7 +74,12 @@ import hofSignIn from "@/assets/images/hof-sign-in.webp";
 import hofReports from "@/assets/images/hof-reports.webp";
 import hofUserFlow from "@/assets/images/hof-user-flow.webp";
 import qordenateFront from "@/assets/images/qordenate-front.webp";
-import qordenateWebMeeting from "@/assets/images/qordenate-web-meeting.webp";
+import qordenateCardCaptions from "@/assets/images/qordenate-card-captions.webp";
+import qordenateCardVoicebridge from "@/assets/images/qordenate-card-voicebridge.webp";
+import qordenateCardRoom from "@/assets/images/qordenate-card-room.webp";
+import qordenateCardChat from "@/assets/images/qordenate-card-chat.webp";
+import qordenateCardPreferences from "@/assets/images/qordenate-card-preferences.webp";
+import qordenateCardHome from "@/assets/images/qordenate-card-home.webp";
 import dubbixFront from "@/assets/images/dubbix-front.webp";
 import dubbixWebEditor from "@/assets/images/dubbix-web-editor.webp";
 import qordenateClip from "@/assets/images/qordenate-clip.webp";
@@ -403,15 +401,14 @@ const dubbix: Project = {
 
 /* ------------------------------------------------------------------ */
 
-/** Qordenate pictures for project cards and the design gallery. The case study shows the product's own screens. */
+/** Qordenate pictures for project cards and the design gallery: whole web app screens. */
 const qordenateShots = {
-  translate: { src: qordenateTranslate, whole: true, alt: "Participants speaking in French and other languages, with a language list of Arabic, French, Portuguese, Hindi, Italian, Spanish, English, Russian and Japanese" },
-  captions: { src: qordenateCaptions, whole: true, alt: "A live captions panel showing the same sentence in Arabic, German and French" },
-  voicebridge: { src: qordenateVoicebridge, whole: true, alt: "The VoiceBridge panel inviting a participant, in Spanish, to tap the microphone or type to translate" },
-  chat: { src: qordenateChat, whole: true, alt: "Private chat messages translated between Arabic and English" },
-  hub: { src: qordenateHub, alt: "Qordenate home with a translated video tile, AI Preferences, Join, New Meet, Live Translate, Schedule, Podcasts and Webinar tiles, and a Text to Speech notice" },
-  recap: { src: qordenateRecap, whole: true, alt: "A meeting summary card in Arabic and English" },
-  podcast: { src: qordenatePodcast, whole: true, alt: "A podcast recording in the browser with two guests on screen" },
+  captions: { src: qordenateCardCaptions, alt: "A Qordenate meeting on a laptop: a captions panel shows three speakers by name, each line in Arabic, French or Japanese with the English under it" },
+  voicebridge: { src: qordenateCardVoicebridge, alt: "VoiceBridge on a laptop: a guest types a question to the room, with 24 of 40 words used and a Send Message button" },
+  room: { src: qordenateCardRoom, alt: "A full Qordenate meeting on a laptop: every video tile has the person’s name, with a Translating label on the people being translated" },
+  chat: { src: qordenateCardChat, alt: "A Qordenate meeting on a laptop with the Multilingual Chat open: one private message in Arabic and one in English, each with its translation" },
+  preferences: { src: qordenateCardPreferences, alt: "Qordenate’s AI Preferences on a laptop: my language, meeting language, voice and who gets the meeting summary" },
+  home: { src: qordenateCardHome, alt: "The Qordenate home screen on a laptop, with the profile menu open on My Language" },
 } satisfies Record<string, Shot>;
 
 const qordenate: Project = {
@@ -453,7 +450,7 @@ const qordenate: Project = {
   summary: "A video meeting platform with real time AI translation built in from the ground up, for teams who do not all speak the same language.",
   subtitle: "A meeting where everyone is actually in the meeting",
   cover: { src: qordenateCover, alt: "Qordenate on a laptop and two phones among navy blocks with a teal glow: the web home on the laptop, the mobile home and a mobile call on the phones" },
-  front: { src: qordenateFront, alt: "A Qordenate meeting on the web with six people and a translated chat, and VoiceBridge on a phone in front of it" },
+  front: { src: qordenateFront, alt: "A Qordenate meeting on the web with a translated chat beside the video tiles, and VoiceBridge on a phone in front of it" },
   meta: [
     { label: "Role", value: "Product designer, web designer" },
     { label: "Scope", value: "Meeting interface, product website" },
@@ -462,13 +459,12 @@ const qordenate: Project = {
   ],
   guided: true,
   screens: [
-    { shot: qordenateShots.translate, caption: "Language" },
-    { shot: qordenateShots.captions, caption: "Language" },
+    { shot: qordenateShots.captions, caption: "Captions" },
     { shot: qordenateShots.voicebridge, caption: "VoiceBridge" },
-    { shot: qordenateShots.chat, caption: "VoiceBridge" },
-    { shot: qordenateShots.hub, caption: "Home screen" },
-    { shot: qordenateShots.recap, caption: "Home screen" },
-    { shot: qordenateShots.podcast, caption: "Home screen" },
+    { shot: qordenateShots.room, caption: "The room" },
+    { shot: qordenateShots.chat, caption: "Chat" },
+    { shot: qordenateShots.preferences, caption: "Language" },
+    { shot: qordenateShots.home, caption: "Home screen" },
   ],
   link: { label: "qorden.ai/qordenate", href: "https://qorden.ai/qordenate/" },
   sections: [
