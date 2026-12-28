@@ -7,7 +7,7 @@
 
 export const resume = {
   title: "Product Designer for AI & SaaS",
-  lead: "Lahore, Pakistan · Open to remote roles",
+  lead: "Lahore, Pakistan (UTC+5) · Open to remote roles",
   summary: [
     "I have 8+ years of experience in graphic, UI and product design. I’ve worked on SaaS products since 2022. At Qorden AI, I design web and mobile tools for multilingual meetings, dubbing and call review.",
   ],

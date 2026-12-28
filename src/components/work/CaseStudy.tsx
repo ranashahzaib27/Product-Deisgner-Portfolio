@@ -66,9 +66,18 @@ export function CaseStudy({ project: p }: { project: Project }) {
           style={{ backgroundColor: p.color, color: light ? "#FFFFFF" : "#000000" }}
         >
           <div className="px-3 pt-6 pb-8 sm:px-6 sm:pt-10">
-            <p className="body-5">
-              {p.story?.line ?? [parent && `Part of ${parent.name}`, p.discipline, p.years].filter(Boolean).join(" · ")}
-            </p>
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+              <p className="body-5">
+                {p.story?.line ?? [parent && `Part of ${parent.name}`, p.discipline, p.years].filter(Boolean).join(" · ")}
+              </p>
+              {p.status && (
+                <span className="caption-4 inline-flex items-center gap-1.5 rounded-full border border-current px-2 py-0.5">
+                  <span aria-hidden className="size-1.5 rounded-full bg-current" />
+                  <span className="sr-only">Status: </span>
+                  {p.status}
+                </span>
+              )}
+            </div>
             {p.guided && p.story?.headline ? (
               <>
                 <h1 className="heading-4 sm:heading-3 lg:heading-2 mt-3 max-w-[900px] text-balance">{p.story.headline}</h1>

@@ -26,7 +26,7 @@ export const hero = {
   /** One sentence, split where the lines break on wide screens */
   heading: ["I design what happens", "after AI speaks."],
   sub: "At Qorden AI, I work on live translation, video dubbing and call review. Sometimes the most important button on the screen is the one that lets you hear the original.",
-  facts: ["8+ years in design", "Lahore, Pakistan", "Open to remote roles"],
+  facts: ["8+ years in design", "Lahore, Pakistan (UTC+5)", "Open to remote roles"],
   primary: { label: "View case studies", href: "/work" },
   secondary: { label: "View resume", href: "/resume" },
 } as const;
@@ -113,7 +113,7 @@ export const quickView = {
     { k: "Experience", v: "8+ years in design" },
     { k: "Now", v: "UI/UX Designer at Qorden AI" },
     { k: "Open to", v: "Remote roles and contract work" },
-    { k: "Based in", v: "Lahore, Pakistan" },
+    { k: "Based in", v: "Lahore, Pakistan (UTC+5)" },
   ],
   skills: [
     "Product design",
