@@ -4,7 +4,7 @@ import { motion, useAnimate } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 import { NameTag, PointerArrow } from "@/components/layout/Cursor";
 import { useMediaQuery, useRichMotion } from "@/lib/hooks";
-import { useIntroDone } from "@/lib/intro";
+import { useHeroBuilt, useIntroDone } from "@/lib/intro";
 import { site } from "@/lib/site";
 
 /** Where the tour stops, as a point inside each marked element (0 to 1). */
@@ -18,12 +18,15 @@ const stops = [
  * A second cursor in the hero, tagged with my name, as if we were both in the
  * same design file. It glides in, visits the headline and the work, and comes
  * to rest by the call to action. It runs once, in under five seconds, and then
- * stays still. Wide desktop screens only; never under reduced motion.
+ * stays still. After the opening intro, where the same cursor has just built the
+ * page, it skips the tour and takes over by the call to action. Wide desktop
+ * screens only; never under reduced motion.
  */
 export function Collaborator() {
   const rich = useRichMotion();
   const wide = useMediaQuery("(min-width: 1280px)");
   const ready = useIntroDone();
+  const built = useHeroBuilt();
   const [scope, animate] = useAnimate();
   const box = useRef<HTMLDivElement>(null);
   const [shown, setShown] = useState(false);
@@ -46,6 +49,14 @@ export function Collaborator() {
     };
 
     const run = async () => {
+      if (built) {
+        const cta = stops[stops.length - 1];
+        const p = pointFor(cta.id, cta.fx, cta.fy);
+        if (!p || !scope.current) return;
+        await animate(scope.current, { x: p.x, y: p.y, opacity: 1 }, { duration: 0 });
+        if (!cancelled) setShown(true);
+        return;
+      }
       // Let the headline settle and the cards finish dealing first
       await new Promise((r) => setTimeout(r, 1400));
       if (cancelled || !scope.current) return;
@@ -65,7 +76,7 @@ export function Collaborator() {
     return () => {
       cancelled = true;
     };
-  }, [on, animate, scope]);
+  }, [on, built, animate, scope]);
 
   if (!on) return null;
 

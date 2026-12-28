@@ -11,7 +11,7 @@ import {
 import { useEffect, useRef } from "react";
 import { withBase } from "@/lib/base";
 import { useReduced } from "@/lib/hooks";
-import { useHandoff, useIntroDone } from "@/lib/intro";
+import { useHeroBuilt, useIntroDone } from "@/lib/intro";
 import { ease } from "@/lib/motion";
 
 /** Frames in /images/mascot-logo.webp, one full turn laid out left to right. */
@@ -29,7 +29,7 @@ const PX_PER_TURN = 900;
 export function NavLogo({ children }: { children: React.ReactNode }) {
   const reduced = useReduced();
   const introDone = useIntroDone();
-  const handoff = useHandoff();
+  const built = useHeroBuilt();
 
   const play = useMotionValue(0); // turns driven by entrance and hover
   const scrollTurn = useMotionValue(0); // turns driven by scroll
@@ -71,13 +71,9 @@ export function NavLogo({ children }: { children: React.ReactNode }) {
   const entered = useRef(false);
   useEffect(() => {
     if (!introDone || reduced || entered.current) return;
-    // The intro's mascot is flying here; it lands instead of dropping in
-    if (handoff === "flying") return;
     entered.current = true;
-    if (handoff === "landed") {
-      animate(squash, [-1, 0.35, 0], { duration: 0.4, times: [0, 0.45, 1], ease: "easeOut" });
-      return;
-    }
+    // The intro has already uncovered him in place
+    if (built) return;
     play.set(-1);
     lift.set(1);
     animate(play, 0, { duration: 0.9, ease: [0.16, 1, 0.3, 1] });
@@ -87,7 +83,7 @@ export function NavLogo({ children }: { children: React.ReactNode }) {
       times: [0, 0.68, 0.76, 0.88, 1],
       ease: "easeOut",
     });
-  }, [introDone, handoff, reduced, play, lift, squash]);
+  }, [introDone, built, reduced, play, lift, squash]);
 
   // Hover: anticipate, hop with a quick turn, land and settle
   const busy = useRef(false);
@@ -118,7 +114,7 @@ export function NavLogo({ children }: { children: React.ReactNode }) {
     return () => link.removeEventListener("focus", onFocus);
   }, []);
 
-  const show = (introDone && handoff !== "flying") || reduced;
+  const show = introDone || built || reduced;
 
   return (
     <span
@@ -126,7 +122,7 @@ export function NavLogo({ children }: { children: React.ReactNode }) {
       className="inline-flex items-center gap-2"
       onPointerEnter={(e) => e.pointerType === "mouse" && hop()}
     >
-      <span aria-hidden data-nav-mascot className="relative -my-2 -ml-1 inline-block size-9 shrink-0">
+      <span aria-hidden className="relative -my-2 -ml-1 inline-block size-9 shrink-0">
         {/* contact shadow */}
         <motion.span
           className="absolute bottom-[3px] left-1/2 h-[3px] w-5 -translate-x-1/2 rounded-full bg-white/40 blur-[2px]"
@@ -143,7 +139,7 @@ export function NavLogo({ children }: { children: React.ReactNode }) {
             style={reduced ? undefined : { y, scaleX, scaleY, originY: 1 }}
             initial={false}
             animate={{ opacity: show ? 1 : 0 }}
-            transition={{ duration: handoff === "landed" ? 0 : 0.2, ease }}
+            transition={{ duration: built ? 0 : 0.2, ease }}
           >
             <motion.img
               src={withBase("/images/mascot-logo.webp")}
@@ -160,7 +156,7 @@ export function NavLogo({ children }: { children: React.ReactNode }) {
       <motion.span
         initial={false}
         animate={show ? { opacity: 1, x: 0 } : { opacity: 0, x: reduced ? 0 : -6 }}
-        transition={{ duration: 0.45, ease, delay: show && !reduced ? 0.18 : 0 }}
+        transition={built ? { duration: 0 } : { duration: 0.45, ease, delay: show && !reduced ? 0.18 : 0 }}
       >
         {children}
       </motion.span>

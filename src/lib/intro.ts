@@ -36,28 +36,27 @@ export function useIntroDone() {
   );
 }
 
-
 /**
- * The intro's mascot flies up into the nav logo's place. While it is in the
- * air the nav logo stays hidden, then takes over when it lands.
- * none: no hand-off (repeat visit, skipped intro), the logo runs its own entrance.
+ * While the intro plays it uncovers the real hero, one part at a time. So the
+ * nav logo and the hero copy have to stand in place under the cover, with no
+ * entrance of their own. This turns on when the intro starts. It stays off on
+ * repeat visits and deep links, where they run their usual entrance.
  */
-export type Handoff = "none" | "flying" | "landed";
-let handoff: Handoff = "none";
-const handoffListeners = new Set<() => void>();
+let built = false;
+const builtListeners = new Set<() => void>();
 
-export function setHandoff(v: Handoff) {
-  handoff = v;
-  handoffListeners.forEach((l) => l());
+export function markHeroBuilt() {
+  built = true;
+  builtListeners.forEach((l) => l());
 }
 
-export function useHandoff() {
+export function useHeroBuilt() {
   return useSyncExternalStore(
     (cb) => {
-      handoffListeners.add(cb);
-      return () => handoffListeners.delete(cb);
+      builtListeners.add(cb);
+      return () => builtListeners.delete(cb);
     },
-    () => handoff,
-    () => "none" as Handoff,
+    () => built,
+    () => false,
   );
 }

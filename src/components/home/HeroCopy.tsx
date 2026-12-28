@@ -5,7 +5,7 @@ import { motion } from "framer-motion";
 import { MagneticButton } from "@/components/ui/MagneticButton";
 import { HeroFlip } from "./HeroFlip";
 import { useReduced } from "@/lib/hooks";
-import { useIntroDone } from "@/lib/intro";
+import { useHeroBuilt, useIntroDone } from "@/lib/intro";
 import { ease } from "@/lib/motion";
 import { hero, site } from "@/lib/site";
 import { useVisitor } from "@/lib/visitor";
@@ -13,19 +13,22 @@ import { useVisitor } from "@/lib/visitor";
 /** Hero copy: name and role, the headline, what I do now, and the two ways in. */
 export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; animate?: boolean }) {
   const reduced = useReduced();
-  const ready = useIntroDone();
+  const introDone = useIntroDone();
+  const built = useHeroBuilt();
+  const ready = introDone || built;
   const H = as;
   const { company } = useVisitor();
 
   // Entrance, once on load: the heading rises line by line from masks, then
-  // the rest fades up a little. Under reduced motion everything stands.
+  // the rest fades up a little. Under reduced motion everything stands, and
+  // so it does when the opening intro is there to uncover it.
   const moving = animate && !reduced;
   const line = (i: number) =>
     moving
       ? {
           initial: { y: "110%" },
           animate: ready ? { y: 0 } : { y: "110%" },
-          transition: { duration: 0.7, ease, delay: i * 0.08 },
+          transition: built ? { duration: 0 } : { duration: 0.7, ease, delay: i * 0.08 },
         }
       : {};
   const item = (i: number) =>
@@ -33,7 +36,7 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
       ? {
           initial: { opacity: 0, y: 12 },
           animate: ready ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 },
-          transition: { duration: 0.52, ease, delay: 0.18 + i * 0.06 },
+          transition: built ? { duration: 0 } : { duration: 0.52, ease, delay: 0.18 + i * 0.06 },
         }
       : {};
 
@@ -44,6 +47,7 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
           initial={reduced ? false : { opacity: 0, y: 8, scale: 0.96 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.5, ease }}
+          data-wire="hello"
           className="title-4 mb-5 inline-flex items-center rounded-full bg-white px-4 py-2 text-black"
         >
           Hi, {company} team. Thanks for stopping by.
@@ -68,7 +72,7 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
         </H>
       </div>
 
-      <motion.div {...item(1)}>
+      <motion.div {...item(1)} data-wire="flip">
         <HeroFlip />
       </motion.div>
 
@@ -77,7 +81,7 @@ export function HeroCopy({ as = "h1", animate = true }: { as?: "h1" | "h2"; anim
       </motion.p>
 
       {/* One fact per line on phones, one line with dots from tablets up, so a wrap never strands a dot */}
-      <motion.ul {...item(1)} aria-label="About me" className="caption-1 mt-4 flex flex-col gap-1 text-muted sm:flex-row sm:flex-wrap sm:gap-x-2">
+      <motion.ul {...item(1)} data-wire="facts" aria-label="About me" className="caption-1 mt-4 flex flex-col gap-1 text-muted sm:flex-row sm:flex-wrap sm:gap-x-2">
         {hero.facts.map((f, i) => (
           <li key={f} className="inline-flex items-center gap-2">
             {i > 0 && (

@@ -58,6 +58,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       {/* The pull cord, hanging from under the switch */}
       <motion.span
         aria-hidden
+        data-wire="cord"
         className="absolute top-full left-1/2 flex -translate-x-1/2 flex-col items-center"
         animate={reduced ? undefined : { rotate: [-3, 3, -3] }}
         transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
